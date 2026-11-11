@@ -90,12 +90,12 @@
     "loggingIn": "Logging in...",
     "noAccount": "Don't have an account?",
     "signup": "Sign up",
-    "loggedIn": "Logged in successfully (demo).",
+    "loggedIn": "Logged in successfully.",
     "createAccount": "Create account",
     "signupSubtitle": "Join GovtQuest and start your journey today.",
     "name": "Full Name",
     "signingUp": "Creating account...",
     "alreadyRegistered": "Already registered?",
-    "accountCreated": "Account created successfully (demo)."
+    "accountCreated": "Account created successfully."
   }
 }

@@ -1,1 +1,16 @@
-<!-- Verification email template scaffold. Add content when email flows are implemented. -->
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+  <body style="margin:0;background:#0b0f17;color:#f1f5f9;font-family:Arial,sans-serif;padding:32px 16px">
+    <table role="presentation" style="width:100%;max-width:560px;margin:auto;background:#161f30;border:1px solid #22304a;border-radius:20px;padding:36px">
+      <tr><td>
+        <div style="color:#38bdf8;font-size:18px;font-weight:700;letter-spacing:.04em">GOVTQUEST</div>
+        <h1 style="font-size:26px;margin:28px 0 12px">Verify your email</h1>
+        <p style="color:#cbd5e1;line-height:1.6">Hi {{name}}, welcome to GovtQuest. Enter this code to finish creating your account:</p>
+        <div style="margin:28px 0;padding:18px;text-align:center;background:#0b0f17;border:1px solid #22304a;border-radius:12px;color:#38bdf8;font-size:32px;font-weight:700;letter-spacing:8px">{{otp}}</div>
+        <p style="color:#94a3b8;line-height:1.6">This code expires in {{minutes}} minutes. For your security, never share your verification code with anyone.</p>
+        <p style="color:#64748b;font-size:12px;margin-top:32px">&copy; {{year}} GovtQuest</p>
+      </td></tr>
+    </table>
+  </body>
+</html>

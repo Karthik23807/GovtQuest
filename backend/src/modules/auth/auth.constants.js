@@ -1,2 +1,9 @@
-// Shared authentication constants will be added alongside the auth workflows.
-module.exports = Object.freeze({});
+module.exports = Object.freeze({
+  OTP_TTL_MS: 10 * 60 * 1000,
+  OTP_MAX_ATTEMPTS: 5,
+  OTP_RESEND_COOLDOWN_MS: 60 * 1000,
+  OTP_RESEND_WINDOW_MS: 60 * 60 * 1000,
+  OTP_MAX_RESENDS_PER_WINDOW: 5,
+  OTP_HASH_ROUNDS: 10,
+  PASSWORD_HASH_ROUNDS: 12,
+});

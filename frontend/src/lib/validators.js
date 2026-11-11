@@ -10,10 +10,14 @@ export const contactSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().regex(EMAIL_RE, "Enter a valid email."),
+  email: z.string().trim().toLowerCase().regex(EMAIL_RE, "Enter a valid email."),
+  password: z.string().min(1, "Password is required."),
 });
 
 export const signupSchema = z.object({
-  name: z.string().min(2, "Name is required."),
-  email: z.string().regex(EMAIL_RE, "Enter a valid email."),
+  name: z.string().trim().min(2, "Enter your full name.").max(100, "Name must be 100 characters or fewer."),
+  email: z.string().trim().toLowerCase().regex(EMAIL_RE, "Enter a valid email."),
+  password: z.string()
+    .min(8, "Password must be at least 8 characters.")
+    .refine((password) => new TextEncoder().encode(password).length <= 72, "Password must be 72 bytes or fewer."),
 });

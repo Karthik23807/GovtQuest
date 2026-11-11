@@ -1,2 +1,24 @@
-// HTTP handlers for authentication endpoints will be added in a later phase.
-module.exports = {};
+const asyncHandler = require('../../utils/async-handler');
+const authService = require('./auth.service');
+
+module.exports = {
+  signup: asyncHandler(async (req, res) => {
+    const result = await authService.signup(req.validated.body);
+    res.status(201).json({ data: result });
+  }),
+
+  verifyEmail: asyncHandler(async (req, res) => {
+    const result = await authService.verifyEmail(req.validated.body);
+    res.status(200).json({ data: result });
+  }),
+
+  resendOtp: asyncHandler(async (req, res) => {
+    const result = await authService.resendOtp(req.validated.body);
+    res.status(200).json({ data: result });
+  }),
+
+  login: asyncHandler(async (req, res) => {
+    const result = await authService.login(req.validated.body);
+    res.status(200).json({ data: result });
+  }),
+};

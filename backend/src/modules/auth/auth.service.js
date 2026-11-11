@@ -1,2 +1,190 @@
-// Authentication workflows will be implemented in a later phase.
-module.exports = {};
+const bcrypt = require('bcrypt');
+const ApiError = require('../../utils/api-error');
+const repository = require('./auth.repository');
+const { generateOtp, signAccessToken } = require('./auth.tokens');
+const { sendVerificationEmail } = require('../../services/email.service');
+const {
+  OTP_TTL_MS,
+  OTP_MAX_ATTEMPTS,
+  OTP_RESEND_COOLDOWN_MS,
+  OTP_RESEND_WINDOW_MS,
+  OTP_MAX_RESENDS_PER_WINDOW,
+  OTP_HASH_ROUNDS,
+  PASSWORD_HASH_ROUNDS,
+} = require('./auth.constants');
+
+function publicUser(user) {
+  return { id: user.id, name: user.name, email: user.email, isEmailVerified: user.isEmailVerified };
+}
+
+function uniqueConstraintError(error) {
+  return error && error.code === 'P2002';
+}
+
+async function deliverCode(user, otp) {
+  try {
+    await sendVerificationEmail({ email: user.email, name: user.name, otp });
+    return true;
+  } catch (error) {
+    // Keep the account recoverable if SMTP is not configured or is temporarily down.
+    await repository.updateUser(user.id, {
+      emailVerificationLastSentAt: null,
+      emailVerificationResendWindowStartedAt: null,
+      emailVerificationResends: 0,
+    });
+    return false;
+  }
+}
+
+async function signup({ name, email, password }) {
+  if (await repository.findUserByEmail(email)) {
+    throw new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'An account with this email already exists.');
+  }
+
+  const now = new Date();
+  const otp = generateOtp();
+  const [passwordHash, otpHash] = await Promise.all([
+    bcrypt.hash(password, PASSWORD_HASH_ROUNDS),
+    bcrypt.hash(otp, OTP_HASH_ROUNDS),
+  ]);
+
+  let user;
+  try {
+    user = await repository.createUser({
+      name,
+      email,
+      password: passwordHash,
+      isEmailVerified: false,
+      emailVerificationOtp: otpHash,
+      emailVerificationExpiresAt: new Date(now.getTime() + OTP_TTL_MS),
+      emailVerificationAttempts: 0,
+      emailVerificationLastSentAt: now,
+      emailVerificationResends: 0,
+      emailVerificationResendWindowStartedAt: now,
+    });
+  } catch (error) {
+    if (uniqueConstraintError(error)) {
+      throw new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'An account with this email already exists.');
+    }
+    throw error;
+  }
+
+  const emailSent = await deliverCode(user, otp);
+  const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
+  return {
+    email: user.email,
+    expiresAt: expiresAt.toISOString(),
+    resendAvailableAt: emailSent ? new Date(now.getTime() + OTP_RESEND_COOLDOWN_MS).toISOString() : new Date().toISOString(),
+    emailSent,
+  };
+}
+
+async function verifyEmail({ email, otp }) {
+  const user = await repository.findUserByEmail(email);
+  if (!user || user.isEmailVerified) {
+    throw new ApiError(400, 'INVALID_VERIFICATION', 'This verification code is invalid or has expired.');
+  }
+
+  const now = new Date();
+  if (!user.emailVerificationOtp || !user.emailVerificationExpiresAt
+      || user.emailVerificationExpiresAt <= now) {
+    if (user.emailVerificationOtp) {
+      await repository.updateUser(user.id, {
+        emailVerificationOtp: null,
+        emailVerificationExpiresAt: null,
+        emailVerificationAttempts: 0,
+      });
+    }
+    throw new ApiError(400, 'OTP_EXPIRED', 'This code has expired. Request a new verification code.');
+  }
+
+  if (user.emailVerificationAttempts >= OTP_MAX_ATTEMPTS) {
+    throw new ApiError(429, 'OTP_ATTEMPTS_EXCEEDED', 'Too many incorrect codes. Request a new verification code.');
+  }
+
+  const matches = await bcrypt.compare(otp, user.emailVerificationOtp);
+  if (!matches) {
+    const attempts = user.emailVerificationAttempts + 1;
+    const locked = attempts >= OTP_MAX_ATTEMPTS;
+    await repository.updateUser(user.id, {
+      emailVerificationAttempts: attempts,
+      ...(locked ? { emailVerificationOtp: null, emailVerificationExpiresAt: null } : {}),
+    });
+    if (locked) {
+      throw new ApiError(429, 'OTP_ATTEMPTS_EXCEEDED', 'Too many incorrect codes. Request a new verification code.');
+    }
+    throw new ApiError(400, 'INVALID_OTP', 'The verification code is incorrect. Please try again.');
+  }
+
+  await repository.updateUser(user.id, {
+    isEmailVerified: true,
+    emailVerificationOtp: null,
+    emailVerificationExpiresAt: null,
+    emailVerificationAttempts: 0,
+    emailVerificationLastSentAt: null,
+    emailVerificationResends: 0,
+    emailVerificationResendWindowStartedAt: null,
+  });
+
+  return { message: 'Email verified successfully.' };
+}
+
+async function resendOtp({ email }) {
+  const user = await repository.findUserByEmail(email);
+  // Avoid exposing whether an email belongs to an account.
+  if (!user || user.isEmailVerified) return { message: 'If the account needs verification, a new code will be sent.' };
+
+  const now = new Date();
+  if (user.emailVerificationLastSentAt) {
+    const availableAt = new Date(user.emailVerificationLastSentAt.getTime() + OTP_RESEND_COOLDOWN_MS);
+    if (availableAt > now) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((availableAt.getTime() - now.getTime()) / 1000));
+      throw new ApiError(429, 'OTP_RESEND_COOLDOWN', 'Please wait before requesting another code.', { retryAfterSeconds });
+    }
+  }
+
+  const windowExpired = !user.emailVerificationResendWindowStartedAt
+    || now.getTime() - user.emailVerificationResendWindowStartedAt.getTime() >= OTP_RESEND_WINDOW_MS;
+  const resendCount = windowExpired ? 0 : user.emailVerificationResends;
+  if (resendCount >= OTP_MAX_RESENDS_PER_WINDOW) {
+    const retryAt = new Date(user.emailVerificationResendWindowStartedAt.getTime() + OTP_RESEND_WINDOW_MS);
+    const retryAfterSeconds = Math.max(1, Math.ceil((retryAt.getTime() - now.getTime()) / 1000));
+    throw new ApiError(429, 'OTP_RESEND_LIMIT', 'You have requested too many codes. Try again later.', { retryAfterSeconds });
+  }
+
+  const otp = generateOtp();
+  const otpHash = await bcrypt.hash(otp, OTP_HASH_ROUNDS);
+  const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
+  await repository.updateUser(user.id, {
+    emailVerificationOtp: otpHash,
+    emailVerificationExpiresAt: expiresAt,
+    emailVerificationAttempts: 0,
+    emailVerificationLastSentAt: now,
+    emailVerificationResends: resendCount + 1,
+    emailVerificationResendWindowStartedAt: windowExpired ? now : user.emailVerificationResendWindowStartedAt,
+  });
+
+  const sent = await deliverCode(user, otp);
+  if (!sent) {
+    throw new ApiError(503, 'EMAIL_DELIVERY_FAILED', 'We could not send the verification email. Please try again.');
+  }
+  return {
+    message: 'A new verification code has been sent.',
+    expiresAt: expiresAt.toISOString(),
+    resendAvailableAt: new Date(now.getTime() + OTP_RESEND_COOLDOWN_MS).toISOString(),
+  };
+}
+
+async function login({ email, password }) {
+  const user = await repository.findUserByEmail(email);
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    throw new ApiError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+  }
+  if (!user.isEmailVerified) {
+    throw new ApiError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email before logging in.');
+  }
+
+  return { token: signAccessToken(user), user: publicUser(user) };
+}
+
+module.exports = { signup, verifyEmail, resendOtp, login };

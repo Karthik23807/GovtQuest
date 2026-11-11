@@ -9,7 +9,7 @@ const errorHandler = require('./middleware/error-handler');
 const app = express();
 
 app.use(cors(corsOptions));
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
 
 app.get('/', (req, res) => {
   res.send('GovtQuest Backend is running!');
@@ -25,7 +25,8 @@ app.get('/api/test-db', async (req, res, next) => {
   }
 });
 
-// Authentication routes are intentionally an empty scaffold for now.
+app.use('/api/auth', authRoutes);
+// Keep the previous scaffold prefix working for any existing local clients.
 app.use('/api/v1/auth', authRoutes);
 
 app.use(notFound);

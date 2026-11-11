@@ -1,0 +1,158 @@
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { test } = require('node:test');
+
+const users = new Map();
+const sentCodes = [];
+let nextId = 1;
+let nextCode = 1;
+
+const repositoryPath = require.resolve('../src/modules/auth/auth.repository');
+require.cache[repositoryPath] = {
+  id: repositoryPath,
+  filename: repositoryPath,
+  loaded: true,
+  exports: {
+    async createUser(data) {
+      if (users.has(data.email)) {
+        const error = new Error('Unique constraint failed');
+        error.code = 'P2002';
+        throw error;
+      }
+      const user = { id: String(nextId++), ...data, createdAt: new Date(), updatedAt: new Date() };
+      users.set(user.email, user);
+      return user;
+    },
+    async findUserByEmail(email) {
+      return users.get(email) || null;
+    },
+    async updateUser(id, data) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      if (!user) throw new Error('Test user not found');
+      Object.assign(user, data);
+      return user;
+    },
+  },
+};
+
+const emailServicePath = require.resolve('../src/services/email.service');
+require.cache[emailServicePath] = {
+  id: emailServicePath,
+  filename: emailServicePath,
+  loaded: true,
+  exports: {
+    async sendVerificationEmail(message) {
+      sentCodes.push({ email: message.email, otp: message.otp });
+    },
+  },
+};
+
+process.env.JWT_SECRET = 'test-only-secret-with-at-least-32-characters';
+const tokenPath = require.resolve('../src/modules/auth/auth.tokens');
+const tokens = require(tokenPath);
+tokens.generateOtp = () => String(nextCode++).padStart(6, '0');
+
+const app = require('../src/app');
+
+async function post(baseUrl, path, body) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+test('signup, OTP verification, resend limits, and password login API flow', async (t) => {
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise((resolve, reject) => {
+    server.close((error) => (error ? reject(error) : resolve()));
+  }));
+
+  const address = server.address();
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  const signup = await post(baseUrl, '/api/auth/signup', {
+    name: 'Test User', email: 'workflow@example.com', password: 'correct-horse-battery',
+  });
+  assert.equal(signup.status, 201);
+  assert.equal(signup.body.data.emailSent, true);
+  assert.equal(JSON.stringify(signup.body).includes(sentCodes[0].otp), false);
+  assert.notEqual(users.get('workflow@example.com').password, 'correct-horse-battery');
+
+  const duplicate = await post(baseUrl, '/api/auth/signup', {
+    name: 'Test User', email: 'workflow@example.com', password: 'correct-horse-battery',
+  });
+  assert.equal(duplicate.status, 409);
+
+  const blockedLogin = await post(baseUrl, '/api/auth/login', {
+    email: 'workflow@example.com', password: 'correct-horse-battery',
+  });
+  assert.equal(blockedLogin.status, 403);
+  assert.equal(blockedLogin.body.error.code, 'EMAIL_NOT_VERIFIED');
+
+  const badCode = await post(baseUrl, '/api/auth/verify-email', {
+    email: 'workflow@example.com', otp: '999999',
+  });
+  assert.equal(badCode.status, 400);
+  assert.equal(badCode.body.error.code, 'INVALID_OTP');
+
+  const verified = await post(baseUrl, '/api/auth/verify-email', {
+    email: 'workflow@example.com', otp: sentCodes[0].otp,
+  });
+  assert.equal(verified.status, 200);
+  assert.equal(users.get('workflow@example.com').emailVerificationOtp, null);
+
+  const reused = await post(baseUrl, '/api/auth/verify-email', {
+    email: 'workflow@example.com', otp: sentCodes[0].otp,
+  });
+  assert.equal(reused.status, 400);
+
+  const login = await post(baseUrl, '/api/auth/login', {
+    email: 'workflow@example.com', password: 'correct-horse-battery',
+  });
+  assert.equal(login.status, 200);
+  assert.ok(login.body.data.token);
+  assert.equal(login.body.data.user.isEmailVerified, true);
+
+  const expiredSignup = await post(baseUrl, '/api/auth/signup', {
+    name: 'Expired User', email: 'expired@example.com', password: 'correct-horse-battery',
+  });
+  assert.equal(expiredSignup.status, 201);
+  users.get('expired@example.com').emailVerificationExpiresAt = new Date(Date.now() - 1000);
+  const expired = await post(baseUrl, '/api/auth/verify-email', {
+    email: 'expired@example.com', otp: sentCodes.at(-1).otp,
+  });
+  assert.equal(expired.status, 400);
+  assert.equal(expired.body.error.code, 'OTP_EXPIRED');
+
+  const limitedSignup = await post(baseUrl, '/api/auth/signup', {
+    name: 'Limited User', email: 'limited@example.com', password: 'correct-horse-battery',
+  });
+  assert.equal(limitedSignup.status, 201);
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const incorrect = await post(baseUrl, '/api/auth/verify-email', {
+      email: 'limited@example.com', otp: '999999',
+    });
+    assert.equal(incorrect.status, attempt === 5 ? 429 : 400);
+  }
+
+  const lockedUser = users.get('limited@example.com');
+  assert.equal(lockedUser.emailVerificationOtp, null);
+  lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
+  const resent = await post(baseUrl, '/api/auth/resend-otp', { email: 'limited@example.com' });
+  assert.equal(resent.status, 200);
+  assert.equal(JSON.stringify(resent.body).includes(sentCodes.at(-1).otp), false);
+  assert.equal(users.get('limited@example.com').emailVerificationAttempts, 0);
+
+  for (let resend = 0; resend < 4; resend += 1) {
+    lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
+    const response = await post(baseUrl, '/api/auth/resend-otp', { email: 'limited@example.com' });
+    assert.equal(response.status, 200);
+  }
+  lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
+  const overLimit = await post(baseUrl, '/api/auth/resend-otp', { email: 'limited@example.com' });
+  assert.equal(overLimit.status, 429);
+  assert.equal(overLimit.body.error.code, 'OTP_RESEND_LIMIT');
+});
