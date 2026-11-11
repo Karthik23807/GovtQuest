@@ -1,0 +1,101 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "whatWeDo": "What We Do",
+    "howItWorks": "How It Works",
+    "contact": "Contact",
+    "login": "Login",
+    "signup": "Sign Up",
+    "logout": "Logout",
+    "search": "Search",
+    "greeting": "Hi, {{name}}",
+    "toggleMenu": "Toggle menu"
+  },
+  "hero": {
+    "tagline": "YOUR GOVERNMENT CAREER PARTNER",
+    "titlePart1": "Your",
+    "titlePart2": "Career.",
+    "description": "Discover government exams, recruitment notifications, eligibility details and career opportunities — all in one place.",
+    "exploreExamsBtn": "Explore Exams",
+    "getStartedBtn": "Get Started",
+    "stat1Number": "100+",
+    "stat1Label": "Exam Opportunities*",
+    "stat2Number": "Live",
+    "stat2Label": "Latest Recruitment Updates",
+    "stat3Number": "50K+",
+    "stat3Label": "Aspirants Support*",
+    "rotatingWord1": "Future.",
+    "rotatingWord2": "Career.",
+    "rotatingWord3": "GovtQuest."
+  },
+  "about": {
+    "title": "Simplifying Your Journey to a Government Career",
+    "description": "GovtQuest is dedicated to helping aspirants find the right government exam opportunities, stay updated with the latest notifications and make informed career decisions.",
+    "missionTitle": "Our Mission",
+    "missionDesc": "Make government examination information accessible, accurate and easy to understand for every aspirant.",
+    "visionTitle": "Our Vision",
+    "visionDesc": "To become the most trusted platform for government career guidance and information in India.",
+    "learnMoreBtn": "Learn More"
+  },
+  "features": {
+    "title": "Everything You Need for Your Government Career",
+    "subtitle": "From notifications to preparation, GovtQuest brings all essential resources together.",
+    "item1Title": "Government Exams",
+    "item1Desc": "Explore all major government examinations in one place.",
+    "item2Title": "Job Notifications",
+    "item2Desc": "Get the latest recruitment updates instantly.",
+    "item3Title": "Eligibility Checker",
+    "item3Desc": "Check your eligibility for various government examinations.",
+    "item4Title": "Exam Preparation",
+    "item4Desc": "Access preparation resources and study materials.",
+    "item5Title": "Exam Updates",
+    "item5Desc": "Important dates, admit cards and results.",
+    "item6Title": "Career Guidance",
+    "item6Desc": "Get expert guidance for your government career journey.",
+    "exploreBtn": "Explore"
+  },
+   "steps": {
+    "step": "Step",                                
+    "title": "Your Government Career Journey in 3 Simple Steps",
+    "step1Title": "Discover Exams",
+    "step1Desc": "Find suitable government examinations based on your interests and qualifications.",
+    "step2Title": "Check Eligibility",
+    "step2Desc": "Verify your eligibility criteria and important requirements.",
+    "step3Title": "Stay Updated",
+    "step3Desc": "Get notified about important dates, application processes and latest announcements."
+  },
+  "contact": {
+    "title": "Let's Connect",
+    "subtitle": "Have questions, suggestions or feedback? We'd love to hear from you.",
+    "namePlaceholder": "Your Name",
+    "emailPlaceholder": "Your Email",
+    "subjectPlaceholder": "Subject",
+    "messagePlaceholder": "Your Message",
+    "sendBtn": "Send Message"
+  },
+  "footer": {
+    "brandDesc": "Your Government Career Partner. Discover exams, notifications and career opportunities in one place.",
+    "exploreTitle": "Explore",
+    "contactTitle": "Contact",
+    "copyright": "© 2026 GovtQuest. Demo project — figures marked * are illustrative placeholders."
+  },
+    "auth": {
+    "welcomeBack": "Welcome back",
+    "loginSubtitle": "Enter your credentials to access your account.",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "login": "Login",
+    "loggingIn": "Logging in...",
+    "noAccount": "Don't have an account?",
+    "signup": "Sign up",
+    "loggedIn": "Logged in successfully (demo).",
+    "createAccount": "Create account",
+    "signupSubtitle": "Join GovtQuest and start your journey today.",
+    "name": "Full Name",
+    "signingUp": "Creating account...",
+    "alreadyRegistered": "Already registered?",
+    "accountCreated": "Account created successfully (demo)."
+  }
+}

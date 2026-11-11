@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Core palette (from your spec) ─────────────────── */
+  --color-bg:            #0B0F17;   /* page background      */
+  --color-surface:       #161F30;   /* cards / panels        */
+  --color-sky:           #38BDF8;   /* sky blue accent       */
+  --color-gold:          #FBBF24;   /* gold accent           */
+  --color-ink:           #F1F5F9;   /* primary text          */
+  --color-muted:         #94A3B8;   /* secondary text        */
+  --color-border:        #22304A;   /* borders / dividers    */
+
+  /* ── Aliases (kept so existing components don't break) ─ */
+  --color-navy:          #0B0F17;
+  --color-navy-dark:     #070A12;
+  --color-royal:         #38BDF8;
+  --color-electric:      #7DD3FC;   /* lighter sky for hover */
+  --color-lightblue:     #0F1724;   /* darker tint of bg    */
+  --color-ink-strong:    #F1F5F9;   /* alias for old ink    */
+
+  /* ── Fonts ─────────────────────────────────────────── */
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-body:    "Inter", sans-serif;
+}
+
+/* Base */
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+}
+
+/* Default link / selection colours */
+::selection {
+  background: var(--color-sky);
+  color: var(--color-bg);
+}
+
+/* Scrollbar (optional, on-brand) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-sky); }
+
+/* ── Animations ──────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fadeUp .7s ease both; }
+
+@keyframes floatParticle {
+  0%, 100% { transform: translateY(0);     opacity: .35; }
+  50%      { transform: translateY(-14px); opacity: 1;   }
+}
+.particle { animation: floatParticle 6s ease-in-out infinite; }
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0.35); }
+  50%      { box-shadow: 0 0 24px 4px rgba(56,189,248,0.25); }
+}
+.glow-sky { animation: pulseGlow 3.5s ease-in-out infinite; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
