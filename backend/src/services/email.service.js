@@ -15,40 +15,90 @@ function escapeHtml(value) {
 }
 
 function createTransport() {
-  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
-  const pass = process.env.EMAIL_PASS || process.env.SMTP_PASSWORD;
+  const user = process.env.EMAIL_USER;
+  const pass = process.env.EMAIL_PASS;
+
   if (!user || !pass) {
-    throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email delivery is not configured on the server.');
+    throw new ApiError(
+      503,
+      'EMAIL_NOT_CONFIGURED',
+      'Email delivery is not configured on the server.',
+    );
   }
 
-  const port = Number(process.env.SMTP_PORT || 465);
+  const port = Number(process.env.EMAIL_PORT || process.env.SMTP_PORT || 465);
+  const secureSetting = process.env.SMTP_SECURE;
+
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    host: process.env.EMAIL_HOST || process.env.SMTP_HOST || 'smtp.zoho.in',
     port,
-    secure: process.env.SMTP_SECURE
-      ? process.env.SMTP_SECURE.toLowerCase() === 'true'
-      : port === 465,
+    secure: secureSetting === undefined ? port === 465 : secureSetting.trim().toLowerCase() === 'true',
     auth: { user, pass },
   });
 }
 
-async function sendVerificationEmail({ email, name, otp }) {
+function createVerificationUrl(email) {
+  const frontendUrl = process.env.FRONTEND_URL;
+  if (!frontendUrl) {
+    throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email verification links are not configured on the server.');
+  }
+
+  let url;
+  try {
+    url = new URL('/verify-email', frontendUrl);
+  } catch {
+    throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email verification links are not configured on the server.');
+  }
+
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email verification links are not configured on the server.');
+  }
+
+  url.searchParams.set('email', email);
+  return url.toString();
+}
+
+async function sendVerificationEmail({ email, name, otp, expiresInMinutes }) {
   const transport = createTransport();
-  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
+  const user = process.env.EMAIL_USER;
   const from = process.env.EMAIL_FROM || `GovtQuest <${user}>`;
-  const html = template
-    .replaceAll('{{name}}', escapeHtml(name))
-    .replaceAll('{{otp}}', escapeHtml(otp))
-    .replaceAll('{{minutes}}', '10')
-    .replaceAll('{{year}}', String(new Date().getFullYear()));
+  const verificationUrl = createVerificationUrl(email);
+  const year = String(new Date().getFullYear());
+  const minutes = String(expiresInMinutes);
+  const values = {
+    userName: escapeHtml(name),
+    otp: escapeHtml(otp),
+    minutes,
+    year,
+    verificationUrl: escapeHtml(verificationUrl),
+  };
+  const html = template.replace(/\{\{(userName|otp|minutes|year|verificationUrl)\}\}/g, (match, key) => values[key]);
 
   try {
     await transport.sendMail({
       from,
       to: email,
-      subject: 'Verify Your GovtQuest Account',
+      subject: 'Your GovtQuest Verification Code',
       html,
-      text: `Hi ${name}, your GovtQuest verification code is ${otp}. It expires in 10 minutes. Never share this code.`,
+      text: [
+        `Hello ${name},`,
+        '',
+        'Please enter this confirmation code in the window where you started creating your GovtQuest account.',
+        `Verification code: ${otp}`,
+        '',
+        'From your device, use the code to confirm your email address.',
+        `This code expires in ${minutes} minutes.`,
+        '',
+        'Or click this button to confirm your email:',
+        verificationUrl,
+        '',
+        "If you didn't create an account on GovtQuest, please ignore this message.",
+        '',
+        'You have received this notification because you signed up for GovtQuest.',
+        'Your Journey. Your Government Career.',
+        `Copyright (c) ${year} GovtQuest. All rights reserved.`,
+        'This is an automated message. Please do not reply to this email.',
+      ].join('\n'),
     });
   } catch {
     throw new ApiError(503, 'EMAIL_DELIVERY_FAILED', 'We could not send the verification email. Please try again.');

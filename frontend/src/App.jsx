@@ -3,8 +3,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import AuthExperience from "./components/AuthExperience";
 import VerifyEmail from "./pages/VerifyEmail";
 import Exams from "./pages/Exams";
 import Notifications from "./pages/Notifications";
@@ -25,15 +24,16 @@ const protectedRoutes = [
 export default function App() {
   const location = useLocation();
   const isAuthPage = ["/login", "/signup", "/verify-email"].includes(location.pathname);
+  const showNavbar = !isAuthPage || ["/login", "/signup"].includes(location.pathname);
 
   return (
     <div className="flex min-h-screen flex-col">
-      {!isAuthPage && <Navbar />}
+      {showNavbar && <Navbar />}
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<AuthExperience />} />
+          <Route path="/signup" element={<AuthExperience />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           {protectedRoutes.map((r) => (
             <Route

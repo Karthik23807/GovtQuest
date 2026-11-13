@@ -23,7 +23,12 @@ function uniqueConstraintError(error) {
 
 async function deliverCode(user, otp) {
   try {
-    await sendVerificationEmail({ email: user.email, name: user.name, otp });
+    await sendVerificationEmail({
+      email: user.email,
+      name: user.name,
+      otp,
+      expiresInMinutes: OTP_TTL_MS / 60_000,
+    });
     return true;
   } catch (error) {
     // Keep the account recoverable if SMTP is not configured or is temporarily down.

@@ -17,7 +17,8 @@ export default function VerifyEmail() {
   const navigate = useNavigate();
   const { verifyEmail, resendOtp } = useAuth();
   const pending = useMemo(() => location.state || readPendingSignup() || {}, [location.state]);
-  const email = pending.email || "";
+  const queryEmail = new URLSearchParams(location.search).get("email") || "";
+  const email = queryEmail || pending.email || "";
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
   const [expiresAt, setExpiresAt] = useState(pending.expiresAt || "");
   const [resendAvailableAt, setResendAvailableAt] = useState(pending.resendAvailableAt || "");

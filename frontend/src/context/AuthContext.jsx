@@ -9,12 +9,20 @@ const STORAGE_KEY = "govtquest_auth";
 const PENDING_SIGNUP_KEY = "govtquest_pending_signup";
 
 function readSession() {
-  try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-  } catch {
-    sessionStorage.removeItem(STORAGE_KEY);
-    return null;
+  for (const getStorage of [() => localStorage, () => sessionStorage]) {
+    try {
+      const storage = getStorage();
+      const saved = storage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      try {
+        getStorage().removeItem(STORAGE_KEY);
+      } catch {
+        // Storage may be unavailable in a restricted browser context.
+      }
+    }
   }
+  return null;
 }
 
 export function readPendingSignup() {
@@ -33,10 +41,29 @@ export function clearPendingSignup() {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession);
 
-  const persist = useCallback((nextSession) => {
+  const persist = useCallback((nextSession, remember = false) => {
     setSession(nextSession);
-    if (nextSession) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextSession));
-    else sessionStorage.removeItem(STORAGE_KEY);
+    for (const getStorage of [() => localStorage, () => sessionStorage]) {
+      try {
+        getStorage().removeItem(STORAGE_KEY);
+      } catch {
+        // Storage may be unavailable in a restricted browser context.
+      }
+    }
+    if (!nextSession) return;
+
+    try {
+      const storage = remember ? localStorage : sessionStorage;
+      storage.setItem(STORAGE_KEY, JSON.stringify(nextSession));
+    } catch {
+      if (remember) {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextSession));
+        } catch {
+          // Keep the in-memory session if browser storage is disabled.
+        }
+      }
+    }
   }, []);
 
   const signup = useCallback(async (values) => {
@@ -61,9 +88,9 @@ export function AuthProvider({ children }) {
     return data.data;
   }, []);
 
-  const login = useCallback(async (credentials) => {
+  const login = useCallback(async (credentials, { remember = false } = {}) => {
     const { data } = await api.post("/auth/login", credentials);
-    persist(data.data);
+    persist(data.data, remember);
     return data.data.user;
   }, [persist]);
 
