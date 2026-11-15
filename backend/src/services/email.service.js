@@ -7,6 +7,10 @@ const template = fs.readFileSync(
   path.join(__dirname, '../templates/email/verify-email.html'),
   'utf8',
 );
+const passwordResetTemplate = fs.readFileSync(
+  path.join(__dirname, '../templates/email/reset-password.html'),
+  'utf8',
+);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -105,4 +109,43 @@ async function sendVerificationEmail({ email, name, otp, expiresInMinutes }) {
   }
 }
 
-module.exports = { sendVerificationEmail };
+async function sendPasswordResetOtp({ email, name, otp, expiresInMinutes }) {
+  const transport = createTransport();
+  const user = process.env.EMAIL_USER;
+  const from = process.env.EMAIL_FROM || `GovtQuest <${user}>`;
+  const values = {
+    userName: escapeHtml(name),
+    otp: escapeHtml(otp),
+    minutes: String(expiresInMinutes),
+    year: String(new Date().getFullYear()),
+  };
+  const html = passwordResetTemplate.replace(/\{\{(userName|otp|minutes|year)\}\}/g, (match, key) => values[key]);
+
+  try {
+    await transport.sendMail({
+      from,
+      to: email,
+      subject: 'Your GovtQuest password reset code',
+      html,
+      text: [
+        `Hello ${name},`,
+        '',
+        'Use this code to reset your GovtQuest password:',
+        `Password reset code: ${otp}`,
+        '',
+        `This code expires in ${expiresInMinutes} minutes and can only be used once.`,
+        'For your security, never share this code with anyone. GovtQuest will never ask you to share it.',
+        '',
+        "If you didn't request a password reset, you can ignore this email. Your password has not been changed.",
+        '',
+        'Your Journey. Your Government Career.',
+        `Copyright (c) ${values.year} GovtQuest. All rights reserved.`,
+        'This is an automated message. Please do not reply to this email.',
+      ].join('\n'),
+    });
+  } catch {
+    throw new ApiError(503, 'EMAIL_DELIVERY_FAILED', 'We could not send the password reset email.');
+  }
+}
+
+module.exports = { sendVerificationEmail, sendPasswordResetOtp };

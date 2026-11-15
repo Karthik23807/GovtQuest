@@ -11,6 +11,9 @@ import Eligibility from "./pages/Eligibility";
 import Preparation from "./pages/Preparation";
 import Updates from "./pages/Updates";
 import CareerGuidance from "./pages/CareerGuidance";
+import ForgotPassword from "./pages/ForgotPassword";
+import VerifyResetOtp from "./pages/VerifyResetOtp";
+import ResetPassword from "./pages/ResetPassword";
 
 const protectedRoutes = [
   { path: "/exams", el: <Exams /> },
@@ -23,7 +26,9 @@ const protectedRoutes = [
 
 export default function App() {
   const location = useLocation();
-  const isAuthPage = ["/login", "/signup", "/verify-email"].includes(location.pathname);
+  const isAuthPage = [
+    "/login", "/signup", "/verify-email", "/forgot-password", "/verify-reset-otp", "/reset-password",
+  ].includes(location.pathname);
   const showNavbar = !isAuthPage || ["/login", "/signup"].includes(location.pathname);
 
   return (
@@ -35,6 +40,9 @@ export default function App() {
           <Route path="/login" element={<AuthExperience />} />
           <Route path="/signup" element={<AuthExperience />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           {protectedRoutes.map((r) => (
             <Route
               key={r.path}

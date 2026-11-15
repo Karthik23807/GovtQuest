@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/axiosClient";
 import { loginSchema } from "../lib/validators";
-import { siteConfig } from "../config/siteConfig";
 
 export default function Login({ isActive }) {
   const { t } = useTranslation();
@@ -78,9 +77,9 @@ export default function Login({ isActive }) {
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-3">
             <label htmlFor="login-password" className="auth-label !mb-0">{t("auth.password")}</label>
-            <a className="auth-inline-link" href={`mailto:${siteConfig.contact.email}?subject=Password%20reset%20help`}>
+            <Link className="auth-inline-link" to="/forgot-password" tabIndex={isActive ? 0 : -1}>
               {t("auth.forgotPassword")}
-            </a>
+            </Link>
           </div>
           <div className="relative">
             <Lock size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />

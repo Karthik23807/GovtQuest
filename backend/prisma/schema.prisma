@@ -26,4 +26,21 @@ model User {
   passwordResetExpires                   DateTime?
   createdAt                              DateTime  @default(now())
   updatedAt                              DateTime  @updatedAt
+  passwordResetSession                   PasswordResetSession?
+}
+
+model PasswordResetSession {
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @unique @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  otpHash               String?
+  otpExpiresAt          DateTime?
+  otpAttempts           Int       @default(0)
+  resetTokenHash        String?   @unique
+  resetTokenExpiresAt   DateTime?
+  lastSentAt            DateTime?
+  resends               Int       @default(0)
+  resendWindowStartedAt DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 }

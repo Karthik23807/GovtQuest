@@ -21,4 +21,24 @@ module.exports = {
     const result = await authService.login(req.validated.body);
     res.status(200).json({ data: result });
   }),
+
+  forgotPassword: asyncHandler(async (req, res) => {
+    const result = await authService.forgotPassword(req.validated.body);
+    res.status(200).json({ data: result });
+  }),
+
+  verifyResetOtp: asyncHandler(async (req, res) => {
+    const result = await authService.verifyResetOtp(req.validated.body);
+    res.status(200).json({ data: result });
+  }),
+
+  resendResetOtp: asyncHandler(async (req, res) => {
+    const result = await authService.resendResetOtp(req.validated.body);
+    res.status(200).json({ data: result });
+  }),
+
+  resetPassword: asyncHandler(async (req, res) => {
+    const result = await authService.resetPassword(req.validated.body);
+    res.status(200).json({ data: result });
+  }),
 };

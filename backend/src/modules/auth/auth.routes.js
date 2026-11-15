@@ -7,6 +7,10 @@ const {
   verifyEmailSchema,
   resendOtpSchema,
   loginSchema,
+  forgotPasswordSchema,
+  verifyResetOtpSchema,
+  resendResetOtpSchema,
+  resetPasswordSchema,
 } = require('./auth.validation');
 
 const router = express.Router();
@@ -38,5 +42,33 @@ router.post('/login', rateLimit({
   code: 'LOGIN_RATE_LIMITED',
   message: 'Too many login attempts. Please try again later.',
 }), validate(loginSchema), controller.login);
+
+router.post('/forgot-password', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  code: 'PASSWORD_RESET_RATE_LIMITED',
+  message: 'Too many password reset requests. Please try again later.',
+}), validate(forgotPasswordSchema), controller.forgotPassword);
+
+router.post('/verify-reset-otp', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  code: 'PASSWORD_RESET_VERIFY_RATE_LIMITED',
+  message: 'Too many reset code attempts. Please try again later.',
+}), validate(verifyResetOtpSchema), controller.verifyResetOtp);
+
+router.post('/resend-reset-otp', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  code: 'PASSWORD_RESET_RESEND_RATE_LIMITED',
+  message: 'Too many reset code requests. Please try again later.',
+}), validate(resendResetOtpSchema), controller.resendResetOtp);
+
+router.post('/reset-password', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  code: 'PASSWORD_RESET_SUBMIT_RATE_LIMITED',
+  message: 'Too many password reset attempts. Please try again later.',
+}), validate(resetPasswordSchema), controller.resetPassword);
 
 module.exports = router;

@@ -1,9 +1,17 @@
-const { randomInt } = require('node:crypto');
+const { createHash, randomBytes, randomInt } = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const ApiError = require('../../utils/api-error');
 
 function generateOtp() {
   return String(randomInt(0, 1_000_000)).padStart(6, '0');
+}
+
+function generateResetAuthorizationToken() {
+  return randomBytes(32).toString('base64url');
+}
+
+function hashResetAuthorizationToken(token) {
+  return createHash('sha256').update(token).digest('hex');
 }
 
 function signAccessToken(user) {
@@ -16,4 +24,9 @@ function signAccessToken(user) {
   });
 }
 
-module.exports = { generateOtp, signAccessToken };
+module.exports = {
+  generateOtp,
+  generateResetAuthorizationToken,
+  hashResetAuthorizationToken,
+  signAccessToken,
+};

@@ -1,8 +1,13 @@
 const bcrypt = require('bcrypt');
 const ApiError = require('../../utils/api-error');
 const repository = require('./auth.repository');
-const { generateOtp, signAccessToken } = require('./auth.tokens');
-const { sendVerificationEmail } = require('../../services/email.service');
+const {
+  generateOtp,
+  generateResetAuthorizationToken,
+  hashResetAuthorizationToken,
+  signAccessToken,
+} = require('./auth.tokens');
+const { sendVerificationEmail, sendPasswordResetOtp } = require('../../services/email.service');
 const {
   OTP_TTL_MS,
   OTP_MAX_ATTEMPTS,
@@ -11,7 +16,189 @@ const {
   OTP_MAX_RESENDS_PER_WINDOW,
   OTP_HASH_ROUNDS,
   PASSWORD_HASH_ROUNDS,
+  PASSWORD_RESET_OTP_TTL_MS,
+  PASSWORD_RESET_TOKEN_TTL_MS,
+  PASSWORD_RESET_MAX_ATTEMPTS,
+  PASSWORD_RESET_RESEND_COOLDOWN_MS,
+  PASSWORD_RESET_RESEND_WINDOW_MS,
+  PASSWORD_RESET_MAX_RESENDS_PER_WINDOW,
 } = require('./auth.constants');
+
+const PASSWORD_RESET_GENERIC_MESSAGE = 'If an account exists for that email, a password reset code has been sent.';
+const INVALID_RESET_OTP_HASH = bcrypt.hashSync('000000', OTP_HASH_ROUNDS);
+
+async function rejectInvalidResetOtp(otp) {
+  // Spend the same bcrypt comparison for unknown addresses and expired sessions.
+  await bcrypt.compare(otp, INVALID_RESET_OTP_HASH);
+  throw new ApiError(400, 'RESET_OTP_INVALID', 'The code is invalid or has expired. Request a new code to continue.');
+}
+
+function passwordResetResponse(now = new Date()) {
+  return {
+    message: PASSWORD_RESET_GENERIC_MESSAGE,
+    expiresAt: new Date(now.getTime() + PASSWORD_RESET_OTP_TTL_MS).toISOString(),
+    resendAvailableAt: new Date(now.getTime() + PASSWORD_RESET_RESEND_COOLDOWN_MS).toISOString(),
+  };
+}
+
+function canSendPasswordResetOtp(session, now) {
+  if (!session?.lastSentAt) return true;
+  if (session.lastSentAt.getTime() + PASSWORD_RESET_RESEND_COOLDOWN_MS > now.getTime()) return false;
+
+  const windowExpired = !session.resendWindowStartedAt
+    || now.getTime() - session.resendWindowStartedAt.getTime() >= PASSWORD_RESET_RESEND_WINDOW_MS;
+  const resends = windowExpired ? 0 : session.resends;
+  return resends < PASSWORD_RESET_MAX_RESENDS_PER_WINDOW;
+}
+
+async function issuePasswordResetOtp(email, { allowCreate }) {
+  const otp = generateOtp();
+  const otpHash = await bcrypt.hash(otp, OTP_HASH_ROUNDS);
+  const now = new Date();
+  const user = await repository.findUserByEmail(email);
+  if (!user) return passwordResetResponse(now);
+
+  const session = await repository.findPasswordResetSessionByUserId(user.id);
+  if (!session && !allowCreate) return passwordResetResponse(now);
+  if (session && !canSendPasswordResetOtp(session, now)) return passwordResetResponse(now);
+
+  const windowExpired = !session?.resendWindowStartedAt
+    || now.getTime() - session.resendWindowStartedAt.getTime() >= PASSWORD_RESET_RESEND_WINDOW_MS;
+  const sessionData = {
+    otpHash,
+    otpExpiresAt: new Date(now.getTime() + PASSWORD_RESET_OTP_TTL_MS),
+    otpAttempts: 0,
+    resetTokenHash: null,
+    resetTokenExpiresAt: null,
+    lastSentAt: now,
+    resends: session ? (windowExpired ? 0 : session.resends + 1) : 0,
+    resendWindowStartedAt: session && !windowExpired ? session.resendWindowStartedAt : now,
+  };
+
+  if (session) {
+    const claimed = await repository.updatePasswordResetSessionIfUnchanged(session, sessionData);
+    if (!claimed) return passwordResetResponse(now);
+  } else {
+    try {
+      await repository.createPasswordResetSession({ userId: user.id, ...sessionData });
+    } catch (error) {
+      // A concurrent request may have created this user's one reset session already.
+      if (uniqueConstraintError(error)) return passwordResetResponse(now);
+      throw error;
+    }
+  }
+
+  // Start delivery without making the response time reveal account existence.
+  // Delivery errors are intentionally not returned to the caller for the same reason.
+  sendPasswordResetOtp({
+    email: user.email,
+    name: user.name,
+    otp,
+    expiresInMinutes: PASSWORD_RESET_OTP_TTL_MS / 60_000,
+  }).catch(() => {});
+
+  return passwordResetResponse(now);
+}
+
+async function forgotPassword({ email }) {
+  return issuePasswordResetOtp(email, { allowCreate: true });
+}
+
+async function resendResetOtp({ email }) {
+  return issuePasswordResetOtp(email, { allowCreate: false });
+}
+
+async function verifyResetOtp({ email, otp }) {
+  const user = await repository.findUserByEmail(email);
+  const session = user ? await repository.findPasswordResetSessionByUserId(user.id) : null;
+  if (!session?.otpHash || !session.otpExpiresAt) {
+    await rejectInvalidResetOtp(otp);
+  }
+
+  const now = new Date();
+  const matches = await bcrypt.compare(otp, session.otpHash);
+  if (session.otpExpiresAt <= now) {
+    await repository.clearExpiredPasswordResetOtp({ id: session.id, otpHash: session.otpHash, now });
+    throw new ApiError(400, 'RESET_OTP_INVALID', 'The code is invalid or has expired. Request a new code to continue.');
+  }
+
+  if (session.otpAttempts >= PASSWORD_RESET_MAX_ATTEMPTS) {
+    throw new ApiError(400, 'RESET_OTP_INVALID', 'The code is invalid or has expired. Request a new code to continue.');
+  }
+
+  if (!matches) {
+    const attempts = session.otpAttempts + 1;
+    const locked = attempts >= PASSWORD_RESET_MAX_ATTEMPTS;
+    const updated = await repository.updatePasswordResetOtpIfCurrent({
+      id: session.id,
+      otpHash: session.otpHash,
+      otpAttempts: session.otpAttempts,
+      now,
+      data: {
+        otpAttempts: attempts,
+        ...(locked ? { otpHash: null, otpExpiresAt: null } : {}),
+      },
+    });
+    if (!updated) {
+      throw new ApiError(400, 'RESET_OTP_INVALID', 'The code is invalid or has expired. Request a new code to continue.');
+    }
+    if (locked) {
+      throw new ApiError(400, 'RESET_OTP_INVALID', 'The code is invalid or has expired. Request a new code to continue.');
+    }
+    throw new ApiError(400, 'RESET_OTP_INVALID', 'The code is invalid or has expired. Request a new code to continue.');
+  }
+
+  const resetAuthorizationToken = generateResetAuthorizationToken();
+  const tokenExpiresAt = new Date(now.getTime() + PASSWORD_RESET_TOKEN_TTL_MS);
+  const updated = await repository.updatePasswordResetOtpIfCurrent({
+    id: session.id,
+    otpHash: session.otpHash,
+    otpAttempts: session.otpAttempts,
+    now,
+    data: {
+      otpHash: null,
+      otpExpiresAt: null,
+      otpAttempts: 0,
+      resetTokenHash: hashResetAuthorizationToken(resetAuthorizationToken),
+      resetTokenExpiresAt: tokenExpiresAt,
+    },
+  });
+  if (!updated) {
+    throw new ApiError(400, 'RESET_OTP_INVALID', 'The code is invalid or has expired. Request a new code to continue.');
+  }
+
+  return { resetAuthorizationToken, expiresAt: tokenExpiresAt.toISOString() };
+}
+
+async function resetPassword({ resetToken, password }) {
+  const resetTokenHash = hashResetAuthorizationToken(resetToken);
+  const session = await repository.findPasswordResetSessionByTokenHash(resetTokenHash);
+  if (!session) {
+    throw new ApiError(401, 'INVALID_RESET_AUTHORIZATION', 'Your password reset session is invalid. Request a new code.');
+  }
+
+  const now = new Date();
+  if (!session.resetTokenExpiresAt || session.resetTokenExpiresAt <= now) {
+    if (session.resetTokenExpiresAt) {
+      await repository.clearExpiredPasswordResetToken({ id: session.id, resetTokenHash, now });
+    }
+    throw new ApiError(401, 'RESET_AUTHORIZATION_EXPIRED', 'Your password reset session has expired. Request a new code.');
+  }
+
+  const passwordHash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS);
+  const consumed = await repository.consumePasswordResetToken({
+    id: session.id,
+    userId: session.userId,
+    resetTokenHash,
+    now,
+    passwordHash,
+  });
+  if (!consumed) {
+    throw new ApiError(401, 'INVALID_RESET_AUTHORIZATION', 'Your password reset session is invalid. Request a new code.');
+  }
+
+  return { message: 'Your password has been reset successfully.' };
+}
 
 function publicUser(user) {
   return { id: user.id, name: user.name, email: user.email, isEmailVerified: user.isEmailVerified };
@@ -192,4 +379,13 @@ async function login({ email, password }) {
   return { token: signAccessToken(user), user: publicUser(user) };
 }
 
-module.exports = { signup, verifyEmail, resendOtp, login };
+module.exports = {
+  signup,
+  verifyEmail,
+  resendOtp,
+  login,
+  forgotPassword,
+  verifyResetOtp,
+  resendResetOtp,
+  resetPassword,
+};
