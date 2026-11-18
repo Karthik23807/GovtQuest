@@ -113,6 +113,25 @@ export default function Signup({ isActive }) {
             ? <p id="signup-password-error" className="auth-error">{errors.password.message}</p>
             : <p id="signup-password-hint" className="auth-hint">Use at least 8 characters.</p>}
         </div>
+
+        <div>
+          <label htmlFor="signup-confirm-password" className="auth-label">{t("auth.confirmPassword")}</label>
+          <div className="relative">
+            <LockKeyhole size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
+            <input
+              id="signup-confirm-password"
+              type="password"
+              autoComplete="new-password"
+              required
+              {...register("confirmPassword")}
+              placeholder="Enter your password again"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={errors.confirmPassword ? "signup-confirm-password-error" : undefined}
+              className={inputClass}
+            />
+          </div>
+          {errors.confirmPassword && <p id="signup-confirm-password-error" className="auth-error">{errors.confirmPassword.message}</p>}
+        </div>
       </div>
 
       <button

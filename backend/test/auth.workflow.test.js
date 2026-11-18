@@ -47,6 +47,7 @@ require.cache[emailServicePath] = {
   },
 };
 
+process.env.NODE_ENV = 'development';
 process.env.JWT_SECRET = 'test-only-secret-with-at-least-32-characters';
 const tokenPath = require.resolve('../src/modules/auth/auth.tokens');
 const tokens = require(tokenPath);
@@ -72,6 +73,17 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
 
   const address = server.address();
   const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  const preflight = await fetch(`${baseUrl}/api/auth/signup`, {
+    method: 'OPTIONS',
+    headers: {
+      origin: 'http://localhost:5174',
+      'access-control-request-method': 'POST',
+      'access-control-request-headers': 'content-type',
+    },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), 'http://localhost:5174');
 
   const signup = await post(baseUrl, '/api/auth/signup', {
     name: 'Test User', email: 'workflow@example.com', password: 'correct-horse-battery',

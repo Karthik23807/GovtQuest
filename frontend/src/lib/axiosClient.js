@@ -19,7 +19,16 @@ api.interceptors.request.use((config) => {
 });
 
 export function getApiErrorMessage(error, fallback = "Something went wrong. Please try again.") {
-  return error?.response?.data?.error?.message || fallback;
+  const apiError = error?.response?.data?.error;
+  const validationMessage = Array.isArray(apiError?.details)
+    ? apiError.details.find((issue) => typeof issue?.message === "string")?.message
+    : null;
+
+  if (validationMessage) return validationMessage;
+  if (apiError?.message) return apiError.message;
+  if (error?.code === "ECONNABORTED") return "The request timed out. Please try again.";
+  if (error?.request) return "We couldn't reach the server. Check your connection and try again.";
+  return fallback;
 }
 
 export default api;

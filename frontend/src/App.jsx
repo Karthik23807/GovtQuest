@@ -29,7 +29,7 @@ export default function App() {
   const isAuthPage = [
     "/login", "/signup", "/verify-email", "/forgot-password", "/verify-reset-otp", "/reset-password",
   ].includes(location.pathname);
-  const showNavbar = !isAuthPage || ["/login", "/signup"].includes(location.pathname);
+  const showNavbar = !isAuthPage;
 
   return (
     <div className="flex min-h-screen flex-col">

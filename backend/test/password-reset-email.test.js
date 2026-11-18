@@ -22,8 +22,22 @@ process.env.EMAIL_PORT = '';
 process.env.SMTP_HOST = 'smtp.zoho.in';
 process.env.SMTP_PORT = '465';
 process.env.SMTP_SECURE = 'true';
+process.env.FRONTEND_URL = 'http://localhost:5173';
 
-const { sendPasswordResetOtp } = require('../src/services/email.service');
+const { sendPasswordResetOtp, sendVerificationEmail } = require('../src/services/email.service');
+
+test('verification mail uses the approved request origin for its verification link', async () => {
+  await sendVerificationEmail({
+    email: 'student@example.test',
+    name: 'Student',
+    otp: '042615',
+    expiresInMinutes: 10,
+    frontendUrl: 'http://localhost:5174',
+  });
+
+  assert.match(sentMessage.html, /http:\/\/localhost:5174\/verify-email\?email=student%40example\.test/);
+  assert.match(sentMessage.text, /http:\/\/localhost:5174\/verify-email\?email=student%40example\.test/);
+});
 
 test('password reset mail uses the configured Zoho SMTP transport and branded OTP template', async () => {
   await sendPasswordResetOtp({

@@ -50,4 +50,8 @@ export const signupSchema = z.object({
   password: z.string()
     .min(8, "Password must be at least 8 characters.")
     .refine((password) => new TextEncoder().encode(password).length <= 72, "Password must be 72 bytes or fewer."),
-});
+  confirmPassword: z.string().min(1, "Confirm your password."),
+}).refine((values) => values.password === values.confirmPassword, {
+  message: "Passwords do not match.",
+  path: ["confirmPassword"],
+}).transform(({ name, email, password }) => ({ name, email, password }));

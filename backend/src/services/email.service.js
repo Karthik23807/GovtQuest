@@ -41,8 +41,8 @@ function createTransport() {
   });
 }
 
-function createVerificationUrl(email) {
-  const frontendUrl = process.env.FRONTEND_URL;
+function createVerificationUrl(email, requestOrigin) {
+  const frontendUrl = requestOrigin || process.env.FRONTEND_URL;
   if (!frontendUrl) {
     throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email verification links are not configured on the server.');
   }
@@ -62,11 +62,11 @@ function createVerificationUrl(email) {
   return url.toString();
 }
 
-async function sendVerificationEmail({ email, name, otp, expiresInMinutes }) {
+async function sendVerificationEmail({ email, name, otp, expiresInMinutes, frontendUrl }) {
   const transport = createTransport();
   const user = process.env.EMAIL_USER;
   const from = process.env.EMAIL_FROM || `GovtQuest <${user}>`;
-  const verificationUrl = createVerificationUrl(email);
+  const verificationUrl = createVerificationUrl(email, frontendUrl);
   const year = String(new Date().getFullYear());
   const minutes = String(expiresInMinutes);
   const values = {

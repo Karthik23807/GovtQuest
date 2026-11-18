@@ -19,7 +19,14 @@ module.exports = function errorHandler(error, req, res, next) {
     });
   }
 
-  console.error(error);
+  // Log operational details without request data so credentials, passwords, and OTPs
+  // cannot be emitted if an upstream library includes them in an error object.
+  console.error('Unhandled API error', {
+    method: req.method,
+    path: req.originalUrl,
+    name: error?.name,
+    code: error?.code,
+  });
   return res.status(500).json({
     error: {
       code: 'INTERNAL_SERVER_ERROR',

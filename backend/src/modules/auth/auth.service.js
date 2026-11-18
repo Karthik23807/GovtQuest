@@ -208,16 +208,22 @@ function uniqueConstraintError(error) {
   return error && error.code === 'P2002';
 }
 
-async function deliverCode(user, otp) {
+async function deliverCode(user, otp, frontendUrl) {
   try {
     await sendVerificationEmail({
       email: user.email,
       name: user.name,
       otp,
       expiresInMinutes: OTP_TTL_MS / 60_000,
+      frontendUrl,
     });
     return true;
   } catch (error) {
+    console.error('Verification email delivery failed', {
+      code: error?.code,
+      name: error?.name,
+      userId: user.id,
+    });
     // Keep the account recoverable if SMTP is not configured or is temporarily down.
     await repository.updateUser(user.id, {
       emailVerificationLastSentAt: null,
@@ -228,7 +234,7 @@ async function deliverCode(user, otp) {
   }
 }
 
-async function signup({ name, email, password }) {
+async function signup({ name, email, password }, { frontendUrl } = {}) {
   if (await repository.findUserByEmail(email)) {
     throw new ApiError(409, 'EMAIL_ALREADY_REGISTERED', 'An account with this email already exists.');
   }
@@ -261,7 +267,7 @@ async function signup({ name, email, password }) {
     throw error;
   }
 
-  const emailSent = await deliverCode(user, otp);
+  const emailSent = await deliverCode(user, otp, frontendUrl);
   const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
   return {
     email: user.email,
@@ -321,7 +327,7 @@ async function verifyEmail({ email, otp }) {
   return { message: 'Email verified successfully.' };
 }
 
-async function resendOtp({ email }) {
+async function resendOtp({ email }, { frontendUrl } = {}) {
   const user = await repository.findUserByEmail(email);
   // Avoid exposing whether an email belongs to an account.
   if (!user || user.isEmailVerified) return { message: 'If the account needs verification, a new code will be sent.' };
@@ -356,7 +362,7 @@ async function resendOtp({ email }) {
     emailVerificationResendWindowStartedAt: windowExpired ? now : user.emailVerificationResendWindowStartedAt,
   });
 
-  const sent = await deliverCode(user, otp);
+  const sent = await deliverCode(user, otp, frontendUrl);
   if (!sent) {
     throw new ApiError(503, 'EMAIL_DELIVERY_FAILED', 'We could not send the verification email. Please try again.');
   }

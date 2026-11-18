@@ -3,7 +3,7 @@ const authService = require('./auth.service');
 
 module.exports = {
   signup: asyncHandler(async (req, res) => {
-    const result = await authService.signup(req.validated.body);
+    const result = await authService.signup(req.validated.body, { frontendUrl: req.get('origin') });
     res.status(201).json({ data: result });
   }),
 
@@ -13,7 +13,7 @@ module.exports = {
   }),
 
   resendOtp: asyncHandler(async (req, res) => {
-    const result = await authService.resendOtp(req.validated.body);
+    const result = await authService.resendOtp(req.validated.body, { frontendUrl: req.get('origin') });
     res.status(200).json({ data: result });
   }),
 

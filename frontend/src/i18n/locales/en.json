@@ -94,6 +94,7 @@
     "createAccount": "Create account",
     "signupSubtitle": "Join GovtQuest and start your journey today.",
     "name": "Full Name",
+    "confirmPassword": "Confirm password",
     "signingUp": "Creating account...",
     "alreadyRegistered": "Already registered?",
     "accountCreated": "Account created successfully."

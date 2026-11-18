@@ -69,7 +69,11 @@ export function AuthProvider({ children }) {
   const signup = useCallback(async (values) => {
     const { data } = await api.post("/auth/signup", values);
     const pending = data.data;
-    sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending));
+    try {
+      sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending));
+    } catch {
+      // Navigation state still carries the verification details when storage is unavailable.
+    }
     return pending;
   }, []);
 
