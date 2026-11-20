@@ -4,11 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-  "dev": "vite frontend --config frontend/vite.config.js",
-  "build": "vite build frontend --config frontend/vite.config.js",
-  "lint": "eslint frontend",
-  "preview": "vite preview --config frontend/vite.config.js"
-},
+    "dev": "vite frontend --config frontend/vite.config.js",
+    "server": "node backend/index.js",
+    "server:dev": "npm --prefix backend run dev",
+    "build": "vite build frontend --config frontend/vite.config.js",
+    "lint": "eslint frontend",
+    "preview": "vite preview --config frontend/vite.config.js"
+  },
   "dependencies": {
     "@hookform/resolvers": "^6.0.2",
     "@tailwindcss/vite": "^4.3.3",

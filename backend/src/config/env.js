@@ -1,3 +1,6 @@
+const path = require('node:path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
 const rawPort = process.env.PORT?.trim() || '5000';
 
 if (!/^\d+$/.test(rawPort)) {
