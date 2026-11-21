@@ -385,11 +385,20 @@ async function login({ email, password }) {
   return { token: signAccessToken(user), user: publicUser(user) };
 }
 
+async function getCurrentUser(userId) {
+  const user = await repository.findUserById(userId);
+  if (!user || !user.isEmailVerified) {
+    throw new ApiError(401, 'INVALID_TOKEN', 'Your session is invalid or has expired.');
+  }
+  return publicUser(user);
+}
+
 module.exports = {
   signup,
   verifyEmail,
   resendOtp,
   login,
+  getCurrentUser,
   forgotPassword,
   verifyResetOtp,
   resendResetOtp,

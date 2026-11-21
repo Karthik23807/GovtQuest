@@ -7,6 +7,9 @@ module.exports = {
   findUserByEmail(email) {
     return prisma.user.findUnique({ where: { email } });
   },
+  findUserById(id) {
+    return prisma.user.findUnique({ where: { id } });
+  },
   updateUser(id, data) {
     return prisma.user.update({ where: { id }, data });
   },

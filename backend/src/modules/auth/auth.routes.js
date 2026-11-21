@@ -2,6 +2,7 @@ const express = require('express');
 const controller = require('./auth.controller');
 const validate = require('../../middleware/validate');
 const rateLimit = require('../../middleware/rate-limit');
+const authenticate = require('../../middleware/authenticate');
 const {
   signupSchema,
   verifyEmailSchema,
@@ -42,6 +43,8 @@ router.post('/login', rateLimit({
   code: 'LOGIN_RATE_LIMITED',
   message: 'Too many login attempts. Please try again later.',
 }), validate(loginSchema), controller.login);
+
+router.get('/me', authenticate, controller.me);
 
 router.post('/forgot-password', rateLimit({
   windowMs: 15 * 60 * 1000,

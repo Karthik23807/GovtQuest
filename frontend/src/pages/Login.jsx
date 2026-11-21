@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-hot-toast";
@@ -13,9 +13,7 @@ export default function Login({ isActive }) {
   const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
-  const from = location.state?.from || "/";
 
   const {
     register,
@@ -28,7 +26,7 @@ export default function Login({ isActive }) {
     try {
       await login(values, { remember: Boolean(getValues("remember")) });
       toast.success(t("auth.loggedIn"));
-      navigate(from, { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       if (error?.response?.data?.error?.code === "EMAIL_NOT_VERIFIED") {
         navigate("/verify-email", { state: { email: values.email } });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { GraduationCap, Menu, X } from "lucide-react";
+import { GraduationCap, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next"; 
 import { navLinks } from "../data/navigation";
 import { siteConfig } from "../config/siteConfig";
@@ -15,6 +15,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#home");
   const { isAuthenticated, user, logout } = useAuth();
+  const displayName = user?.name?.trim() || user?.email || "Account";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -32,6 +33,12 @@ export default function Navbar() {
     }
     const el = document.querySelector(href);
     if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleLogout = () => {
+    logout();
+    setOpen(false);
+    navigate("/", { replace: true });
   };
 
   return (
@@ -75,13 +82,19 @@ export default function Navbar() {
           {isAuthenticated ? (
             <>
               <span className="text-sm text-white/80">
-                {t("nav.greeting", { name: user.name })} 
+                {t("nav.greeting", { name: displayName })}
               </span>
-              <button
-                onClick={logout}
-                className="rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-2 rounded-full bg-sky px-4 py-2 text-sm font-bold text-navy transition hover:bg-electric"
               >
-                {t("nav.logout")} 
+                <LayoutDashboard size={16} /> Dashboard
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+              >
+                <LogOut size={16} /> {t("nav.logout")}
               </button>
             </>
           ) : (
@@ -133,9 +146,14 @@ export default function Navbar() {
 
           <div className="mt-4 flex gap-3">
             {isAuthenticated ? (
-              <button onClick={logout} className="w-full rounded-full border border-white/30 py-2 text-white">
-                {t("nav.logout")} 
-              </button>
+              <>
+                <Link to="/dashboard" onClick={() => setOpen(false)} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-sky py-2 font-bold text-navy">
+                  <LayoutDashboard size={16} /> Dashboard
+                </Link>
+                <button onClick={handleLogout} className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/30 py-2 text-white">
+                  <LogOut size={16} /> {t("nav.logout")}
+                </button>
+              </>
             ) : (
               <>
                 <Link to="/login" onClick={() => setOpen(false)} className="flex-1 rounded-full border border-white/30 py-2 text-center text-white">

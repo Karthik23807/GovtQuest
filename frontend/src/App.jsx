@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
+import PublicOnlyRoute from "./components/PublicOnlyRoute";
 import Home from "./pages/Home";
 import AuthExperience from "./components/AuthExperience";
 import VerifyEmail from "./pages/VerifyEmail";
@@ -14,6 +15,7 @@ import CareerGuidance from "./pages/CareerGuidance";
 import ForgotPassword from "./pages/ForgotPassword";
 import VerifyResetOtp from "./pages/VerifyResetOtp";
 import ResetPassword from "./pages/ResetPassword";
+import Dashboard from "./pages/Dashboard";
 
 const protectedRoutes = [
   { path: "/exams", el: <Exams /> },
@@ -37,12 +39,13 @@ export default function App() {
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<AuthExperience />} />
-          <Route path="/signup" element={<AuthExperience />} />
+          <Route path="/login" element={<PublicOnlyRoute><AuthExperience /></PublicOnlyRoute>} />
+          <Route path="/signup" element={<PublicOnlyRoute><AuthExperience /></PublicOnlyRoute>} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           {protectedRoutes.map((r) => (
             <Route
               key={r.path}

@@ -26,6 +26,9 @@ require.cache[repositoryPath] = {
     async findUserByEmail(email) {
       return users.get(email) || null;
     },
+    async findUserById(id) {
+      return [...users.values()].find((candidate) => candidate.id === id) || null;
+    },
     async updateUser(id, data) {
       const user = [...users.values()].find((candidate) => candidate.id === id);
       if (!user) throw new Error('Test user not found');
@@ -60,6 +63,13 @@ async function post(baseUrl, path, body) {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+async function get(baseUrl, path, token) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    headers: { authorization: `Bearer ${token}` },
   });
   return { status: response.status, body: await response.json() };
 }
@@ -127,6 +137,13 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   assert.equal(login.status, 200);
   assert.ok(login.body.data.token);
   assert.equal(login.body.data.user.isEmailVerified, true);
+
+  const currentUser = await get(baseUrl, '/api/auth/me', login.body.data.token);
+  assert.equal(currentUser.status, 200);
+  assert.equal(currentUser.body.data.email, 'workflow@example.com');
+
+  const invalidSession = await get(baseUrl, '/api/auth/me', 'not-a-valid-token');
+  assert.equal(invalidSession.status, 401);
 
   const expiredSignup = await post(baseUrl, '/api/auth/signup', {
     name: 'Expired User', email: 'expired@example.com', password: 'correct-horse-battery',

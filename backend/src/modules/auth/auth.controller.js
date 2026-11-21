@@ -22,6 +22,11 @@ module.exports = {
     res.status(200).json({ data: result });
   }),
 
+  me: asyncHandler(async (req, res) => {
+    const result = await authService.getCurrentUser(req.auth.userId);
+    res.status(200).json({ data: result });
+  }),
+
   forgotPassword: asyncHandler(async (req, res) => {
     const result = await authService.forgotPassword(req.validated.body);
     res.status(200).json({ data: result });

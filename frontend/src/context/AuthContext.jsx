@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useCallback } from "react";
-import api from "../lib/axiosClient";
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
+import api, { SESSION_INVALIDATED_EVENT } from "../lib/axiosClient";
 
 // This file exports the context hook alongside its provider component.
 /* eslint-disable react-refresh/only-export-components */
@@ -25,6 +25,16 @@ function readSession() {
   return null;
 }
 
+function isStoredLocally(token) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    return stored?.token === token;
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+    return false;
+  }
+}
+
 export function readPendingSignup() {
   try {
     return JSON.parse(sessionStorage.getItem(PENDING_SIGNUP_KEY) || "null");
@@ -40,6 +50,8 @@ export function clearPendingSignup() {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession);
+  const [isSessionLoading, setIsSessionLoading] = useState(true);
+  const initialSession = useRef(session);
 
   const persist = useCallback((nextSession, remember = false) => {
     setSession(nextSession);
@@ -65,6 +77,46 @@ export function AuthProvider({ children }) {
       }
     }
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const savedSession = initialSession.current;
+
+    async function validateSavedSession() {
+      if (!savedSession?.token) {
+        if (active) setIsSessionLoading(false);
+        return;
+      }
+
+      try {
+        const { data } = await api.get("/auth/me");
+        if (!active) return;
+        persist(
+          { token: savedSession.token, user: data.data },
+          isStoredLocally(savedSession.token),
+        );
+      } catch {
+        if (!active) return;
+        persist(null);
+      } finally {
+        if (active) setIsSessionLoading(false);
+      }
+    }
+
+    validateSavedSession();
+    return () => {
+      active = false;
+    };
+  }, [persist]);
+
+  useEffect(() => {
+    const handleInvalidSession = () => {
+      persist(null);
+      setIsSessionLoading(false);
+    };
+    window.addEventListener(SESSION_INVALIDATED_EVENT, handleInvalidSession);
+    return () => window.removeEventListener(SESSION_INVALIDATED_EVENT, handleInvalidSession);
+  }, [persist]);
 
   const signup = useCallback(async (values) => {
     const { data } = await api.post("/auth/signup", values);
@@ -95,15 +147,20 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials, { remember = false } = {}) => {
     const { data } = await api.post("/auth/login", credentials);
     persist(data.data, remember);
+    setIsSessionLoading(false);
     return data.data.user;
   }, [persist]);
 
-  const logout = useCallback(() => persist(null), [persist]);
+  const logout = useCallback(() => {
+    persist(null);
+    setIsSessionLoading(false);
+  }, [persist]);
 
   const value = {
     user: session?.user || null,
     token: session?.token || null,
-    isAuthenticated: Boolean(session?.token && session?.user),
+    isAuthenticated: !isSessionLoading && Boolean(session?.token && session?.user),
+    isSessionLoading,
     login,
     signup,
     verifyEmail,

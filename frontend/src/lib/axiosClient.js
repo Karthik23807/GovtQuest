@@ -1,6 +1,7 @@
 import axios from "axios";
 
 const AUTH_STORAGE_KEY = "govtquest_auth";
+export const SESSION_INVALIDATED_EVENT = "govtquest:session-invalidated";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
@@ -9,14 +10,29 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  try {
-    const session = JSON.parse(sessionStorage.getItem(AUTH_STORAGE_KEY) || "null");
-    if (session?.token) config.headers.Authorization = `Bearer ${session.token}`;
-  } catch {
-    sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  for (const storage of [localStorage, sessionStorage]) {
+    try {
+      const session = JSON.parse(storage.getItem(AUTH_STORAGE_KEY) || "null");
+      if (session?.token) {
+        config.headers.Authorization = `Bearer ${session.token}`;
+        break;
+      }
+    } catch {
+      storage.removeItem(AUTH_STORAGE_KEY);
+    }
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && error?.config?.headers?.Authorization) {
+      window.dispatchEvent(new Event(SESSION_INVALIDATED_EVENT));
+    }
+    return Promise.reject(error);
+  },
+);
 
 export function getApiErrorMessage(error, fallback = "Something went wrong. Please try again.") {
   const apiError = error?.response?.data?.error;

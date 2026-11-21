@@ -2,8 +2,19 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isSessionLoading } = useAuth();
   const location = useLocation();
+
+  if (isSessionLoading) {
+    return (
+      <main className="grid min-h-[60vh] place-items-center px-4" aria-live="polite">
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-sky/25 border-t-sky" aria-hidden="true" />
+          Verifying your session…
+        </div>
+      </main>
+    );
+  }
 
   if (!isAuthenticated) {
     return (
