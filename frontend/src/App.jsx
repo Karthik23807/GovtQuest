@@ -15,7 +15,11 @@ import CareerGuidance from "./pages/CareerGuidance";
 import ForgotPassword from "./pages/ForgotPassword";
 import VerifyResetOtp from "./pages/VerifyResetOtp";
 import ResetPassword from "./pages/ResetPassword";
-import Dashboard from "./pages/Dashboard";
+import {
+  DashboardHome,
+  DashboardLayout,
+  DashboardPlaceholder,
+} from "./dashboard";
 
 const protectedRoutes = [
   { path: "/exams", el: <Exams /> },
@@ -31,7 +35,8 @@ export default function App() {
   const isAuthPage = [
     "/login", "/signup", "/verify-email", "/forgot-password", "/verify-reset-otp", "/reset-password",
   ].includes(location.pathname);
-  const showNavbar = !isAuthPage;
+  const isDashboardPage = location.pathname.startsWith("/dashboard");
+  const showNavbar = !isAuthPage && !isDashboardPage;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -45,7 +50,17 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+            <Route index element={<DashboardHome />} />
+            <Route path="notifications" element={<DashboardPlaceholder titleKey="dashboard.nav.notifications" />} />
+            <Route path="eligibility" element={<DashboardPlaceholder titleKey="dashboard.nav.eligibility" />} />
+            <Route path="study-material" element={<DashboardPlaceholder titleKey="dashboard.nav.studyMaterial" />} />
+            <Route path="saved-exams" element={<DashboardPlaceholder titleKey="dashboard.nav.savedExams" />} />
+            <Route path="exam-calendar" element={<DashboardPlaceholder titleKey="dashboard.stat.examCalendar.title" />} />
+            <Route path="profile" element={<DashboardPlaceholder titleKey="dashboard.nav.profile" />} />
+            <Route path="settings" element={<DashboardPlaceholder titleKey="dashboard.nav.settings" />} />
+            <Route path="search" element={<DashboardPlaceholder titleKey="dashboard.search.results" />} />
+          </Route>
           {protectedRoutes.map((r) => (
             <Route
               key={r.path}
@@ -55,7 +70,7 @@ export default function App() {
           ))}
         </Routes>
       </div>
-      {!isAuthPage && <Footer />}
+      {!isAuthPage && !isDashboardPage && <Footer />}
     </div>
   );
 }

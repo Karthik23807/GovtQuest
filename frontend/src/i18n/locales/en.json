@@ -98,5 +98,70 @@
     "signingUp": "Creating account...",
     "alreadyRegistered": "Already registered?",
     "accountCreated": "Account created successfully."
+  },
+  "dashboard": {
+    "navigation": "Navigation",
+    "header": {
+      "openNavigation": "Open navigation",
+      "closeNavigation": "Close navigation",
+      "notifications": "Notifications",
+      "profile": "My profile"
+    },
+    "nav": {
+      "notifications": "Notifications",
+      "eligibility": "Eligibility Checker",
+      "studyMaterial": "Study Material",
+      "savedExams": "Saved Exams",
+      "profile": "My Profile",
+      "settings": "Settings",
+      "logout": "Logout"
+    },
+    "ticker": {
+      "label": "Live updates",
+      "live": "Live",
+      "separator": "•"
+    },
+    "welcome": {
+      "caption": "GovtQuest Aspirant Portal",
+      "heading": "Welcome back, {{name}}",
+      "fallbackName": "Aspirant"
+    },
+    "search": {
+      "label": "Search the dashboard",
+      "placeholder": "Search government exams, syllabus, notes...",
+      "results": "Search Results",
+      "query": "Showing results for “{{query}}”"
+    },
+    "statsLabel": "Dashboard overview",
+    "stat": {
+      "savedExams": { "title": "Saved Exams", "subtitle": "Tracked targets" },
+      "examCalendar": { "title": "Exam Calendar", "subtitle": "Upcoming dates" },
+      "studyMaterial": { "title": "Study Material", "subtitle": "Downloaded PDFs" },
+      "eligibility": { "title": "Eligibility Checker", "subtitle": "Find matching posts" }
+    },
+    "section": { "viewAll": "View All" },
+    "exam": {
+      "title": "Upcoming Government Exams",
+      "date": "Exam Date: {{date}}",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "past": "Past",
+      "daysLeft_one": "{{count}} Day Left",
+      "daysLeft_other": "{{count}} Days Left"
+    },
+    "notification": {
+      "title": "Latest Notifications",
+      "status": { "new": "New", "soon": "Soon", "info": "Info" }
+    },
+    "empty": {
+      "exams": "No upcoming exams are available right now.",
+      "notifications": "No new notifications are available right now."
+    },
+    "error": {
+      "title": "Unable to load your dashboard",
+      "description": "Please try again in a moment.",
+      "retry": "Try again"
+    },
+    "placeholder": { "description": "This section is coming soon." }
   }
 }

@@ -1,10 +1,10 @@
 // WhatWeDo.jsx
-import { useTranslation } from "react-i18next"; // ✅ 1. Imported
+import { useTranslation } from "react-i18next";
 import { features } from "../data/features";
 import FeatureCard from "./FeatureCard";
 
 export default function WhatWeDo() {
-  const { t } = useTranslation(); // ✅ 2. Initialized
+  const { t } = useTranslation();
 
   return (
     <section id="what-we-do" className="bg-bg py-24">

@@ -23,10 +23,6 @@ export default function FeatureCard({ feature }) {
         {/* ✅ Translating the description using the key from your data file */}
         {t(feature.descKey || feature.description)}
       </p>
-
-      <a href="#" className="mt-4 inline-block text-sm font-semibold text-sky hover:text-electric">
-        {t("features.exploreBtn")} →
-      </a>
     </div>
   );
 }

@@ -1,9 +1,97 @@
 @import "tailwindcss";
 
 @theme {
+  /* Midnight Focus dashboard tokens */
+  --color-surface: #0f131c;
+  --color-surface-dim: #0f131c;
+  --color-surface-bright: #353942;
+  --color-surface-container-lowest: #0a0e16;
+  --color-surface-container-low: #181c24;
+  --color-surface-container: #1c2028;
+  --color-surface-container-high: #262a33;
+  --color-surface-container-highest: #31353e;
+  --color-on-surface: #dfe2ee;
+  --color-on-surface-variant: #bdc8d1;
+  --color-inverse-surface: #dfe2ee;
+  --color-inverse-on-surface: #2c3039;
+  --color-outline: #87929a;
+  --color-outline-variant: #3e484f;
+  --color-surface-tint: #7bd0ff;
+  --color-primary: #8ed5ff;
+  --color-on-primary: #00354a;
+  --color-primary-container: #38bdf8;
+  --color-on-primary-container: #004965;
+  --color-inverse-primary: #00668a;
+  --color-secondary: #ffc640;
+  --color-on-secondary: #402d00;
+  --color-secondary-container: #e3aa00;
+  --color-on-secondary-container: #5a4100;
+  --color-tertiary: #ffbcba;
+  --color-on-tertiary: #670211;
+  --color-tertiary-container: #ff9391;
+  --color-on-tertiary-container: #841a22;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+  --color-primary-fixed: #c4e7ff;
+  --color-primary-fixed-dim: #7bd0ff;
+  --color-on-primary-fixed: #001e2c;
+  --color-on-primary-fixed-variant: #004c69;
+  --color-secondary-fixed: #ffdf9f;
+  --color-secondary-fixed-dim: #f9bd22;
+  --color-on-secondary-fixed: #261a00;
+  --color-on-secondary-fixed-variant: #5c4300;
+  --color-tertiary-fixed: #ffdad8;
+  --color-tertiary-fixed-dim: #ffb3b0;
+  --color-on-tertiary-fixed: #410006;
+  --color-on-tertiary-fixed-variant: #881d24;
+  --color-background: #0f131c;
+  --color-on-background: #dfe2ee;
+  --color-surface-variant: #31353e;
+  --color-danger: #f87171;
+
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2.5rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-margin: 2rem;
+
+  --font-sans: "Public Sans", sans-serif;
+  --text-headline-lg: 2rem;
+  --text-headline-lg--line-height: 2.5rem;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 2rem;
+  --text-headline-md--font-weight: 600;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-sm: 1.125rem;
+  --text-headline-sm--line-height: 1.5rem;
+  --text-headline-sm--font-weight: 600;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.25rem;
+  --text-body-sm: 0.8125rem;
+  --text-body-sm--line-height: 1.125rem;
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 0.6875rem;
+  --text-label-sm--line-height: 0.875rem;
+  --text-label-sm--font-weight: 600;
+  --text-label-sm--letter-spacing: 0.05em;
+  --animate-dashboard-marquee: dashboard-marquee 22s linear infinite;
+
   /* ── Core palette (from your spec) ─────────────────── */
-  --color-bg:            #0B0F17;   /* page background      */
-  --color-surface:       #161F30;   /* cards / panels        */
+  --color-bg:            #0f131c;   /* page background      */
+  --color-surface:       #0f131c;   /* page surface          */
   --color-sky:           #38BDF8;   /* sky blue accent       */
   --color-gold:          #FBBF24;   /* gold accent           */
   --color-ink:           #F1F5F9;   /* primary text          */
@@ -19,8 +107,13 @@
   --color-ink-strong:    #F1F5F9;   /* alias for old ink    */
 
   /* ── Fonts ─────────────────────────────────────────── */
-  --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-body:    "Inter", sans-serif;
+  --font-display: "Public Sans", sans-serif;
+  --font-body:    "Public Sans", sans-serif;
+}
+
+@keyframes dashboard-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 /* Base */

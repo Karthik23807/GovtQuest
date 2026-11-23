@@ -1,4 +1,4 @@
-import { BookOpen, Bell, CheckCircle, Book, Calendar, Briefcase } from "lucide-react"; // Add your icons here
+import { BookOpen, Bell, CheckCircle, Book, Calendar, Briefcase } from "lucide-react"; 
 
 export const features = [
   { 
