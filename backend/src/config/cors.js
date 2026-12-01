@@ -1,3 +1,5 @@
+const ApiError = require('../utils/api-error');
+
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || process.env.FRONTEND_URL || process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
@@ -26,6 +28,6 @@ module.exports = {
     if (!origin || allowedOrigins.includes(origin) || isLocalDevelopmentOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Origin is not allowed by CORS.'));
+    return callback(new ApiError(403, 'CORS_ORIGIN_DENIED', 'Origin is not allowed by CORS.'));
   },
 };

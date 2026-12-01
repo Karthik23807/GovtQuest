@@ -146,12 +146,14 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials, { remember = false } = {}) => {
     const { data } = await api.post("/auth/login", credentials);
+    clearPendingSignup();
     persist(data.data, remember);
     setIsSessionLoading(false);
     return data.data.user;
   }, [persist]);
 
   const logout = useCallback(() => {
+    clearPendingSignup();
     persist(null);
     setIsSessionLoading(false);
   }, [persist]);

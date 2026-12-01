@@ -35,9 +35,21 @@ require.cache[repositoryPath] = {
       Object.assign(user, data);
       return user;
     },
+    async updateEmailVerificationIfCurrent({ id, emailVerificationOtp, emailVerificationAttempts, now, data }) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      if (!user || user.isEmailVerified
+          || user.emailVerificationOtp !== emailVerificationOtp
+          || user.emailVerificationAttempts !== emailVerificationAttempts
+          || !user.emailVerificationExpiresAt || user.emailVerificationExpiresAt <= now) {
+        return false;
+      }
+      Object.assign(user, data);
+      return true;
+    },
   },
 };
 
+let shouldFailEmail = false;
 const emailServicePath = require.resolve('../src/services/email.service');
 require.cache[emailServicePath] = {
   id: emailServicePath,
@@ -45,6 +57,11 @@ require.cache[emailServicePath] = {
   loaded: true,
   exports: {
     async sendVerificationEmail(message) {
+      if (shouldFailEmail) {
+        const error = new Error('Simulated SMTP outage');
+        error.code = 'ESOCKET';
+        throw error;
+      }
       sentCodes.push({ email: message.email, otp: message.otp });
     },
   },
@@ -94,6 +111,21 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   });
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get('access-control-allow-origin'), 'http://localhost:5174');
+  assert.equal(preflight.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(preflight.headers.get('x-frame-options'), 'DENY');
+  assert.equal(preflight.headers.get('x-powered-by'), null);
+
+  const disallowedCors = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: {
+      origin: 'https://evil.example.com',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ email: 'workflow@example.com', password: 'correct-horse-battery' }),
+  });
+  assert.equal(disallowedCors.status, 403);
+  const disallowedCorsBody = await disallowedCors.json();
+  assert.equal(disallowedCorsBody.error.code, 'CORS_ORIGIN_DENIED');
 
   const signup = await post(baseUrl, '/api/auth/signup', {
     name: 'Test User', email: 'workflow@example.com', password: 'correct-horse-battery',
@@ -145,6 +177,15 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   const invalidSession = await get(baseUrl, '/api/auth/me', 'not-a-valid-token');
   assert.equal(invalidSession.status, 401);
 
+  const [headerPart, payloadPart] = login.body.data.token.split('.');
+  const tamperedHeader = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+  const algNoneToken = `${tamperedHeader}.${payloadPart}.`;
+  const algNoneSession = await get(baseUrl, '/api/auth/me', algNoneToken);
+  assert.equal(algNoneSession.status, 401);
+  const tamperedToken = `${headerPart}.${payloadPart}.invalid-signature`;
+  const tamperedSession = await get(baseUrl, '/api/auth/me', tamperedToken);
+  assert.equal(tamperedSession.status, 401);
+
   const expiredSignup = await post(baseUrl, '/api/auth/signup', {
     name: 'Expired User', email: 'expired@example.com', password: 'correct-horse-battery',
   });
@@ -174,6 +215,14 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   assert.equal(resent.status, 200);
   assert.equal(JSON.stringify(resent.body).includes(sentCodes.at(-1).otp), false);
   assert.equal(users.get('limited@example.com').emailVerificationAttempts, 0);
+
+  lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
+  const resendsBeforeFailure = lockedUser.emailVerificationResends;
+  shouldFailEmail = true;
+  const failedResend = await post(baseUrl, '/api/auth/resend-otp', { email: 'limited@example.com' });
+  shouldFailEmail = false;
+  assert.equal(failedResend.status, 503);
+  assert.equal(lockedUser.emailVerificationResends, resendsBeforeFailure);
 
   for (let resend = 0; resend < 4; resend += 1) {
     lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);

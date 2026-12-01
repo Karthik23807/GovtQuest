@@ -1,5 +1,6 @@
 import { Target, Eye } from "lucide-react";
 import { useTranslation } from "react-i18next"; // ✅ 1. Imported
+import secretariatImage from "../assets/backgrounds/images/Tamil Nadu Secretariat at Sunset.png";
 
 export default function About() {
   const { t } = useTranslation(); // ✅ 2. Initialized
@@ -23,7 +24,7 @@ export default function About() {
         <div className="mt-14 grid gap-8 lg:grid-cols-2">
           {/* If your image is missing, this gives a dark placeholder instead of a broken icon */}
           <img
-            src="src/assets/backgrounds/images/Tamil Nadu Secretariat at Sunset.png"
+            src={secretariatImage}
             alt="Government institution building"
             loading="lazy"
             className="h-full min-h-[300px] w-full rounded-3xl bg-surface object-cover shadow-xl ring-1 ring-border"

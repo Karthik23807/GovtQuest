@@ -1,14 +1,27 @@
 const ApiError = require('../utils/api-error');
 
+const MAX_TRACKED_KEYS = 10_000;
+
 module.exports = function rateLimit({ windowMs, max, code = 'RATE_LIMITED', message }) {
   const requests = new Map();
 
   return function limitRequests(req, res, next) {
     const now = Date.now();
     const key = req.ip || req.socket.remoteAddress || 'unknown';
+
+    if (requests.size > 1000) {
+      for (const [address, value] of requests) {
+        if (now - value.startedAt >= windowMs) requests.delete(address);
+      }
+    }
+
     let entry = requests.get(key);
 
     if (!entry || now - entry.startedAt >= windowMs) {
+      if (!entry && requests.size >= MAX_TRACKED_KEYS) {
+        const oldestKey = requests.keys().next().value;
+        if (oldestKey !== undefined) requests.delete(oldestKey);
+      }
       entry = { startedAt: now, count: 0 };
       requests.set(key, entry);
     }
@@ -20,11 +33,6 @@ module.exports = function rateLimit({ windowMs, max, code = 'RATE_LIMITED', mess
       return next(new ApiError(429, code, message, { retryAfterSeconds }));
     }
 
-    if (requests.size > 1000) {
-      for (const [address, value] of requests) {
-        if (now - value.startedAt >= windowMs) requests.delete(address);
-      }
-    }
     return next();
   };
 };

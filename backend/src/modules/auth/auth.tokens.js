@@ -21,6 +21,7 @@ function signAccessToken(user) {
   }
   return jwt.sign({ sub: user.id }, secret, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    algorithm: 'HS256',
   });
 }
 

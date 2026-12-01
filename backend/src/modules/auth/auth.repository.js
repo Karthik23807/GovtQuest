@@ -13,6 +13,19 @@ module.exports = {
   updateUser(id, data) {
     return prisma.user.update({ where: { id }, data });
   },
+  async updateEmailVerificationIfCurrent({ id, emailVerificationOtp, emailVerificationAttempts, now, data }) {
+    const result = await prisma.user.updateMany({
+      where: {
+        id,
+        isEmailVerified: false,
+        emailVerificationOtp,
+        emailVerificationAttempts,
+        emailVerificationExpiresAt: { gt: now },
+      },
+      data,
+    });
+    return result.count === 1;
+  },
   findPasswordResetSessionByUserId(userId) {
     return prisma.passwordResetSession.findUnique({ where: { userId } });
   },

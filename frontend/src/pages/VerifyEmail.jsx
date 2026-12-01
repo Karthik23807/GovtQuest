@@ -55,8 +55,21 @@ export default function VerifyEmail() {
   const expirySeconds = Number.isNaN(expiryMs) ? null : Math.max(0, Math.ceil((expiryMs - now) / 1000));
   const resendSeconds = Number.isNaN(resendMs) ? 0 : Math.max(0, Math.ceil((resendMs - now) / 1000));
 
-  const updateDigit = (index, value) => {
-    const digit = value.replace(/\D/g, "").slice(-1);
+  const updateDigit = (index, rawValue) => {
+    const digitsOnly = rawValue.replace(/\D/g, "").slice(0, OTP_LENGTH);
+    if (digitsOnly.length > 1) {
+      const start = digitsOnly.length === OTP_LENGTH ? 0 : index;
+      const next = [...otp];
+      [...digitsOnly].slice(0, OTP_LENGTH - start).forEach((digit, offset) => {
+        next[start + offset] = digit;
+      });
+      setOtp(next);
+      setError("");
+      inputRefs.current[Math.min(start + digitsOnly.length, OTP_LENGTH - 1)]?.focus();
+      return;
+    }
+
+    const digit = digitsOnly.slice(-1);
     setOtp((current) => current.map((item, position) => position === index ? digit : item));
     setError("");
     if (digit && index < OTP_LENGTH - 1) inputRefs.current[index + 1]?.focus();
@@ -162,7 +175,12 @@ export default function VerifyEmail() {
             )}
 
             <form onSubmit={onSubmit} className="mt-7">
-              <div className="flex justify-center gap-2 sm:gap-3" onPaste={handlePaste}>
+              <div
+                className="flex justify-center gap-2 sm:gap-3"
+                role="group"
+                aria-label="6-digit verification code"
+                onPaste={handlePaste}
+              >
                 {otp.map((digit, index) => (
                   <input
                     key={index}
@@ -171,7 +189,7 @@ export default function VerifyEmail() {
                     autoComplete={index === 0 ? "one-time-code" : "off"}
                     inputMode="numeric"
                     pattern="[0-9]*"
-                    maxLength={1}
+                    maxLength={OTP_LENGTH}
                     value={digit}
                     onChange={(event) => updateDigit(index, event.target.value)}
                     onKeyDown={(event) => handleKeyDown(event, index)}

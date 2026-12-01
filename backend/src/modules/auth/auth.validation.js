@@ -3,7 +3,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function makeSchema(validateBody) {
   return {
     safeParse(input) {
-      const result = validateBody(input?.body || {});
+      const rawBody = input?.body && typeof input.body === 'object' && !Array.isArray(input.body)
+        ? input.body
+        : {};
+      const result = validateBody(rawBody);
       if (result.issues.length) {
         return { success: false, error: { issues: result.issues } };
       }

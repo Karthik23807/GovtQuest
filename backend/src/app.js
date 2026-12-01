@@ -8,6 +8,28 @@ const errorHandler = require('./middleware/error-handler');
 
 const app = express();
 
+app.disable('x-powered-by');
+
+if (process.env.TRUST_PROXY !== undefined && process.env.TRUST_PROXY !== '') {
+  const rawTrustProxy = process.env.TRUST_PROXY.trim();
+  if (rawTrustProxy === 'true') app.set('trust proxy', true);
+  else if (rawTrustProxy === 'false') app.set('trust proxy', false);
+  else if (/^\d+$/.test(rawTrustProxy)) app.set('trust proxy', Number(rawTrustProxy));
+  else app.set('trust proxy', rawTrustProxy);
+}
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '10kb' }));
 

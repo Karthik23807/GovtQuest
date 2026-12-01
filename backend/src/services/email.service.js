@@ -19,8 +19,8 @@ function escapeHtml(value) {
 }
 
 function createTransport() {
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
+  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
+  const pass = process.env.EMAIL_PASS || process.env.SMTP_PASSWORD;
 
   if (!user || !pass) {
     throw new ApiError(
@@ -41,8 +41,17 @@ function createTransport() {
   });
 }
 
+function getConfiguredFrontendUrl() {
+  return process.env.FRONTEND_URL
+    || process.env.FRONTEND_ORIGIN
+    || (process.env.FRONTEND_ORIGINS || '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .find(Boolean);
+}
+
 function createVerificationUrl(email, requestOrigin) {
-  const frontendUrl = requestOrigin || process.env.FRONTEND_URL;
+  const frontendUrl = requestOrigin || getConfiguredFrontendUrl();
   if (!frontendUrl) {
     throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email verification links are not configured on the server.');
   }
@@ -64,7 +73,7 @@ function createVerificationUrl(email, requestOrigin) {
 
 async function sendVerificationEmail({ email, name, otp, expiresInMinutes, frontendUrl }) {
   const transport = createTransport();
-  const user = process.env.EMAIL_USER;
+  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
   const from = process.env.EMAIL_FROM || `GovtQuest <${user}>`;
   const verificationUrl = createVerificationUrl(email, frontendUrl);
   const year = String(new Date().getFullYear());
@@ -111,7 +120,7 @@ async function sendVerificationEmail({ email, name, otp, expiresInMinutes, front
 
 async function sendPasswordResetOtp({ email, name, otp, expiresInMinutes }) {
   const transport = createTransport();
-  const user = process.env.EMAIL_USER;
+  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
   const from = process.env.EMAIL_FROM || `GovtQuest <${user}>`;
   const values = {
     userName: escapeHtml(name),

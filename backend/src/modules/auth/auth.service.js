@@ -95,7 +95,13 @@ async function issuePasswordResetOtp(email, { allowCreate }) {
     name: user.name,
     otp,
     expiresInMinutes: PASSWORD_RESET_OTP_TTL_MS / 60_000,
-  }).catch(() => {});
+  }).catch((error) => {
+    console.error('Password reset email delivery failed', {
+      code: error?.code,
+      name: error?.name,
+      userId: user.id,
+    });
+  });
 
   return passwordResetResponse(now);
 }
@@ -208,7 +214,7 @@ function uniqueConstraintError(error) {
   return error && error.code === 'P2002';
 }
 
-async function deliverCode(user, otp, frontendUrl) {
+async function deliverCode(user, otp, frontendUrl, { resetResendTracking = false, rollbackData = null } = {}) {
   try {
     await sendVerificationEmail({
       email: user.email,
@@ -224,12 +230,16 @@ async function deliverCode(user, otp, frontendUrl) {
       name: error?.name,
       userId: user.id,
     });
-    // Keep the account recoverable if SMTP is not configured or is temporarily down.
-    await repository.updateUser(user.id, {
-      emailVerificationLastSentAt: null,
-      emailVerificationResendWindowStartedAt: null,
-      emailVerificationResends: 0,
-    });
+    if (rollbackData) {
+      await repository.updateUser(user.id, rollbackData);
+    } else if (resetResendTracking) {
+      // Keep newly created accounts recoverable if SMTP is not configured or is temporarily down.
+      await repository.updateUser(user.id, {
+        emailVerificationLastSentAt: null,
+        emailVerificationResendWindowStartedAt: null,
+        emailVerificationResends: 0,
+      });
+    }
     return false;
   }
 }
@@ -267,7 +277,7 @@ async function signup({ name, email, password }, { frontendUrl } = {}) {
     throw error;
   }
 
-  const emailSent = await deliverCode(user, otp, frontendUrl);
+  const emailSent = await deliverCode(user, otp, frontendUrl, { resetResendTracking: true });
   const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
   return {
     email: user.email,
@@ -280,12 +290,14 @@ async function signup({ name, email, password }, { frontendUrl } = {}) {
 async function verifyEmail({ email, otp }) {
   const user = await repository.findUserByEmail(email);
   if (!user || user.isEmailVerified) {
+    await bcrypt.compare(otp, INVALID_RESET_OTP_HASH);
     throw new ApiError(400, 'INVALID_VERIFICATION', 'This verification code is invalid or has expired.');
   }
 
   const now = new Date();
   if (!user.emailVerificationOtp || !user.emailVerificationExpiresAt
       || user.emailVerificationExpiresAt <= now) {
+    await bcrypt.compare(otp, INVALID_RESET_OTP_HASH);
     if (user.emailVerificationOtp) {
       await repository.updateUser(user.id, {
         emailVerificationOtp: null,
@@ -304,25 +316,43 @@ async function verifyEmail({ email, otp }) {
   if (!matches) {
     const attempts = user.emailVerificationAttempts + 1;
     const locked = attempts >= OTP_MAX_ATTEMPTS;
-    await repository.updateUser(user.id, {
-      emailVerificationAttempts: attempts,
-      ...(locked ? { emailVerificationOtp: null, emailVerificationExpiresAt: null } : {}),
+    const updated = await repository.updateEmailVerificationIfCurrent({
+      id: user.id,
+      emailVerificationOtp: user.emailVerificationOtp,
+      emailVerificationAttempts: user.emailVerificationAttempts,
+      now,
+      data: {
+        emailVerificationAttempts: attempts,
+        ...(locked ? { emailVerificationOtp: null, emailVerificationExpiresAt: null } : {}),
+      },
     });
+    if (!updated) {
+      throw new ApiError(400, 'INVALID_VERIFICATION', 'This verification code is invalid or has expired.');
+    }
     if (locked) {
       throw new ApiError(429, 'OTP_ATTEMPTS_EXCEEDED', 'Too many incorrect codes. Request a new verification code.');
     }
     throw new ApiError(400, 'INVALID_OTP', 'The verification code is incorrect. Please try again.');
   }
 
-  await repository.updateUser(user.id, {
-    isEmailVerified: true,
-    emailVerificationOtp: null,
-    emailVerificationExpiresAt: null,
-    emailVerificationAttempts: 0,
-    emailVerificationLastSentAt: null,
-    emailVerificationResends: 0,
-    emailVerificationResendWindowStartedAt: null,
+  const verified = await repository.updateEmailVerificationIfCurrent({
+    id: user.id,
+    emailVerificationOtp: user.emailVerificationOtp,
+    emailVerificationAttempts: user.emailVerificationAttempts,
+    now,
+    data: {
+      isEmailVerified: true,
+      emailVerificationOtp: null,
+      emailVerificationExpiresAt: null,
+      emailVerificationAttempts: 0,
+      emailVerificationLastSentAt: null,
+      emailVerificationResends: 0,
+      emailVerificationResendWindowStartedAt: null,
+    },
   });
+  if (!verified) {
+    throw new ApiError(400, 'INVALID_VERIFICATION', 'This verification code is invalid or has expired.');
+  }
 
   return { message: 'Email verified successfully.' };
 }
@@ -350,6 +380,15 @@ async function resendOtp({ email }, { frontendUrl } = {}) {
     throw new ApiError(429, 'OTP_RESEND_LIMIT', 'You have requested too many codes. Try again later.', { retryAfterSeconds });
   }
 
+  const rollbackData = {
+    emailVerificationOtp: user.emailVerificationOtp,
+    emailVerificationExpiresAt: user.emailVerificationExpiresAt,
+    emailVerificationAttempts: user.emailVerificationAttempts,
+    emailVerificationLastSentAt: user.emailVerificationLastSentAt,
+    emailVerificationResends: resendCount,
+    emailVerificationResendWindowStartedAt: windowExpired ? null : user.emailVerificationResendWindowStartedAt,
+  };
+
   const otp = generateOtp();
   const otpHash = await bcrypt.hash(otp, OTP_HASH_ROUNDS);
   const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
@@ -362,7 +401,7 @@ async function resendOtp({ email }, { frontendUrl } = {}) {
     emailVerificationResendWindowStartedAt: windowExpired ? now : user.emailVerificationResendWindowStartedAt,
   });
 
-  const sent = await deliverCode(user, otp, frontendUrl);
+  const sent = await deliverCode(user, otp, frontendUrl, { rollbackData });
   if (!sent) {
     throw new ApiError(503, 'EMAIL_DELIVERY_FAILED', 'We could not send the verification email. Please try again.');
   }

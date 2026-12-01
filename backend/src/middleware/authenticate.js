@@ -12,8 +12,8 @@ module.exports = function authenticate(req, res, next) {
     if (!secret || secret.length < 32) {
       return next(new ApiError(503, 'AUTH_NOT_CONFIGURED', 'Authentication is not configured on the server.'));
     }
-    const payload = jwt.verify(token, secret);
-    if (typeof payload.sub !== 'string') throw new Error('Missing subject');
+    const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
+    if (typeof payload.sub !== 'string' || !payload.sub.trim()) throw new Error('Missing subject');
     req.auth = { userId: payload.sub };
     return next();
   } catch {

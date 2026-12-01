@@ -44,7 +44,12 @@ router.post('/login', rateLimit({
   message: 'Too many login attempts. Please try again later.',
 }), validate(loginSchema), controller.login);
 
-router.get('/me', authenticate, controller.me);
+router.get('/me', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  code: 'ME_RATE_LIMITED',
+  message: 'Too many profile requests. Please try again later.',
+}), authenticate, controller.me);
 
 router.post('/forgot-password', rateLimit({
   windowMs: 15 * 60 * 1000,

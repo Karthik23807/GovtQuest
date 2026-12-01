@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next"; // ✅ 1. Imported
+import heroImage from "../assets/backgrounds/hero.png";
 
 export default function Hero() {
   const { t } = useTranslation(); // ✅ 2. Initialized
@@ -41,7 +42,7 @@ export default function Hero() {
       {/* Background image */}
       <div
         className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/src/assets/backgrounds/hero.png')" }}
+        style={{ backgroundImage: `url("${heroImage}")` }}
         aria-hidden="true"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/30" aria-hidden="true" />
