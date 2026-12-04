@@ -11,11 +11,19 @@ const passwordResetTemplate = fs.readFileSync(
   path.join(__dirname, '../templates/email/reset-password.html'),
   'utf8',
 );
+const contactNotificationTemplate = fs.readFileSync(
+  path.join(__dirname, '../templates/email/contact-notification.html'),
+  'utf8',
+);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[char]);
+}
+
+function sanitizeHeaderValue(value) {
+  return String(value).replace(/[\r\n]+/g, ' ').trim();
 }
 
 function createTransport() {
@@ -157,4 +165,54 @@ async function sendPasswordResetOtp({ email, name, otp, expiresInMinutes }) {
   }
 }
 
-module.exports = { sendVerificationEmail, sendPasswordResetOtp };
+async function sendContactNotification({ name, email, subject, message, messageId = 'N/A' }) {
+  const transport = createTransport();
+  const user = process.env.EMAIL_USER || process.env.SMTP_USER;
+  const to = sanitizeHeaderValue(
+    process.env.CONTACT_TO_EMAIL || process.env.SUPPORT_EMAIL || user || '',
+  );
+  const from = sanitizeHeaderValue(process.env.EMAIL_FROM || `GovtQuest <${user}>`);
+  const safeReplyTo = sanitizeHeaderValue(email);
+  const safeSubject = sanitizeHeaderValue(subject);
+
+  if (!to) {
+    throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email delivery is not configured on the server.');
+  }
+
+  const values = {
+    name: escapeHtml(name),
+    email: escapeHtml(safeReplyTo),
+    subject: escapeHtml(safeSubject),
+    message: escapeHtml(message),
+    messageId: escapeHtml(messageId),
+    year: String(new Date().getFullYear()),
+  };
+  const html = contactNotificationTemplate.replace(
+    /\{\{(name|email|subject|message|messageId|year)\}\}/g,
+    (match, key) => values[key],
+  );
+
+  try {
+    await transport.sendMail({
+      from,
+      to,
+      replyTo: safeReplyTo,
+      subject: `[GovtQuest Contact] ${safeSubject}`,
+      html,
+      text: [
+        'New GovtQuest Contact Inquiry',
+        `Reference ID: ${messageId}`,
+        `Name: ${name}`,
+        `Email: ${safeReplyTo}`,
+        `Subject: ${safeSubject}`,
+        '',
+        'Message:',
+        message,
+      ].join('\n'),
+    });
+  } catch {
+    throw new ApiError(503, 'EMAIL_DELIVERY_FAILED', 'We could not send your contact message.');
+  }
+}
+
+module.exports = { sendVerificationEmail, sendPasswordResetOtp, sendContactNotification };

@@ -74,7 +74,13 @@
     "emailPlaceholder": "Your Email",
     "subjectPlaceholder": "Subject",
     "messagePlaceholder": "Your Message",
-    "sendBtn": "Send Message"
+    "sendBtn": "Send Message",
+    "sending": "Sending...",
+    "successToast": "Thank you for reaching out. Your message has been sent.",
+    "errorToast": "We couldn't send your message right now. Please try again.",
+    "rateLimited": "Too many messages sent recently. Please wait a bit before trying again.",
+    "rateLimitedWithTime": "Too many messages sent recently. Please wait {{seconds}} seconds before trying again.",
+    "honeypotLabel": "Leave this field blank"
   },
   "footer": {
     "brandDesc": "Your Government Career Partner. Discover exams, notifications and career opportunities in one place.",
