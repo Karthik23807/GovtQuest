@@ -4,7 +4,10 @@ export default function NotificationTicker({ items }) {
   const { t } = useTranslation();
   if (!items?.length) return null;
 
-  const tickerText = items.map((item) => item.text).join(` ${t("dashboard.ticker.separator")} `);
+  const tickerText = items
+    .map((item) => (item.textKey ? t(item.textKey) : item.text))
+    .filter(Boolean)
+    .join(` ${t("dashboard.ticker.separator")} `);
 
   return (
     <div className="group flex min-w-0 items-center gap-space-md overflow-hidden rounded-lg border border-outline-variant/30 bg-surface-container-high px-space-md py-space-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:overflow-x-auto" tabIndex={0} aria-label={t("dashboard.ticker.label")}>

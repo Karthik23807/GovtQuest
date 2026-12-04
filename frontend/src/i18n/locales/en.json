@@ -130,6 +130,7 @@
     "CONTACT_MESSAGE_MAX": "Message must be 2000 characters or fewer."
   },
   "dashboard": {
+    "pageTitle": "Dashboard | GovtQuest",
     "navigation": "Navigation",
     "header": {
       "openNavigation": "Open navigation",
@@ -149,7 +150,12 @@
     "ticker": {
       "label": "Live updates",
       "live": "Live",
-      "separator": "•"
+      "separator": "•",
+      "items": {
+        "tnpscGroup4": "TNPSC Group 4 notification released",
+        "applicationsOpen": "Applications are now open",
+        "upscAdmitCard": "UPSC Civil Services admit card is available"
+      }
     },
     "welcome": {
       "caption": "GovtQuest Aspirant Portal",
@@ -160,7 +166,9 @@
       "label": "Search the dashboard",
       "placeholder": "Search government exams, syllabus, notes...",
       "results": "Search Results",
-      "query": "Showing results for “{{query}}”"
+      "query": "Showing results for “{{query}}”",
+      "emptyResults": "No matching results found for “{{query}}” yet.",
+      "emptyQuery": "Enter a keyword in the search bar to find exams, syllabus, or notes."
     },
     "statsLabel": "Dashboard overview",
     "stat": {
@@ -192,7 +200,17 @@
       "description": "Please try again in a moment.",
       "retry": "Try again"
     },
-    "placeholder": { "description": "This section is coming soon." }
+    "placeholder": {
+      "description": "This section is coming soon.",
+      "backToOverview": "Back to Overview"
+    },
+    "profile": {
+      "nameLabel": "Full Name",
+      "emailLabel": "Email Address",
+      "statusLabel": "Account Status",
+      "verified": "Verified",
+      "unverified": "Pending verification"
+    }
   },
   "notFound": {
     "pageTitle": "Page Not Found | GovtQuest",

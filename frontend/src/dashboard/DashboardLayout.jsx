@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import DashboardHeader from "./DashboardHeader";
@@ -6,6 +7,7 @@ import Sidebar from "./Sidebar";
 import useDashboardData from "./useDashboardData";
 
 export default function DashboardLayout() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [drawerState, setDrawerState] = useState(() => ({ isOpen: false, locationKey: location.key }));
@@ -16,8 +18,8 @@ export default function DashboardLayout() {
   const isDrawerOpen = drawerState.isOpen && drawerState.locationKey === location.key;
 
   useEffect(() => {
-    document.title = "Dashboard | GovtQuest";
-  }, []);
+    document.title = t("dashboard.pageTitle");
+  }, [t]);
 
   useEffect(() => {
     if (!isDrawerOpen) return undefined;

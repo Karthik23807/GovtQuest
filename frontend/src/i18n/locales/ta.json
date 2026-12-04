@@ -130,6 +130,7 @@
     "CONTACT_MESSAGE_MAX": "செய்தி 2000 எழுத்துகள் அல்லது அதற்கும் குறைவாக இருக்க வேண்டும்."
   },
   "dashboard": {
+    "pageTitle": "டாஷ்போர்டு | GovtQuest",
     "navigation": "Navigation",
     "header": {
       "openNavigation": "Open navigation",
@@ -149,7 +150,12 @@
     "ticker": {
       "label": "Live updates",
       "live": "Live",
-      "separator": "•"
+      "separator": "•",
+      "items": {
+        "tnpscGroup4": "TNPSC குரூப் 4 அறிவிப்பு வெளியிடப்பட்டது",
+        "applicationsOpen": "விண்ணப்பங்கள் தற்போது திறக்கப்பட்டுள்ளன",
+        "upscAdmitCard": "UPSC சிவில் சர்வீசஸ் நுழைவுச்சீட்டு கிடைக்கிறது"
+      }
     },
     "welcome": {
       "caption": "GovtQuest Aspirant Portal",
@@ -160,7 +166,9 @@
       "label": "Search the dashboard",
       "placeholder": "Search government exams, syllabus, notes...",
       "results": "Search Results",
-      "query": "Showing results for “{{query}}”"
+      "query": "Showing results for “{{query}}”",
+      "emptyResults": "“{{query}}” என்பதற்கு பொருந்தும் முடிவுகள் இன்னும் கிடைக்கவில்லை.",
+      "emptyQuery": "தேர்வுகள், பாடத்திட்டம் அல்லது குறிப்புகளைத் தேட முக்கிய சொல்லை உள்ளிடவும்."
     },
     "statsLabel": "Dashboard overview",
     "stat": {
@@ -192,7 +200,17 @@
       "description": "Please try again in a moment.",
       "retry": "Try again"
     },
-    "placeholder": { "description": "This section is coming soon." }
+    "placeholder": {
+      "description": "This section is coming soon.",
+      "backToOverview": "டாஷ்போர்டு முகப்புக்குத் திரும்பு"
+    },
+    "profile": {
+      "nameLabel": "முழு பெயர்",
+      "emailLabel": "மின்னஞ்சல் முகவரி",
+      "statusLabel": "கணக்கு நிலை",
+      "verified": "சரிபார்க்கப்பட்டது",
+      "unverified": "சரிபார்ப்பு நிலுவையில்"
+    }
   },
   "notFound": {
     "pageTitle": "பக்கம் கிடைக்கவில்லை | GovtQuest",
