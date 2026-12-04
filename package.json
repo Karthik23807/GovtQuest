@@ -9,6 +9,7 @@
   "server:dev": "npm --prefix backend run dev",
   "build": "vite build frontend --config frontend/vite.config.js",
   "lint": "eslint frontend",
+  "i18n:check": "node frontend/scripts/check-i18n-parity.mjs",
   "preview": "vite preview --config frontend/vite.config.js"
 },
   "dependencies": {

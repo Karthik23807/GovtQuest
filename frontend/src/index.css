@@ -59,7 +59,7 @@
   --spacing-gutter: 1.5rem;
   --spacing-margin: 2rem;
 
-  --font-sans: "Public Sans", sans-serif;
+  --font-sans: "Public Sans", "Noto Sans Tamil", sans-serif;
   --text-headline-lg: 2rem;
   --text-headline-lg--line-height: 2.5rem;
   --text-headline-lg--font-weight: 700;
@@ -107,8 +107,8 @@
   --color-ink-strong:    #F1F5F9;   /* alias for old ink    */
 
   /* ── Fonts ─────────────────────────────────────────── */
-  --font-display: "Public Sans", sans-serif;
-  --font-body:    "Public Sans", sans-serif;
+  --font-display: "Public Sans", "Noto Sans Tamil", sans-serif;
+  --font-body:    "Public Sans", "Noto Sans Tamil", sans-serif;
 }
 
 @keyframes dashboard-marquee {
@@ -118,6 +118,10 @@
 
 /* Base */
 html { scroll-behavior: smooth; }
+
+.font-tamil {
+  font-family: "Noto Sans Tamil", "Public Sans", sans-serif;
+}
 
 body {
   font-family: var(--font-body);
