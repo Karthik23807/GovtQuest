@@ -15,7 +15,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#home");
   const { isAuthenticated, user, logout } = useAuth();
-  const displayName = user?.name?.trim() || user?.email || "Account";
+  const displayName = user?.name?.trim() || user?.email || t("nav.accountFallback");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -72,13 +72,6 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <LanguageSwitcher />
-
-          <button 
-            aria-label={t("nav.search")} 
-            className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white"
-          >
-            
-          </button>
           {isAuthenticated ? (
             <>
               <span className="text-sm text-white/80">
@@ -88,7 +81,7 @@ export default function Navbar() {
                 to="/dashboard"
                 className="inline-flex items-center gap-2 rounded-full bg-sky px-4 py-2 text-sm font-bold text-navy transition hover:bg-electric"
               >
-                <LayoutDashboard size={16} /> Dashboard
+                <LayoutDashboard size={16} /> {t("nav.dashboard")}
               </Link>
               <button
                 onClick={handleLogout}
@@ -148,7 +141,7 @@ export default function Navbar() {
             {isAuthenticated ? (
               <>
                 <Link to="/dashboard" onClick={() => setOpen(false)} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-sky py-2 font-bold text-navy">
-                  <LayoutDashboard size={16} /> Dashboard
+                  <LayoutDashboard size={16} /> {t("nav.dashboard")}
                 </Link>
                 <button onClick={handleLogout} className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/30 py-2 text-white">
                   <LogOut size={16} /> {t("nav.logout")}

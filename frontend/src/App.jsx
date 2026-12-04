@@ -15,6 +15,7 @@ import CareerGuidance from "./pages/CareerGuidance";
 import ForgotPassword from "./pages/ForgotPassword";
 import VerifyResetOtp from "./pages/VerifyResetOtp";
 import ResetPassword from "./pages/ResetPassword";
+import NotFound from "./pages/NotFound";
 import {
   DashboardHome,
   DashboardLayout,
@@ -46,10 +47,10 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<PublicOnlyRoute><AuthExperience /></PublicOnlyRoute>} />
           <Route path="/signup" element={<PublicOnlyRoute><AuthExperience /></PublicOnlyRoute>} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/verify-reset-otp" element={<VerifyResetOtp />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<PublicOnlyRoute><VerifyEmail /></PublicOnlyRoute>} />
+          <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute>} />
+          <Route path="/verify-reset-otp" element={<PublicOnlyRoute><VerifyResetOtp /></PublicOnlyRoute>} />
+          <Route path="/reset-password" element={<PublicOnlyRoute><ResetPassword /></PublicOnlyRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
             <Route index element={<DashboardHome />} />
             <Route path="notifications" element={<DashboardPlaceholder titleKey="dashboard.nav.notifications" />} />
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="profile" element={<DashboardPlaceholder titleKey="dashboard.nav.profile" />} />
             <Route path="settings" element={<DashboardPlaceholder titleKey="dashboard.nav.settings" />} />
             <Route path="search" element={<DashboardPlaceholder titleKey="dashboard.search.results" />} />
+            <Route path="*" element={<NotFound embedded />} />
           </Route>
           {protectedRoutes.map((r) => (
             <Route
@@ -68,6 +70,7 @@ export default function App() {
               element={<ProtectedRoute>{r.el}</ProtectedRoute>}
             />
           ))}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
       {!isAuthPage && !isDashboardPage && <Footer />}

@@ -11,6 +11,8 @@
     "search": "தேடு",
     "greeting": "வணக்கம், {{name}}",
     "toggleMenu": "மெனுவை மாற்று",
+    "dashboard": "டாஷ்போர்டு",
+    "accountFallback": "கணக்கு",
     "rotatingWord1": "எதிர்காலம்.",
     "rotatingWord2": "வாழ்க்கை.",
     "rotatingWord3": "GovtQuest."
@@ -191,5 +193,20 @@
       "retry": "Try again"
     },
     "placeholder": { "description": "This section is coming soon." }
+  },
+  "notFound": {
+    "pageTitle": "பக்கம் கிடைக்கவில்லை | GovtQuest",
+    "eyebrow": "404 — பக்கம் கிடைக்கவில்லை",
+    "title": "நீங்கள் தேடும் பக்கம் கிடைக்கவில்லை",
+    "description": "நீங்கள் கோரிய பக்கம் நகர்த்தப்பட்டிருக்கலாம், நீக்கப்பட்டிருக்கலாம் அல்லது இணைப்பு தவறாக இருக்கலாம்.",
+    "homeBtn": "முகப்புக்குத் திரும்பு",
+    "dashboardBtn": "டாஷ்போர்டுக்குச் செல்",
+    "loginBtn": "உள்நுழை"
+  },
+  "featurePage": {
+    "backToHome": "← முகப்புக்குத் திரும்பு",
+    "notFoundTitle": "பிரிவு கிடைக்கவில்லை",
+    "notFoundDesc": "நீங்கள் கோரிய அம்சப் பிரிவு தற்போது கிடைக்கவில்லை.",
+    "comingSoonNotice": "இது பாதுகாக்கப்பட்ட பகுதி. இந்தப் பிரிவுக்கான உள்ளடக்கம் அடுத்த கட்டத்தில் சேர்க்கப்படும்."
   }
 }

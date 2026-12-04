@@ -10,7 +10,9 @@
     "logout": "Logout",
     "search": "Search",
     "greeting": "Hi, {{name}}",
-    "toggleMenu": "Toggle menu"
+    "toggleMenu": "Toggle menu",
+    "dashboard": "Dashboard",
+    "accountFallback": "Account"
   },
   "hero": {
     "tagline": "YOUR GOVERNMENT CAREER PARTNER",
@@ -191,5 +193,20 @@
       "retry": "Try again"
     },
     "placeholder": { "description": "This section is coming soon." }
+  },
+  "notFound": {
+    "pageTitle": "Page Not Found | GovtQuest",
+    "eyebrow": "404 — PAGE NOT FOUND",
+    "title": "We couldn't find that page",
+    "description": "The page you requested may have moved, been removed, or the link might be incorrect.",
+    "homeBtn": "Back to Home",
+    "dashboardBtn": "Go to Dashboard",
+    "loginBtn": "Sign in"
+  },
+  "featurePage": {
+    "backToHome": "← Back to Home",
+    "notFoundTitle": "Module not found",
+    "notFoundDesc": "The requested feature section is unavailable right now.",
+    "comingSoonNotice": "This is a protected area. Content for this module will be added in the next phase."
   }
 }

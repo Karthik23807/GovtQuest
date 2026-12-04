@@ -1,4 +1,3 @@
-// src/pages/FeaturePage.jsx
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -25,17 +24,17 @@ export default function FeaturePage({ featureId }) {
             onClick={() => navigate("/")}
             className="text-sm font-semibold text-royal hover:underline"
           >
-            ← Back to Home
+            {t("featurePage.backToHome")}
           </button>
           <section
             className="mt-6 rounded-3xl bg-surface-container-low p-8 shadow-sm ring-1 ring-border"
             aria-live="polite"
           >
             <h1 className="font-display text-3xl font-extrabold text-ink">
-              Module not found
+              {t("featurePage.notFoundTitle")}
             </h1>
             <p className="mt-3 text-muted">
-              The requested feature section is unavailable right now.
+              {t("featurePage.notFoundDesc")}
             </p>
           </section>
         </div>
@@ -51,7 +50,7 @@ export default function FeaturePage({ featureId }) {
           onClick={() => navigate("/")}
           className="text-sm font-semibold text-royal hover:underline"
         >
-          ← Back to Home
+          {t("featurePage.backToHome")}
         </button>
         <div className="mt-6 rounded-3xl bg-surface-container-low p-8 shadow-sm ring-1 ring-border">
           {Icon && (
@@ -65,7 +64,7 @@ export default function FeaturePage({ featureId }) {
           <h1 className="mt-5 font-display text-3xl font-extrabold text-ink">{title}</h1>
           <p className="mt-3 text-muted">{description}</p>
           <p className="mt-6 rounded-2xl bg-lightblue p-4 text-sm text-muted ring-1 ring-border">
-            This is a protected area. Content for this module will be added in the next phase.
+            {t("featurePage.comingSoonNotice")}
           </p>
         </div>
       </div>
