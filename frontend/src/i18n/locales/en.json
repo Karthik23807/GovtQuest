@@ -97,7 +97,35 @@
     "confirmPassword": "Confirm password",
     "signingUp": "Creating account...",
     "alreadyRegistered": "Already registered?",
-    "accountCreated": "Account created successfully."
+    "accountCreated": "Account created successfully.",
+    "passwordRequirementsLabel": "Password requirements",
+    "passwordRules": {
+      "minLength": "At least 8 characters",
+      "uppercase": "One uppercase letter",
+      "lowercase": "One lowercase letter",
+      "digit": "One number",
+      "special": "One special character"
+    }
+  },
+  "validation": {
+    "EMAIL_INVALID": "Enter a valid email address.",
+    "NAME_LENGTH": "Name must be between 2 and 100 characters.",
+    "OTP_INVALID_FORMAT": "Enter the six-digit code.",
+    "RESET_TOKEN_INVALID": "Verify your email before resetting the password.",
+    "PASSWORD_REQUIRED": "Password is required.",
+    "PASSWORD_MIN_LENGTH": "Password must be at least 8 characters.",
+    "PASSWORD_MAX_BYTES": "Password must be 72 bytes or fewer.",
+    "PASSWORD_UPPERCASE_REQUIRED": "Add at least one uppercase letter.",
+    "PASSWORD_LOWERCASE_REQUIRED": "Add at least one lowercase letter.",
+    "PASSWORD_DIGIT_REQUIRED": "Add at least one number.",
+    "PASSWORD_SPECIAL_REQUIRED": "Add at least one special character.",
+    "PASSWORD_INVALID_CHARS": "Password cannot contain control characters.",
+    "CONFIRM_PASSWORD_REQUIRED": "Confirm your password.",
+    "PASSWORDS_DO_NOT_MATCH": "Passwords do not match.",
+    "CONTACT_NAME_LENGTH": "Name must be between 2 and 100 characters.",
+    "CONTACT_SUBJECT_LENGTH": "Subject must be between 2 and 150 characters.",
+    "CONTACT_MESSAGE_MIN": "Message must be at least 10 characters.",
+    "CONTACT_MESSAGE_MAX": "Message must be 2000 characters or fewer."
   },
   "dashboard": {
     "navigation": "Navigation",

@@ -137,27 +137,27 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
       origin: 'https://evil.example.com',
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ email: 'workflow@example.com', password: 'correct-horse-battery' }),
+    body: JSON.stringify({ email: 'workflow@example.com', password: 'CorrectHorse1!' }),
   });
   assert.equal(disallowedCors.status, 403);
   const disallowedCorsBody = await disallowedCors.json();
   assert.equal(disallowedCorsBody.error.code, 'CORS_ORIGIN_DENIED');
 
   const signup = await post(baseUrl, '/api/auth/signup', {
-    name: 'Test User', email: 'workflow@example.com', password: 'correct-horse-battery',
+    name: 'Test User', email: 'workflow@example.com', password: 'CorrectHorse1!',
   });
   assert.equal(signup.status, 201);
   assert.equal(signup.body.data.emailSent, true);
   assert.equal(JSON.stringify(signup.body).includes(sentCodes[0].otp), false);
-  assert.notEqual(users.get('workflow@example.com').password, 'correct-horse-battery');
+  assert.notEqual(users.get('workflow@example.com').password, 'CorrectHorse1!');
 
   const duplicate = await post(baseUrl, '/api/auth/signup', {
-    name: 'Test User', email: 'workflow@example.com', password: 'correct-horse-battery',
+    name: 'Test User', email: 'workflow@example.com', password: 'CorrectHorse1!',
   });
   assert.equal(duplicate.status, 409);
 
   const blockedLogin = await post(baseUrl, '/api/auth/login', {
-    email: 'workflow@example.com', password: 'correct-horse-battery',
+    email: 'workflow@example.com', password: 'CorrectHorse1!',
   });
   assert.equal(blockedLogin.status, 403);
   assert.equal(blockedLogin.body.error.code, 'EMAIL_NOT_VERIFIED');
@@ -180,7 +180,7 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   assert.equal(reused.status, 400);
 
   const login = await post(baseUrl, '/api/auth/login', {
-    email: 'workflow@example.com', password: 'correct-horse-battery',
+    email: 'workflow@example.com', password: 'CorrectHorse1!',
   });
   assert.equal(login.status, 200);
   assert.ok(login.body.data.token);
@@ -203,7 +203,7 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   assert.equal(tamperedSession.status, 401);
 
   const expiredSignup = await post(baseUrl, '/api/auth/signup', {
-    name: 'Expired User', email: 'expired@example.com', password: 'correct-horse-battery',
+    name: 'Expired User', email: 'expired@example.com', password: 'CorrectHorse1!',
   });
   assert.equal(expiredSignup.status, 201);
   users.get('expired@example.com').emailVerificationExpiresAt = new Date(Date.now() - 1000);
@@ -214,7 +214,7 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   assert.equal(expired.body.error.code, 'OTP_EXPIRED');
 
   const limitedSignup = await post(baseUrl, '/api/auth/signup', {
-    name: 'Limited User', email: 'limited@example.com', password: 'correct-horse-battery',
+    name: 'Limited User', email: 'limited@example.com', password: 'CorrectHorse1!',
   });
   assert.equal(limitedSignup.status, 201);
   for (let attempt = 1; attempt <= 6; attempt += 1) {
@@ -254,7 +254,7 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   assert.equal(overLimit.body.error.code, 'OTP_RESEND_LIMIT');
 
   const unknownLogin = await post(baseUrl, '/api/auth/login', {
-    email: 'nobody@example.com', password: 'correct-horse-battery',
+    email: 'nobody@example.com', password: 'CorrectHorse1!',
   });
   const wrongPasswordLogin = await post(baseUrl, '/api/auth/login', {
     email: 'workflow@example.com', password: 'wrong-password-123',

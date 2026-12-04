@@ -99,7 +99,7 @@ export default function Contact() {
               />
               {errors.message && (
                 <p className="mt-1 text-xs text-red-500">
-                  {errors.message.message}
+                  {t(errors.message.message, { defaultValue: errors.message.message })}
                 </p>
               )}
             </div>

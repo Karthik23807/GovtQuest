@@ -4,20 +4,22 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-hot-toast";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import api, { getApiErrorMessage } from "../lib/axiosClient";
 import { clearPendingPasswordReset } from "../lib/passwordReset";
 import { getPasswordRequirements, resetPasswordSchema } from "../lib/validators";
 import PasswordResetLayout from "../components/PasswordResetLayout";
 
-const requirementLabels = [
-  "At least 8 characters",
-  "One uppercase letter",
-  "One lowercase letter",
-  "One number",
-  "One special character",
+const requirementKeys = [
+  "auth.passwordRules.minLength",
+  "auth.passwordRules.uppercase",
+  "auth.passwordRules.lowercase",
+  "auth.passwordRules.digit",
+  "auth.passwordRules.special",
 ];
 
 export default function ResetPassword() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const resetAuthorizationToken = location.state?.resetAuthorizationToken;
@@ -95,19 +97,19 @@ export default function ResetPassword() {
               className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
             >{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
           </div>
-          {fieldError("new-password-error", errors.password?.message)}
+          {fieldError("new-password-error", errors.password?.message ? t(errors.password.message) : "")}
           <div id="password-strength" className="auth-password-strength" aria-live="polite">
             <div className="auth-password-meter" aria-hidden="true">
-              {requirementLabels.map((label, index) => (
-                <span key={label} className={index < strength ? `is-active strength-${strength}` : ""} />
+              {requirementKeys.map((key, index) => (
+                <span key={key} className={index < strength ? `is-active strength-${strength}` : ""} />
               ))}
             </div>
             <span>{password ? (strength < 3 ? "Needs work" : strength < 5 ? "Getting stronger" : "Strong password") : "Password strength"}</span>
           </div>
           <ul id="password-requirements" className="auth-password-requirements">
-            {requirementLabels.map((label, index) => (
-              <li key={label} className={requirements[index] ? "is-met" : ""}>
-                <span>{requirements[index] && <Check size={12} strokeWidth={3} />}</span>{label}
+            {requirementKeys.map((key, index) => (
+              <li key={key} className={requirements[index] ? "is-met" : ""}>
+                <span>{requirements[index] && <Check size={12} strokeWidth={3} />}</span>{t(key)}
               </li>
             ))}
           </ul>
@@ -135,7 +137,7 @@ export default function ResetPassword() {
               className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
             >{showConfirmation ? <EyeOff size={18} /> : <Eye size={18} />}</button>
           </div>
-          {fieldError("confirm-password-error", errors.confirmPassword?.message)}
+          {fieldError("confirm-password-error", errors.confirmPassword?.message ? t(errors.confirmPassword.message) : "")}
           {confirmation && confirmation === password && <p className="auth-success-hint">Passwords match.</p>}
         </div>
 

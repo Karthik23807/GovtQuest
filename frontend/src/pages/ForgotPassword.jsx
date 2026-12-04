@@ -3,12 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import api, { getApiErrorMessage } from "../lib/axiosClient";
 import { forgotPasswordSchema } from "../lib/validators";
 import { storePendingPasswordReset } from "../lib/passwordReset";
 import PasswordResetLayout from "../components/PasswordResetLayout";
 
 export default function ForgotPassword() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState("");
   const {
@@ -65,7 +67,7 @@ export default function ForgotPassword() {
             />
           </div>
           {errors.email
-            ? <p id="reset-email-error" className="auth-error">{errors.email.message}</p>
+            ? <p id="reset-email-error" className="auth-error">{t(errors.email.message)}</p>
             : <p id="reset-email-hint" className="auth-hint">Use the email address linked to your account.</p>}
         </div>
 

@@ -88,7 +88,7 @@ export default function Login({ isActive }) {
               className={inputClass}
             />
           </div>
-          {errors.email && <p id="login-email-error" className="auth-error">{errors.email.message}</p>}
+          {errors.email && <p id="login-email-error" className="auth-error">{t(errors.email.message)}</p>}
         </div>
 
         <div>
@@ -121,7 +121,7 @@ export default function Login({ isActive }) {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {errors.password && <p id="login-password-error" className="auth-error">{errors.password.message}</p>}
+          {errors.password && <p id="login-password-error" className="auth-error">{t(errors.password.message)}</p>}
         </div>
       </div>
 

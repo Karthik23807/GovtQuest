@@ -677,6 +677,17 @@ h1, h2, h3, h4 {
 .auth-prototype .auth-switch a { color: #39c2f2; }
 .auth-prototype .auth-error,
 .auth-prototype .auth-hint { font-size: 9px; }
+.auth-password-requirements--compact {
+  margin-top: 8px;
+  gap: 5px 10px;
+}
+.auth-password-requirements--compact li {
+  font-size: 10px;
+}
+.auth-password-requirements--compact li > span {
+  width: 13px;
+  height: 13px;
+}
 
 .auth-prototype-copy {
   max-width: 390px;

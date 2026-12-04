@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-hot-toast";
-import { User, Mail, ArrowRight, UserPlus, LockKeyhole, Eye, EyeOff } from "lucide-react";
+import { User, Mail, ArrowRight, UserPlus, LockKeyhole, Eye, EyeOff, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/axiosClient";
-import { signupSchema } from "../lib/validators";
+import { getPasswordRequirements, signupSchema } from "../lib/validators";
+
+const PASSWORD_RULE_KEYS = [
+  "auth.passwordRules.minLength",
+  "auth.passwordRules.uppercase",
+  "auth.passwordRules.lowercase",
+  "auth.passwordRules.digit",
+  "auth.passwordRules.special",
+];
 
 export default function Signup({ isActive }) {
   const { t } = useTranslation();
@@ -17,9 +25,13 @@ export default function Signup({ isActive }) {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(signupSchema) });
+  } = useForm({ resolver: zodResolver(signupSchema), mode: "onTouched" });
+
+  const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
+  const passwordRequirements = getPasswordRequirements(passwordValue);
 
   const onSubmit = async (values) => {
     try {
@@ -62,7 +74,7 @@ export default function Signup({ isActive }) {
               className={inputClass}
             />
           </div>
-          {errors.name && <p id="signup-name-error" className="auth-error">{errors.name.message}</p>}
+          {errors.name && <p id="signup-name-error" className="auth-error">{t(errors.name.message)}</p>}
         </div>
 
         <div>
@@ -81,7 +93,7 @@ export default function Signup({ isActive }) {
               className={inputClass}
             />
           </div>
-          {errors.email && <p id="signup-email-error" className="auth-error">{errors.email.message}</p>}
+          {errors.email && <p id="signup-email-error" className="auth-error">{t(errors.email.message)}</p>}
         </div>
 
         <div>
@@ -109,9 +121,17 @@ export default function Signup({ isActive }) {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {errors.password
-            ? <p id="signup-password-error" className="auth-error">{errors.password.message}</p>
-            : <p id="signup-password-hint" className="auth-hint">Use at least 8 characters.</p>}
+          {errors.password && (
+            <p id="signup-password-error" className="auth-error">{t(errors.password.message)}</p>
+          )}
+          <ul id="signup-password-hint" className="auth-password-requirements auth-password-requirements--compact" aria-label={t("auth.passwordRequirementsLabel")}>
+            {PASSWORD_RULE_KEYS.map((ruleKey, index) => (
+              <li key={ruleKey} className={passwordRequirements[index] ? "is-met" : ""}>
+                <span>{passwordRequirements[index] && <Check size={10} strokeWidth={3} />}</span>
+                {t(ruleKey)}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div>
@@ -130,7 +150,7 @@ export default function Signup({ isActive }) {
               className={inputClass}
             />
           </div>
-          {errors.confirmPassword && <p id="signup-confirm-password-error" className="auth-error">{errors.confirmPassword.message}</p>}
+          {errors.confirmPassword && <p id="signup-confirm-password-error" className="auth-error">{t(errors.confirmPassword.message)}</p>}
         </div>
       </div>
 
