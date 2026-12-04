@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, MailCheck, ShieldCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth, readPendingSignup } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/axiosClient";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 const OTP_LENGTH = 6;
 
@@ -13,6 +15,7 @@ function formatTime(seconds) {
 }
 
 export default function VerifyEmail() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { verifyEmail, resendOtp } = useAuth();
@@ -30,6 +33,10 @@ export default function VerifyEmail() {
   const [error, setError] = useState("");
   const [now, setNow] = useState(0);
   const inputRefs = useRef([]);
+
+  useEffect(() => {
+    document.title = t("verifyEmail.pageTitle");
+  }, [t]);
 
   useEffect(() => {
     if (!email) navigate("/signup", { replace: true });
@@ -96,7 +103,7 @@ export default function VerifyEmail() {
     event.preventDefault();
     const code = otp.join("");
     if (code.length !== OTP_LENGTH) {
-      setError("Enter all six digits of your verification code.");
+      setError(t("verifyEmail.incompleteOtpError"));
       return;
     }
 
@@ -106,7 +113,7 @@ export default function VerifyEmail() {
       await verifyEmail(email, code);
       setIsVerified(true);
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError, "We couldn't verify that code. Please try again."));
+      setError(getApiErrorMessage(requestError, t("verifyEmail.verifyFallbackError")));
     } finally {
       setIsSubmitting(false);
     }
@@ -122,12 +129,12 @@ export default function VerifyEmail() {
       if (result.resendAvailableAt) setResendAvailableAt(result.resendAvailableAt);
       setOtp(Array(OTP_LENGTH).fill(""));
       if (result.expiresAt) setEmailSent(true);
-      setMessage(result.message || "A new code has been requested. Check your inbox.");
+      setMessage(t("verifyEmail.resendSuccess"));
       inputRefs.current[0]?.focus();
     } catch (requestError) {
       const retryAfter = requestError?.response?.data?.error?.details?.retryAfterSeconds;
       if (retryAfter) setResendAvailableAt(new Date(Date.now() + retryAfter * 1000).toISOString());
-      setError(getApiErrorMessage(requestError, "We couldn't send a new code. Please try again."));
+      setError(getApiErrorMessage(requestError, t("verifyEmail.resendFallbackError")));
     } finally {
       setIsResending(false);
     }
@@ -137,6 +144,9 @@ export default function VerifyEmail() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg px-4 py-8 sm:py-12">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <LanguageSwitcher />
+      </div>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky/20 via-bg to-bg" />
       <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-sky/10 blur-3xl" />
       <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-royal/10 blur-3xl" />
@@ -147,14 +157,14 @@ export default function VerifyEmail() {
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky/10 text-sky ring-1 ring-sky/20">
               <CheckCircle2 size={29} />
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">Email Verified Successfully!</h1>
-            <p className="mt-3 text-sm leading-6 text-muted">Your GovtQuest account is now ready. You can log in and start your journey.</p>
+            <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{t("verifyEmail.verifiedTitle")}</h1>
+            <p className="mt-3 text-sm leading-6 text-muted">{t("verifyEmail.verifiedDesc")}</p>
             <button
               type="button"
               onClick={() => navigate("/login", { replace: true })}
               className="group mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-sky py-3.5 font-bold text-bg shadow-lg shadow-sky/20 transition hover:bg-electric"
             >
-              Continue to Login <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              {t("verifyEmail.continueToLogin")} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
           </>
         ) : (
@@ -162,21 +172,21 @@ export default function VerifyEmail() {
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky/10 text-sky ring-1 ring-sky/20">
               <MailCheck size={29} />
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">Verify Your Email</h1>
+            <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{t("verifyEmail.title")}</h1>
             <p className="mt-3 text-sm leading-6 text-muted">
-              We have sent a verification code to your email address. Please check your inbox and enter the code below to verify your GovtQuest account.
+              {t("verifyEmail.description")}
             </p>
             <p className="mt-3 break-all text-sm font-semibold text-ink">{email}</p>
 
             {pending.unverifiedLogin && (
               <p className="mt-4 rounded-xl border border-sky/20 bg-sky/10 px-4 py-3 text-left text-sm text-sky">
-                Please verify your email address before logging in. Enter your code or request a new one below.
+                {t("verifyEmail.unverifiedLoginBanner")}
               </p>
             )}
 
             {!emailSent && (
               <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-left text-sm text-amber-200">
-                Your account was created, but the email could not be sent. Check the email setup or request a new code.
+                {t("verifyEmail.emailDeliveryWarning")}
               </p>
             )}
 
@@ -184,14 +194,14 @@ export default function VerifyEmail() {
               <div
                 className="flex justify-center gap-2 sm:gap-3"
                 role="group"
-                aria-label="6-digit verification code"
+                aria-label={t("verifyEmail.otpGroupAriaLabel")}
                 onPaste={handlePaste}
               >
                 {otp.map((digit, index) => (
                   <input
                     key={index}
                     ref={(element) => { inputRefs.current[index] = element; }}
-                    aria-label={`Verification code digit ${index + 1}`}
+                    aria-label={t("verifyEmail.otpDigitAriaLabel", { index: index + 1 })}
                     autoComplete={index === 0 ? "one-time-code" : "off"}
                     inputMode="numeric"
                     pattern="[0-9]*"
@@ -206,9 +216,9 @@ export default function VerifyEmail() {
 
               <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
                 <ShieldCheck size={16} className="text-sky" />
-                {expirySeconds === null ? "Your code expires in 10 minutes." : expirySeconds > 0
-                  ? <>Code expires in <span className="font-semibold tabular-nums text-ink">{formatTime(expirySeconds)}</span></>
-                  : <span className="font-medium text-amber-300">Code expired. Request a new one.</span>}
+                {expirySeconds === null ? t("verifyEmail.defaultExpiryNotice") : expirySeconds > 0
+                  ? <span>{t("verifyEmail.expiresInPrefix")} <span className="font-semibold tabular-nums text-ink">{formatTime(expirySeconds)}</span></span>
+                  : <span className="font-medium text-amber-300">{t("verifyEmail.codeExpired")}</span>}
               </div>
 
               {error && <p role="alert" className="mt-4 text-left text-sm text-red-400">{error}</p>}
@@ -219,25 +229,29 @@ export default function VerifyEmail() {
                 disabled={isSubmitting || otp.join("").length !== OTP_LENGTH}
                 className="group mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-sky py-3.5 font-bold text-bg shadow-lg shadow-sky/20 transition hover:bg-electric disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSubmitting ? "Verifying..." : "Verify Email"}
+                {isSubmitting ? t("verifyEmail.verifying") : t("verifyEmail.verifyBtn")}
                 {!isSubmitting && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
               </button>
             </form>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted">
-              <span>Didn't receive the code?</span>
+              <span>{t("verifyEmail.didNotReceive")}</span>
               <button
                 type="button"
                 onClick={onResend}
                 disabled={isResending || resendSeconds > 0}
                 className="font-bold text-sky transition hover:text-electric disabled:cursor-not-allowed disabled:text-muted"
               >
-                {isResending ? "Sending..." : resendSeconds > 0 ? `Resend in ${formatTime(resendSeconds)}` : "Resend OTP"}
+                {isResending
+                  ? t("verifyEmail.sending")
+                  : resendSeconds > 0
+                    ? t("verifyEmail.resendIn", { time: formatTime(resendSeconds) })
+                    : t("verifyEmail.resendBtn")}
               </button>
             </div>
 
             <Link to="/signup" className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-sky">
-              <ArrowLeft size={16} /> Back to signup
+              <ArrowLeft size={16} /> {t("verifyEmail.backToSignup")}
             </Link>
           </>
         )}

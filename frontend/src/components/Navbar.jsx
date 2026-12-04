@@ -47,30 +47,30 @@ export default function Navbar() {
         scrolled ? "bg-navy/95 backdrop-blur shadow-lg" : "bg-transparent"
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8" aria-label="Main">
-        <Link to="/" className="flex items-center gap-2 text-white" onClick={() => handleNav("#home")}>
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-8" aria-label={t("nav.mainAriaLabel")}>
+        <Link to="/" className="flex shrink-0 items-center gap-2 text-white" onClick={() => handleNav("#home")}>
           <span className="grid place-items-center rounded-xl bg-gold p-1.5 text-navy">
             <GraduationCap size={22} />
           </span>
           <span className="font-display text-xl font-extrabold tracking-tight">{siteConfig.brand}</span>
         </Link>
 
-        <ul className="hidden items-center gap-8 lg:flex">
+        <ul className="hidden items-center gap-5 xl:gap-8 lg:flex">
           {navLinks.map((l) => (
             <li key={l.href}>
               <button
                 onClick={() => handleNav(l.href)}
-                className={`text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap text-sm font-medium transition-colors ${
                   active === l.href ? "text-gold" : "text-white/80 hover:text-white"
                 }`}
               >
-                {t(l.key)} {/* ✅ Now correctly maps to l.key */}
+                {t(l.key)}
               </button>
             </li>
           ))}
         </ul>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <LanguageSwitcher />
           {isAuthenticated ? (
             <>

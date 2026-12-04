@@ -8,18 +8,12 @@ const LANGUAGES = [
 ];
 
 export default function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
 
   const currentCode = i18n.language?.startsWith("ta") ? "ta" : "en";
   const current = LANGUAGES.find((l) => l.code === currentCode) ?? LANGUAGES[0];
-
-  // Persist language + set <html lang>
-  useEffect(() => {
-    localStorage.setItem("lang", i18n.language);
-    document.documentElement.lang = i18n.language;
-  }, [i18n.language]);
 
   // Close on outside click / Escape
   useEffect(() => {
@@ -52,7 +46,7 @@ export default function LanguageSwitcher() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Change language"
+        aria-label={t("common.changeLanguage")}
         className="group flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
       >
         <Globe className="h-4 w-4 text-gold transition-transform duration-300 group-hover:rotate-12" />
@@ -73,7 +67,7 @@ export default function LanguageSwitcher() {
             : "pointer-events-none scale-95 opacity-0 -translate-y-1"
         }`}
         role="listbox"
-        aria-label="Select language"
+        aria-label={t("common.selectLanguage")}
       >
         <ul className="p-1.5">
           {LANGUAGES.map((lang) => {

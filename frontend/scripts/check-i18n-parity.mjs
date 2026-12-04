@@ -28,6 +28,10 @@ function extractPlaceholders(str) {
 
 const ALLOW_ASCII_TA_KEYS = new Set([
   "dashboard.ticker.separator",
+  "hero.stat1Number",
+  "hero.stat3Number",
+  "hero.rotatingWord3",
+  "auth.emailPlaceholder",
 ]);
 
 const enFlat = flattenKeys(en);

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { siteConfig } from "../config/siteConfig";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import Icon from "./Icon";
 
 export default function DashboardHeader({ isMenuOpen, menuButtonRef, onMenuToggle, unreadCount }) {
@@ -19,6 +20,7 @@ export default function DashboardHeader({ isMenuOpen, menuButtonRef, onMenuToggl
           </Link>
         </div>
         <div className="flex items-center gap-space-xs">
+          <LanguageSwitcher />
           <Link to="/dashboard/notifications" className="relative flex h-12 w-12 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t("dashboard.header.notifications")}>
             <Icon name="notifications" />
             {unreadCount > 0 && <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-secondary ring-2 ring-surface" aria-hidden="true" />}

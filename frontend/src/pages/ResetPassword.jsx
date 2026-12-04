@@ -40,7 +40,10 @@ export default function ResetPassword() {
   const strength = requirements.filter(Boolean).length;
 
   useEffect(() => {
-    document.title = "Create a new password | GovtQuest";
+    document.title = t("passwordReset.reset.pageTitle");
+  }, [t]);
+
+  useEffect(() => {
     if (!resetAuthorizationToken) {
       navigate("/forgot-password", { replace: true });
     }
@@ -52,12 +55,12 @@ export default function ResetPassword() {
     try {
       await api.post("/auth/reset-password", { resetToken: resetAuthorizationToken, password: newPassword });
       clearPendingPasswordReset();
-      toast.success("Your password has been reset. You can now sign in.");
+      toast.success(t("passwordReset.reset.successToast"));
       navigate("/login", { replace: true });
     } catch (error) {
       const code = error?.response?.data?.error?.code;
       setAuthorizationExpired(code === "INVALID_RESET_AUTHORIZATION" || code === "RESET_AUTHORIZATION_EXPIRED");
-      setErrorMessage(getApiErrorMessage(error, "We couldn't reset your password. Please try again."));
+      setErrorMessage(getApiErrorMessage(error, t("passwordReset.reset.fallbackError")));
     }
   };
 
@@ -66,24 +69,32 @@ export default function ResetPassword() {
 
   if (!resetAuthorizationToken) return null;
 
+  const strengthLabel = password
+    ? (strength < 3
+      ? t("passwordReset.reset.strengthWeak")
+      : strength < 5
+        ? t("passwordReset.reset.strengthMedium")
+        : t("passwordReset.reset.strengthStrong"))
+    : t("passwordReset.reset.strengthIdle");
+
   return (
-    <PasswordResetLayout sectionLabel="CHOOSE A NEW PASSWORD">
+    <PasswordResetLayout sectionLabelKey="passwordReset.reset.sectionLabel">
       <div className="auth-form-heading">
-        <span className="auth-form-kicker"><ShieldCheck size={15} /> YOUR ACCOUNT, YOURS AGAIN</span>
-        <h2>Create a new password</h2>
-        <p>Choose a strong password you haven’t used on GovtQuest before.</p>
+        <span className="auth-form-kicker"><ShieldCheck size={15} /> {t("passwordReset.reset.kicker")}</span>
+        <h2>{t("passwordReset.reset.title")}</h2>
+        <p>{t("passwordReset.reset.subtitle")}</p>
       </div>
 
       <form className="auth-reset-form auth-reset-form--password" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
-          <label htmlFor="new-password" className="auth-label">New password</label>
+          <label htmlFor="new-password" className="auth-label">{t("passwordReset.reset.newPasswordLabel")}</label>
           <div className="relative">
             <LockKeyhole size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
             <input
               id="new-password"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Create a strong password"
+              placeholder={t("passwordReset.reset.newPasswordPlaceholder")}
               aria-invalid={Boolean(errors.password)}
               aria-describedby="password-requirements password-strength"
               className={inputClass}
@@ -92,7 +103,7 @@ export default function ResetPassword() {
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? "Hide new password" : "Show new password"}
+              aria-label={showPassword ? t("passwordReset.reset.hideNewPassword") : t("passwordReset.reset.showNewPassword")}
               aria-pressed={showPassword}
               className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
             >{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
@@ -104,7 +115,7 @@ export default function ResetPassword() {
                 <span key={key} className={index < strength ? `is-active strength-${strength}` : ""} />
               ))}
             </div>
-            <span>{password ? (strength < 3 ? "Needs work" : strength < 5 ? "Getting stronger" : "Strong password") : "Password strength"}</span>
+            <span>{strengthLabel}</span>
           </div>
           <ul id="password-requirements" className="auth-password-requirements">
             {requirementKeys.map((key, index) => (
@@ -116,14 +127,14 @@ export default function ResetPassword() {
         </div>
 
         <div>
-          <label htmlFor="confirm-password" className="auth-label">Confirm new password</label>
+          <label htmlFor="confirm-password" className="auth-label">{t("passwordReset.reset.confirmPasswordLabel")}</label>
           <div className="relative">
             <LockKeyhole size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
             <input
               id="confirm-password"
               type={showConfirmation ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Enter the password again"
+              placeholder={t("auth.confirmPasswordPlaceholder")}
               aria-invalid={Boolean(errors.confirmPassword)}
               aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined}
               className={inputClass}
@@ -132,30 +143,30 @@ export default function ResetPassword() {
             <button
               type="button"
               onClick={() => setShowConfirmation((visible) => !visible)}
-              aria-label={showConfirmation ? "Hide confirmation password" : "Show confirmation password"}
+              aria-label={showConfirmation ? t("passwordReset.reset.hideConfirmPassword") : t("passwordReset.reset.showConfirmPassword")}
               aria-pressed={showConfirmation}
               className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
             >{showConfirmation ? <EyeOff size={18} /> : <Eye size={18} />}</button>
           </div>
           {fieldError("confirm-password-error", errors.confirmPassword?.message ? t(errors.confirmPassword.message) : "")}
-          {confirmation && confirmation === password && <p className="auth-success-hint">Passwords match.</p>}
+          {confirmation && confirmation === password && <p className="auth-success-hint">{t("passwordReset.reset.passwordsMatch")}</p>}
         </div>
 
         {errorMessage && (
           <div className="auth-flow-alert auth-flow-alert--error" role="alert">
             <span>{errorMessage}</span>
-            {authorizationExpired && <Link to="/forgot-password">Request a new reset code</Link>}
+            {authorizationExpired && <Link to="/forgot-password">{t("passwordReset.reset.requestNewCode")}</Link>}
           </div>
         )}
 
         <button type="submit" disabled={isSubmitting} className="auth-submit group">
-          {isSubmitting ? "Resetting password…" : "Reset Password"}
+          {isSubmitting ? t("passwordReset.reset.submitting") : t("passwordReset.reset.submitBtn")}
           {!isSubmitting && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
         </button>
       </form>
 
       <p className="auth-switch">
-        <Link to="/login" className="auth-reset-back"><ArrowLeft size={14} /> Back to login</Link>
+        <Link to="/login" className="auth-reset-back"><ArrowLeft size={14} /> {t("passwordReset.common.backToLogin")}</Link>
       </p>
     </PasswordResetLayout>
   );

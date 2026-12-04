@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Icon from "./Icon";
 
 const tones = {
@@ -15,11 +16,13 @@ const tones = {
 };
 
 export default function StatCard({ count, icon, subtitle, title, to, tone }) {
+  const { i18n } = useTranslation();
   const color = tones[tone] || tones.primary;
+  const locale = i18n.language?.startsWith("ta") ? "ta-IN" : "en-IN";
   const formattedCount =
     count === null || count === undefined
       ? "--"
-      : String(count).padStart(2, "0");
+      : new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(count);
 
   return (
     <Link

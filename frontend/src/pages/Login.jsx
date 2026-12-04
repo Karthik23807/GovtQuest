@@ -51,7 +51,7 @@ export default function Login({ isActive }) {
         navigate("/verify-email", { state: { email: values.email, unverifiedLogin: true } });
         return;
       }
-      toast.error(getApiErrorMessage(error, "We couldn't log you in. Please try again."));
+      toast.error(getApiErrorMessage(error, t("auth.loginFallbackError")));
     }
   };
 
@@ -66,7 +66,7 @@ export default function Login({ isActive }) {
       className={`auth-form${isActive ? " auth-form--active" : " auth-form--inactive"}`}
     >
       <div className="auth-form-heading">
-        <span className="auth-form-kicker"><ShieldCheck size={15} /> YOUR ACCOUNT</span>
+        <span className="auth-form-kicker"><ShieldCheck size={15} /> {t("auth.loginKicker")}</span>
         <h2 className="font-display text-3xl font-extrabold text-ink">{t("auth.welcomeBack")}</h2>
         <p>{t("auth.loginSubtitle")}</p>
       </div>
@@ -82,7 +82,7 @@ export default function Login({ isActive }) {
               autoComplete="email"
               required
               {...register("email")}
-              placeholder="you@example.com"
+              placeholder={t("auth.emailPlaceholder")}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "login-email-error" : undefined}
               className={inputClass}
@@ -106,7 +106,7 @@ export default function Login({ isActive }) {
               autoComplete="current-password"
               required
               {...register("password")}
-              placeholder="Enter your password"
+              placeholder={t("auth.passwordPlaceholder")}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "login-password-error" : undefined}
               className={`${inputClass} pr-12`}
@@ -114,7 +114,7 @@ export default function Login({ isActive }) {
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               aria-pressed={showPassword}
               className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
             >
@@ -126,8 +126,8 @@ export default function Login({ isActive }) {
       </div>
 
       <div className="auth-form-options">
-        <label className="auth-remember"><input type="checkbox" {...register("remember")} /><span>Remember me</span></label>
-        <span className="auth-private-note">Private and secure</span>
+        <label className="auth-remember"><input type="checkbox" {...register("remember")} /><span>{t("auth.rememberMe")}</span></label>
+        <span className="auth-private-note">{t("auth.privateAndSecure")}</span>
       </div>
 
       <button

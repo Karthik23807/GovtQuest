@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock3, MailCheck, RefreshCw, ShieldCheck } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import api, { getApiErrorMessage } from "../lib/axiosClient";
 import {
   clearPendingPasswordReset,
@@ -16,6 +17,7 @@ const OTP_TTL_MS = 5 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
 
 export default function VerifyResetOtp() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [flow, setFlow] = useState(() => location.state?.email ? location.state : readPendingPasswordReset());
@@ -37,7 +39,10 @@ export default function VerifyResetOtp() {
   const resendRemaining = timerStarted ? Math.max(0, Date.parse(resendAvailableAt) - now) : RESEND_COOLDOWN_MS;
 
   useEffect(() => {
-    document.title = "Verify reset code | GovtQuest";
+    document.title = t("passwordReset.verifyOtp.pageTitle");
+  }, [t]);
+
+  useEffect(() => {
     if (!flow?.email) {
       navigate("/forgot-password", { replace: true });
       return undefined;
@@ -103,7 +108,7 @@ export default function VerifyResetOtp() {
         state: { resetAuthorizationToken: data.data.resetAuthorizationToken },
       });
     } catch (error) {
-      setErrorMessage(getApiErrorMessage(error, "We couldn't verify that code. Please try again."));
+      setErrorMessage(getApiErrorMessage(error, t("passwordReset.verifyOtp.verifyFallbackError")));
     } finally {
       setIsVerifying(false);
     }
@@ -126,7 +131,7 @@ export default function VerifyResetOtp() {
       setNow(Date.now());
       inputRefs.current[0]?.focus();
     } catch (error) {
-      setErrorMessage(getApiErrorMessage(error, "We couldn't request another code. Please try again."));
+      setErrorMessage(getApiErrorMessage(error, t("passwordReset.verifyOtp.resendFallbackError")));
     } finally {
       setIsResending(false);
     }
@@ -135,16 +140,22 @@ export default function VerifyResetOtp() {
   if (!flow?.email) return null;
 
   return (
-    <PasswordResetLayout sectionLabel="EMAIL VERIFICATION">
+    <PasswordResetLayout sectionLabelKey="passwordReset.verifyOtp.sectionLabel">
       <div className="auth-form-heading">
-        <span className="auth-form-kicker"><ShieldCheck size={15} /> ONE MORE SECURITY CHECK</span>
-        <h2>Verify your email</h2>
-        <p>If this address is linked to an account, a 6-digit code has been sent to <strong className="auth-reset-email">{maskEmail(flow.email)}</strong>.</p>
+        <span className="auth-form-kicker"><ShieldCheck size={15} /> {t("passwordReset.verifyOtp.kicker")}</span>
+        <h2>{t("passwordReset.verifyOtp.title")}</h2>
+        <p>
+          <Trans
+            i18nKey="passwordReset.verifyOtp.subtitle"
+            values={{ email: maskEmail(flow.email) }}
+            components={{ strongEmail: <strong className="auth-reset-email" /> }}
+          />
+        </p>
       </div>
 
       <form className="auth-reset-form" onSubmit={onSubmit}>
         <div>
-          <label className="auth-label" id="reset-otp-label">6-digit verification code</label>
+          <label className="auth-label" id="reset-otp-label">{t("passwordReset.verifyOtp.codeLabel")}</label>
           <div className="auth-otp-inputs" role="group" aria-labelledby="reset-otp-label">
             {digits.map((digit, index) => (
               <input
@@ -155,7 +166,7 @@ export default function VerifyResetOtp() {
                 pattern="[0-9]*"
                 maxLength={OTP_LENGTH}
                 autoComplete={index === 0 ? "one-time-code" : "off"}
-                aria-label={`Digit ${index + 1} of ${OTP_LENGTH}`}
+                aria-label={t("passwordReset.verifyOtp.digitAriaLabel", { index: index + 1, total: OTP_LENGTH })}
                 aria-invalid={Boolean(errorMessage)}
                 className="auth-otp-input"
                 value={digit}
@@ -170,32 +181,38 @@ export default function VerifyResetOtp() {
           </div>
           <div className={`auth-otp-timer${timerStarted && timeRemaining === 0 ? " is-expired" : ""}`} aria-live="polite">
             <Clock3 size={15} />
-            {!timerStarted ? <>Checking code expiration…</>
+            {!timerStarted ? <>{t("passwordReset.verifyOtp.checkingExpiration")}</>
               : timeRemaining > 0
-              ? <>Code expires in <strong>{formatCountdown(timeRemaining)}</strong></>
-              : <strong>This code has expired. Request a new one to continue.</strong>}
+                ? (
+                  <Trans
+                    i18nKey="passwordReset.verifyOtp.expiresIn"
+                    values={{ time: formatCountdown(timeRemaining) }}
+                    components={{ strongTime: <strong /> }}
+                  />
+                )
+                : <strong>{t("passwordReset.verifyOtp.expired")}</strong>}
           </div>
         </div>
 
         {errorMessage && <p className="auth-flow-alert auth-flow-alert--error" role="alert">{errorMessage}</p>}
 
         <button type="submit" disabled={isVerifying || !timerStarted || digits.join("").length !== OTP_LENGTH || timeRemaining <= 0} className="auth-submit group">
-          {isVerifying ? "Verifying…" : "Verify code"}
+          {isVerifying ? t("passwordReset.verifyOtp.verifying") : t("passwordReset.verifyOtp.verifyBtn")}
           {!isVerifying && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
         </button>
       </form>
 
       <div className="auth-reset-resend">
-        <span>Didn’t receive an email?</span>
+        <span>{t("passwordReset.verifyOtp.didNotReceive")}</span>
         <button type="button" onClick={resendCode} disabled={isResending || resendRemaining > 0} className="auth-reset-resend-button">
-          {isResending ? <><RefreshCw size={14} className="animate-spin" /> Sending…</>
-            : resendRemaining > 0 ? <>Resend code in {formatCountdown(resendRemaining)}</>
-              : <><MailCheck size={15} /> Resend OTP</>}
+          {isResending ? <><RefreshCw size={14} className="animate-spin" /> {t("passwordReset.verifyOtp.sending")}</>
+            : resendRemaining > 0 ? <>{t("passwordReset.verifyOtp.resendIn", { time: formatCountdown(resendRemaining) })}</>
+              : <><MailCheck size={15} /> {t("passwordReset.verifyOtp.resendBtn")}</>}
         </button>
       </div>
 
       <p className="auth-switch">
-        <Link to="/forgot-password" className="auth-reset-back"><ArrowLeft size={14} /> Change email address</Link>
+        <Link to="/forgot-password" className="auth-reset-back"><ArrowLeft size={14} /> {t("passwordReset.verifyOtp.changeEmail")}</Link>
       </p>
     </PasswordResetLayout>
   );

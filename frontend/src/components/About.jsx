@@ -25,7 +25,7 @@ export default function About() {
           {/* If your image is missing, this gives a dark placeholder instead of a broken icon */}
           <img
             src={secretariatImage}
-            alt="Government institution building"
+            alt={t("about.imageAlt")}
             loading="lazy"
             className="h-full min-h-[300px] w-full rounded-3xl bg-surface object-cover shadow-xl ring-1 ring-border"
           />

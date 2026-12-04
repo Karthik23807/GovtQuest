@@ -38,7 +38,7 @@ export default function Signup({ isActive }) {
       const verification = await signup(values);
       navigate("/verify-email", { replace: true, state: verification });
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "We couldn't create your account. Please try again."));
+      toast.error(getApiErrorMessage(error, t("auth.signupFallbackError")));
     }
   };
 
@@ -53,7 +53,7 @@ export default function Signup({ isActive }) {
       className={`auth-form auth-form--signup${isActive ? " auth-form--active" : " auth-form--inactive"}`}
     >
       <div className="auth-form-heading">
-        <span className="auth-form-kicker"><UserPlus size={15} /> GET STARTED</span>
+        <span className="auth-form-kicker"><UserPlus size={15} /> {t("auth.signupKicker")}</span>
         <h2 className="font-display text-3xl font-extrabold text-ink">{t("auth.createAccount")}</h2>
         <p>{t("auth.signupSubtitle")}</p>
       </div>
@@ -68,7 +68,7 @@ export default function Signup({ isActive }) {
               autoComplete="name"
               required
               {...register("name")}
-              placeholder="Your full name"
+              placeholder={t("auth.namePlaceholder")}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "signup-name-error" : undefined}
               className={inputClass}
@@ -87,7 +87,7 @@ export default function Signup({ isActive }) {
               autoComplete="email"
               required
               {...register("email")}
-              placeholder="you@example.com"
+              placeholder={t("auth.emailPlaceholder")}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "signup-email-error" : undefined}
               className={inputClass}
@@ -106,7 +106,7 @@ export default function Signup({ isActive }) {
               autoComplete="new-password"
               required
               {...register("password")}
-              placeholder="At least 8 characters"
+              placeholder={t("auth.newPasswordPlaceholder")}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "signup-password-error" : "signup-password-hint"}
               className={`${inputClass} pr-12`}
@@ -114,7 +114,7 @@ export default function Signup({ isActive }) {
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               aria-pressed={showPassword}
               className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
             >
@@ -144,7 +144,7 @@ export default function Signup({ isActive }) {
               autoComplete="new-password"
               required
               {...register("confirmPassword")}
-              placeholder="Enter your password again"
+              placeholder={t("auth.confirmPasswordPlaceholder")}
               aria-invalid={Boolean(errors.confirmPassword)}
               aria-describedby={errors.confirmPassword ? "signup-confirm-password-error" : undefined}
               className={inputClass}
