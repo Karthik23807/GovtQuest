@@ -26,6 +26,7 @@ const {
 
 const PASSWORD_RESET_GENERIC_MESSAGE = 'If an account exists for that email, a password reset code has been sent.';
 const INVALID_RESET_OTP_HASH = bcrypt.hashSync('000000', OTP_HASH_ROUNDS);
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('dummy-timing-guard', PASSWORD_HASH_ROUNDS);
 
 async function rejectInvalidResetOtp(otp) {
   // Spend the same bcrypt comparison for unknown addresses and expired sessions.
@@ -295,6 +296,11 @@ async function verifyEmail({ email, otp }) {
   }
 
   const now = new Date();
+  if (user.emailVerificationAttempts >= OTP_MAX_ATTEMPTS && !user.emailVerificationOtp) {
+    await bcrypt.compare(otp, INVALID_RESET_OTP_HASH);
+    throw new ApiError(429, 'OTP_ATTEMPTS_EXCEEDED', 'Too many incorrect codes. Request a new verification code.');
+  }
+
   if (!user.emailVerificationOtp || !user.emailVerificationExpiresAt
       || user.emailVerificationExpiresAt <= now) {
     await bcrypt.compare(otp, INVALID_RESET_OTP_HASH);
@@ -392,14 +398,22 @@ async function resendOtp({ email }, { frontendUrl } = {}) {
   const otp = generateOtp();
   const otpHash = await bcrypt.hash(otp, OTP_HASH_ROUNDS);
   const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
-  await repository.updateUser(user.id, {
-    emailVerificationOtp: otpHash,
-    emailVerificationExpiresAt: expiresAt,
-    emailVerificationAttempts: 0,
-    emailVerificationLastSentAt: now,
-    emailVerificationResends: resendCount + 1,
-    emailVerificationResendWindowStartedAt: windowExpired ? now : user.emailVerificationResendWindowStartedAt,
+  const claimed = await repository.updateEmailVerificationResendIfCurrent({
+    id: user.id,
+    emailVerificationLastSentAt: user.emailVerificationLastSentAt,
+    emailVerificationResends: user.emailVerificationResends,
+    data: {
+      emailVerificationOtp: otpHash,
+      emailVerificationExpiresAt: expiresAt,
+      emailVerificationAttempts: 0,
+      emailVerificationLastSentAt: now,
+      emailVerificationResends: resendCount + 1,
+      emailVerificationResendWindowStartedAt: windowExpired ? now : user.emailVerificationResendWindowStartedAt,
+    },
   });
+  if (!claimed) {
+    throw new ApiError(429, 'OTP_RESEND_COOLDOWN', 'Please wait before requesting another code.');
+  }
 
   const sent = await deliverCode(user, otp, frontendUrl, { rollbackData });
   if (!sent) {
@@ -414,7 +428,8 @@ async function resendOtp({ email }, { frontendUrl } = {}) {
 
 async function login({ email, password }) {
   const user = await repository.findUserByEmail(email);
-  if (!user || !(await bcrypt.compare(password, user.password))) {
+  const passwordMatches = await bcrypt.compare(password, user ? user.password : DUMMY_PASSWORD_HASH);
+  if (!user || !passwordMatches) {
     throw new ApiError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
   }
   if (!user.isEmailVerified) {

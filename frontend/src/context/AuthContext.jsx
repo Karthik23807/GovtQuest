@@ -95,9 +95,12 @@ export function AuthProvider({ children }) {
           { token: savedSession.token, user: data.data },
           isStoredLocally(savedSession.token),
         );
-      } catch {
+      } catch (error) {
         if (!active) return;
-        persist(null);
+        const status = error?.response?.status;
+        if (status === 401 || status === 403) {
+          persist(null);
+        }
       } finally {
         if (active) setIsSessionLoading(false);
       }
@@ -114,8 +117,27 @@ export function AuthProvider({ children }) {
       persist(null);
       setIsSessionLoading(false);
     };
+    const handleStorageSync = (event) => {
+      if (event.storageArea !== localStorage || event.key !== STORAGE_KEY) return;
+      if (!event.newValue) {
+        setSession(null);
+        setIsSessionLoading(false);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(event.newValue);
+        setSession(parsed?.token ? parsed : null);
+      } catch {
+        setSession(null);
+      }
+      setIsSessionLoading(false);
+    };
     window.addEventListener(SESSION_INVALIDATED_EVENT, handleInvalidSession);
-    return () => window.removeEventListener(SESSION_INVALIDATED_EVENT, handleInvalidSession);
+    window.addEventListener("storage", handleStorageSync);
+    return () => {
+      window.removeEventListener(SESSION_INVALIDATED_EVENT, handleInvalidSession);
+      window.removeEventListener("storage", handleStorageSync);
+    };
   }, [persist]);
 
   const signup = useCallback(async (values) => {

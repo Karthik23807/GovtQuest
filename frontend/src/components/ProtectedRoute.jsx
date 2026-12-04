@@ -17,11 +17,12 @@ export default function ProtectedRoute({ children }) {
   }
 
   if (!isAuthenticated) {
+    const intendedDestination = `${location.pathname}${location.search}${location.hash}`;
     return (
       <Navigate
         to="/login"
         replace
-        state={{ from: location.pathname }}
+        state={{ from: intendedDestination }}
       />
     );
   }

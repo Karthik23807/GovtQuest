@@ -26,6 +26,23 @@ module.exports = {
     });
     return result.count === 1;
   },
+  async updateEmailVerificationResendIfCurrent({
+    id,
+    emailVerificationLastSentAt,
+    emailVerificationResends,
+    data,
+  }) {
+    const result = await prisma.user.updateMany({
+      where: {
+        id,
+        isEmailVerified: false,
+        emailVerificationLastSentAt,
+        emailVerificationResends,
+      },
+      data,
+    });
+    return result.count === 1;
+  },
   findPasswordResetSessionByUserId(userId) {
     return prisma.passwordResetSession.findUnique({ where: { userId } });
   },

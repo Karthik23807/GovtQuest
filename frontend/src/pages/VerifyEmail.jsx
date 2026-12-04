@@ -168,6 +168,12 @@ export default function VerifyEmail() {
             </p>
             <p className="mt-3 break-all text-sm font-semibold text-ink">{email}</p>
 
+            {pending.unverifiedLogin && (
+              <p className="mt-4 rounded-xl border border-sky/20 bg-sky/10 px-4 py-3 text-left text-sm text-sky">
+                Please verify your email address before logging in. Enter your code or request a new one below.
+              </p>
+            )}
+
             {!emailSent && (
               <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-left text-sm text-amber-200">
                 Your account was created, but the email could not be sent. Check the email setup or request a new code.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-hot-toast";
@@ -9,9 +9,27 @@ import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/axiosClient";
 import { loginSchema } from "../lib/validators";
 
+const AUTH_PATHS = new Set([
+  "/login",
+  "/signup",
+  "/verify-email",
+  "/forgot-password",
+  "/verify-reset-otp",
+  "/reset-password",
+]);
+
+function getSafeRedirectTarget(from) {
+  if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//")) {
+    return "/dashboard";
+  }
+  const pathname = from.split(/[?#]/)[0];
+  return AUTH_PATHS.has(pathname) ? "/dashboard" : from;
+}
+
 export default function Login({ isActive }) {
   const { t } = useTranslation();
   const { login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -26,10 +44,11 @@ export default function Login({ isActive }) {
     try {
       await login(values, { remember: Boolean(getValues("remember")) });
       toast.success(t("auth.loggedIn"));
-      navigate("/dashboard", { replace: true });
+      navigate(getSafeRedirectTarget(location.state?.from), { replace: true });
     } catch (error) {
       if (error?.response?.data?.error?.code === "EMAIL_NOT_VERIFIED") {
-        navigate("/verify-email", { state: { email: values.email } });
+        toast.error(getApiErrorMessage(error));
+        navigate("/verify-email", { state: { email: values.email, unverifiedLogin: true } });
         return;
       }
       toast.error(getApiErrorMessage(error, "We couldn't log you in. Please try again."));

@@ -46,6 +46,22 @@ require.cache[repositoryPath] = {
       Object.assign(user, data);
       return true;
     },
+    async updateEmailVerificationResendIfCurrent({
+      id,
+      emailVerificationLastSentAt,
+      emailVerificationResends,
+      data,
+    }) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      const sameSentAt = (user?.emailVerificationLastSentAt?.getTime?.() ?? null)
+        === (emailVerificationLastSentAt?.getTime?.() ?? null);
+      if (!user || user.isEmailVerified || !sameSentAt
+          || user.emailVerificationResends !== emailVerificationResends) {
+        return false;
+      }
+      Object.assign(user, data);
+      return true;
+    },
   },
 };
 
@@ -201,11 +217,14 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
     name: 'Limited User', email: 'limited@example.com', password: 'correct-horse-battery',
   });
   assert.equal(limitedSignup.status, 201);
-  for (let attempt = 1; attempt <= 5; attempt += 1) {
+  for (let attempt = 1; attempt <= 6; attempt += 1) {
     const incorrect = await post(baseUrl, '/api/auth/verify-email', {
       email: 'limited@example.com', otp: '999999',
     });
-    assert.equal(incorrect.status, attempt === 5 ? 429 : 400);
+    assert.equal(incorrect.status, attempt >= 5 ? 429 : 400);
+    if (attempt >= 5) {
+      assert.equal(incorrect.body.error.code, 'OTP_ATTEMPTS_EXCEEDED');
+    }
   }
 
   const lockedUser = users.get('limited@example.com');
@@ -233,4 +252,33 @@ test('signup, OTP verification, resend limits, and password login API flow', asy
   const overLimit = await post(baseUrl, '/api/auth/resend-otp', { email: 'limited@example.com' });
   assert.equal(overLimit.status, 429);
   assert.equal(overLimit.body.error.code, 'OTP_RESEND_LIMIT');
+
+  const unknownLogin = await post(baseUrl, '/api/auth/login', {
+    email: 'nobody@example.com', password: 'correct-horse-battery',
+  });
+  const wrongPasswordLogin = await post(baseUrl, '/api/auth/login', {
+    email: 'workflow@example.com', password: 'wrong-password-123',
+  });
+  assert.equal(unknownLogin.status, 401);
+  assert.equal(wrongPasswordLogin.status, 401);
+  assert.equal(unknownLogin.body.error.code, wrongPasswordLogin.body.error.code);
+  assert.equal(unknownLogin.body.error.message, wrongPasswordLogin.body.error.message);
+
+  const malformedJson = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{"email":',
+  });
+  assert.equal(malformedJson.status, 400);
+  const malformedJsonBody = await malformedJson.json();
+  assert.equal(malformedJsonBody.error.code, 'INVALID_JSON');
+
+  const oversizedBody = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'a@b.co', password: 'x'.repeat(12_000) }),
+  });
+  assert.equal(oversizedBody.status, 413);
+  const oversizedJsonBody = await oversizedBody.json();
+  assert.equal(oversizedJsonBody.error.code, 'PAYLOAD_TOO_LARGE');
 });

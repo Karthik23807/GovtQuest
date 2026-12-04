@@ -3,7 +3,7 @@ const ApiError = require('../utils/api-error');
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || process.env.FRONTEND_URL || process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
-  .filter(Boolean);
+  .filter((origin) => Boolean(origin) && origin !== '*');
 
 function isLocalDevelopmentOrigin(origin) {
   if (process.env.NODE_ENV !== 'development') return false;
