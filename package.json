@@ -10,7 +10,7 @@
   "build": "vite build frontend --config frontend/vite.config.js",
   "lint": "eslint frontend",
   "i18n:check": "node frontend/scripts/check-i18n-parity.mjs",
-  "preview": "vite preview --config frontend/vite.config.js"
+  "preview": "vite preview frontend --config frontend/vite.config.js"
 },
   "dependencies": {
     "@hookform/resolvers": "^6.0.2",
