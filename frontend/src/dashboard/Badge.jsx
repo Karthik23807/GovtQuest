@@ -1,9 +1,11 @@
+import "../styles/badge.css";
+
 const toneClasses = {
-  new: "bg-primary/10 text-primary",
-  soon: "bg-surface-container-highest text-on-surface-variant",
-  info: "bg-surface-container-highest text-on-surface-variant",
+  new: "badge--new",
+  soon: "badge--soon",
+  info: "badge--info",
 };
 
 export default function Badge({ tone = "info", children }) {
-  return <span className={`shrink-0 rounded px-2 py-1 text-label-sm ${toneClasses[tone] || toneClasses.info}`}>{children}</span>;
+  return <span className={`badge ${toneClasses[tone] || toneClasses.info}`}>{children}</span>;
 }

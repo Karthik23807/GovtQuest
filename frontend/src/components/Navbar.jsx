@@ -6,6 +6,7 @@ import { navLinks } from "../data/navigation";
 import { siteConfig } from "../config/siteConfig";
 import { useAuth } from "../context/AuthContext";
 import LanguageSwitcher from "./LanguageSwitcher";
+import "../styles/navbar.css";
 
 export default function Navbar() {
   const { t } = useTranslation(); 
@@ -43,25 +44,25 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-navy/95 backdrop-blur shadow-lg" : "bg-transparent"
+      className={`navbar ${
+        scrolled ? "navbar--scrolled" : "navbar--top"
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-8" aria-label={t("nav.mainAriaLabel")}>
-        <Link to="/" className="flex shrink-0 items-center gap-2 text-white" onClick={() => handleNav("#home")}>
-          <span className="grid place-items-center rounded-xl bg-gold p-1.5 text-navy">
+      <nav className="navbar__content" aria-label={t("nav.mainAriaLabel")}>
+        <Link to="/" className="navbar__brand" onClick={() => handleNav("#home")}>
+          <span className="navbar__brand-mark">
             <GraduationCap size={22} />
           </span>
-          <span className="font-display text-xl font-extrabold tracking-tight">{siteConfig.brand}</span>
+          <span className="navbar__brand-name">{siteConfig.brand}</span>
         </Link>
 
-        <ul className="hidden items-center gap-5 xl:gap-8 lg:flex">
+        <ul className="navbar__links">
           {navLinks.map((l) => (
             <li key={l.href}>
               <button
                 onClick={() => handleNav(l.href)}
-                className={`whitespace-nowrap text-sm font-medium transition-colors ${
-                  active === l.href ? "text-gold" : "text-white/80 hover:text-white"
+                className={`navbar__link ${
+                  active === l.href ? "navbar__link--active" : "navbar__link--inactive"
                 }`}
               >
                 {t(l.key)}
@@ -70,22 +71,22 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
+        <div className="navbar__desktop-actions">
           <LanguageSwitcher />
           {isAuthenticated ? (
             <>
-              <span className="text-sm text-white/80">
+              <span className="navbar__greeting">
                 {t("nav.greeting", { name: displayName })}
               </span>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full bg-sky px-4 py-2 text-sm font-bold text-navy transition hover:bg-electric"
+                className="navbar__action navbar__action--dashboard"
               >
                 <LayoutDashboard size={16} /> {t("nav.dashboard")}
               </Link>
               <button
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+                className="navbar__action navbar__action--logout"
               >
                 <LogOut size={16} /> {t("nav.logout")}
               </button>
@@ -94,13 +95,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+                className="navbar__action navbar__action--login"
               >
                 {t("nav.login")} 
               </Link>
               <Link
                 to="/signup"
-                className="rounded-full bg-gold px-4 py-2 text-sm font-bold text-navy hover:bg-yellow-300"
+                className="navbar__action navbar__action--signup"
               >
                 {t("nav.signup")} 
               </Link>
@@ -109,7 +110,7 @@ export default function Navbar() {
         </div>
 
         <button
-          className="rounded-lg p-2 text-white lg:hidden"
+          className="navbar__menu-button"
           aria-label={t("nav.toggleMenu")} 
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
@@ -119,13 +120,13 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div className="bg-navy px-4 pb-6 pt-2 lg:hidden">
-          <ul className="flex flex-col gap-4">
+        <div className="navbar__mobile-menu">
+          <ul className="navbar__mobile-links">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <button
                   onClick={() => handleNav(l.href)}
-                  className="w-full text-left text-base font-medium text-white/90"
+                  className="navbar__mobile-link"
                 >
                   {t(l.key)} {/* ✅ Now correctly maps to l.key */}
                 </button>
@@ -133,26 +134,26 @@ export default function Navbar() {
             ))}
           </ul>
 
-          <div className="mt-4 flex justify-start">
+          <div className="navbar__mobile-language">
             <LanguageSwitcher />
           </div>
 
-          <div className="mt-4 flex gap-3">
+          <div className="navbar__mobile-actions">
             {isAuthenticated ? (
               <>
-                <Link to="/dashboard" onClick={() => setOpen(false)} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-sky py-2 font-bold text-navy">
+                <Link to="/dashboard" onClick={() => setOpen(false)} className="navbar__mobile-action navbar__mobile-action--dashboard">
                   <LayoutDashboard size={16} /> {t("nav.dashboard")}
                 </Link>
-                <button onClick={handleLogout} className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/30 py-2 text-white">
+                <button onClick={handleLogout} className="navbar__mobile-action navbar__mobile-action--logout">
                   <LogOut size={16} /> {t("nav.logout")}
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" onClick={() => setOpen(false)} className="flex-1 rounded-full border border-white/30 py-2 text-center text-white">
+                <Link to="/login" onClick={() => setOpen(false)} className="navbar__mobile-action navbar__mobile-action--login">
                   {t("nav.login")} 
                 </Link>
-                <Link to="/signup" onClick={() => setOpen(false)} className="flex-1 rounded-full bg-gold py-2 text-center font-bold text-navy">
+                <Link to="/signup" onClick={() => setOpen(false)} className="navbar__mobile-action navbar__mobile-action--signup">
                   {t("nav.signup")} 
                 </Link>
               </>

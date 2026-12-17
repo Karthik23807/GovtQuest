@@ -313,10 +313,12 @@
       "profile": "My profile"
     },
     "nav": {
+      "home":"Home",
       "notifications": "Notifications",
       "eligibility": "Eligibility Checker",
       "studyMaterial": "Study Material",
       "savedExams": "Saved Exams",
+      "roadmap":"Roadmap",
       "profile": "My Profile",
       "settings": "Settings",
       "logout": "Logout"
@@ -348,7 +350,7 @@
     "stat": {
       "savedExams": { "title": "Saved Exams", "subtitle": "Tracked targets" },
       "examCalendar": { "title": "Exam Calendar", "subtitle": "Upcoming dates" },
-      "studyMaterial": { "title": "Study Material", "subtitle": "Downloaded PDFs" },
+      "studyMaterial": { "title": "Study Material", "subtitle": "View PDFs" },
       "eligibility": { "title": "Eligibility Checker", "subtitle": "Find matching posts" }
     },
     "section": { "viewAll": "View All" },

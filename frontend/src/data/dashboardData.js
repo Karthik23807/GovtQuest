@@ -15,11 +15,19 @@ export const mockDashboardData = {
   user: { name: "Aspirant" },
   ticker: [
     { id: "tnpsc-group-4", textKey: "dashboard.ticker.items.tnpscGroup4" },
-    { id: "applications-open", textKey: "dashboard.ticker.items.applicationsOpen" },
+    {
+      id: "applications-open",
+      textKey: "dashboard.ticker.items.applicationsOpen",
+    },
     { id: "upsc-admit-card", textKey: "dashboard.ticker.items.upscAdmitCard" },
   ],
   unreadNotifications: 2,
-  stats: { savedExams: 5, examCalendar: 3, studyMaterial: 12, eligibility: null },
+  stats: {
+    savedExams: 5,
+    examCalendar: 3,
+    studyMaterial: 12,
+    eligibility: null,
+  },
   upcomingExams: [],
   notifications: [],
 };

@@ -1,0 +1,13 @@
+.how-it-works { padding-top: 6rem; padding-bottom: 6rem; background-image: linear-gradient(to bottom, var(--color-bg), var(--color-lightblue)); }
+.how-it-works__container { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1rem; }
+.how-it-works__title { color: var(--color-ink); text-align: center; font-family: var(--font-display); font-size: 1.875rem; font-weight: 800; line-height: calc(2.25 / 1.875); }
+.how-it-works__steps-wrapper { position: relative; margin-top: 4rem; }
+.how-it-works__connector { position: absolute; top: 2rem; right: 0; left: 0; display: none; height: .125rem; background-color: color-mix(in oklab, var(--color-royal) 20%, transparent); }
+.how-it-works__steps { display: grid; gap: 2.5rem; }
+.how-it-works__step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.how-it-works__icon { display: grid; width: 4rem; height: 4rem; place-items: center; border-radius: 9999px; color: #fff; background-color: var(--color-royal); box-shadow: 0 0 0 8px var(--color-bg), 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
+.how-it-works__step-number { margin-top: .75rem; color: var(--color-gold); font-size: .875rem; font-weight: 700; line-height: calc(1.25 / .875); }
+.how-it-works__step-title { margin-top: .25rem; color: var(--color-ink); font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; line-height: calc(1.75 / 1.125); }
+.how-it-works__step-description { max-width: 20rem; margin-top: .5rem; color: color-mix(in oklab, var(--color-ink) 70%, transparent); font-size: .875rem; line-height: calc(1.25 / .875); }
+@media (min-width: 40rem) { .how-it-works__title { font-size: 2.25rem; line-height: calc(2.5 / 2.25); } }
+@media (min-width: 48rem) { .how-it-works__container { padding-inline: 2rem; } .how-it-works__connector { display: block; } .how-it-works__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

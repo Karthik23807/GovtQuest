@@ -8,6 +8,8 @@ import api, { getApiErrorMessage } from "../lib/axiosClient";
 import { forgotPasswordSchema } from "../lib/validators";
 import { storePendingPasswordReset } from "../lib/passwordReset";
 import PasswordResetLayout from "../components/PasswordResetLayout";
+import "../styles/auth-shared.css";
+import "../styles/forgot-password.css";
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -40,7 +42,7 @@ export default function ForgotPassword() {
     }
   };
 
-  const inputClass = "auth-input w-full rounded-xl border border-white/10 bg-[#0b1422] py-3.5 pl-11 pr-4 text-sm text-ink outline-none transition-all placeholder:text-slate-500 focus:border-sky focus:bg-[#0d1727] focus:ring-4 focus:ring-sky/10";
+  const inputClass = "auth-input auth-input--with-icon";
 
   return (
     <PasswordResetLayout sectionLabelKey="passwordReset.layout.defaultSectionLabel">
@@ -53,8 +55,8 @@ export default function ForgotPassword() {
       <form className="auth-reset-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
           <label htmlFor="reset-email" className="auth-label">{t("passwordReset.forgot.emailLabel")}</label>
-          <div className="relative">
-            <Mail size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
+          <div className="auth-input-wrap">
+            <Mail size={18} className="auth-input-icon" />
             <input
               id="reset-email"
               type="email"
@@ -73,9 +75,9 @@ export default function ForgotPassword() {
 
         {errorMessage && <p className="auth-flow-alert auth-flow-alert--error" role="alert">{errorMessage}</p>}
 
-        <button type="submit" disabled={isSubmitting} className="auth-submit group">
+        <button type="submit" disabled={isSubmitting} className="auth-submit auth-submit--with-icon">
           {isSubmitting ? t("passwordReset.forgot.submitting") : t("passwordReset.forgot.submitBtn")}
-          {!isSubmitting && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
+          {!isSubmitting && <ArrowRight size={18} className="auth-submit__icon" />}
         </button>
       </form>
 

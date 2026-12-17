@@ -1,0 +1,5 @@
+.section-header { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-space-md); }
+.section-header__title { color: var(--color-on-surface); font-size: var(--text-headline-sm); font-weight: 600; line-height: var(--text-headline-sm--line-height); }
+.section-header__link { flex-shrink: 0; border-radius: .25rem; color: var(--color-primary); font-size: var(--text-label-md); font-weight: 500; line-height: var(--text-label-md--line-height); }
+.section-header__link:hover { text-decoration: underline; }
+.section-header__link:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-primary); }

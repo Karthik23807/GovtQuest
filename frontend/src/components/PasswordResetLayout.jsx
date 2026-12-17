@@ -1,6 +1,8 @@
 import { ArrowUpRight, GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
+import "../styles/auth-shared.css";
+import "../styles/password-reset-layout.css";
 
 export default function PasswordResetLayout({ children, sectionLabelKey = "passwordReset.layout.defaultSectionLabel" }) {
   const { t } = useTranslation();
@@ -10,7 +12,7 @@ export default function PasswordResetLayout({ children, sectionLabelKey = "passw
       <div className="auth-stage auth-stage--reset">
         <section className="auth-brand-panel" aria-label={t("passwordReset.layout.brandPanelAriaLabel")}>
           <div className="auth-brand-copy">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="password-reset-layout__brand-header">
               <div className="auth-eyebrow">
                 <span className="auth-eyebrow-mark"><GraduationCap size={16} /></span>
                 <span>{t(sectionLabelKey)}</span>

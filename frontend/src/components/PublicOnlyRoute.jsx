@@ -1,6 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
+import "../styles/public-only-route.css";
 
 export default function PublicOnlyRoute({ children }) {
   const { t } = useTranslation();
@@ -8,9 +9,9 @@ export default function PublicOnlyRoute({ children }) {
 
   if (isSessionLoading) {
     return (
-      <main className="grid min-h-screen place-items-center bg-bg px-4" aria-live="polite">
-        <div className="flex items-center gap-3 text-sm text-muted">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-sky/25 border-t-sky" aria-hidden="true" />
+      <main className="public-only-route__loading" aria-live="polite">
+        <div className="public-only-route__loading-copy">
+          <span className="public-only-route__spinner" aria-hidden="true" />
           {t("common.checkingAccount")}
         </div>
       </main>

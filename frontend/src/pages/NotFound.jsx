@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Compass, Home, LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
+import "../styles/not-found.css";
 
 export default function NotFound({ embedded = false }) {
   const { t } = useTranslation();
@@ -13,55 +14,55 @@ export default function NotFound({ embedded = false }) {
   }, [t]);
 
   const wrapperClass = embedded
-    ? "flex min-h-[60vh] items-center justify-center py-8"
-    : "relative flex min-h-[calc(100vh-8rem)] items-center justify-center overflow-hidden bg-bg px-4 pb-16 pt-28 sm:px-8";
+    ? "not-found not-found--embedded"
+    : "not-found not-found--page";
 
   return (
     <main className={wrapperClass}>
       {!embedded && (
         <>
           <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky/15 via-bg to-bg"
+            className="not-found__background"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-sky/10 blur-3xl"
+            className="not-found__glow not-found__glow--top"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-gold/10 blur-3xl"
+            className="not-found__glow not-found__glow--bottom"
             aria-hidden="true"
           />
         </>
       )}
 
       <section
-        className="relative z-10 w-full max-w-xl rounded-3xl border border-border bg-surface-container-low p-8 text-center shadow-2xl sm:p-10"
+        className="not-found__card"
         aria-labelledby="not-found-heading"
       >
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky/10 text-sky ring-1 ring-sky/25">
+        <div className="not-found__icon">
           <Compass size={28} aria-hidden="true" />
         </div>
 
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">
+        <p className="not-found__eyebrow">
           {t("notFound.eyebrow")}
         </p>
 
         <h1
           id="not-found-heading"
-          className="mt-2 font-display text-3xl font-extrabold text-ink sm:text-4xl"
+          className="not-found__title"
         >
           {t("notFound.title")}
         </h1>
 
-        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted sm:text-base">
+        <p className="not-found__description">
           {t("notFound.description")}
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="not-found__actions">
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-sky px-6 py-3 text-sm font-bold text-bg shadow-lg shadow-sky/20 transition hover:bg-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky"
+            className="not-found__action not-found__action--home"
           >
             <Home size={16} aria-hidden="true" />
             {t("notFound.homeBtn")}
@@ -70,7 +71,7 @@ export default function NotFound({ embedded = false }) {
           {!isSessionLoading && isAuthenticated && (
             <Link
               to="/dashboard"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-6 py-3 text-sm font-bold text-gold transition hover:bg-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="not-found__action not-found__action--dashboard"
             >
               <LayoutDashboard size={16} aria-hidden="true" />
               {t("notFound.dashboardBtn")}
@@ -80,7 +81,7 @@ export default function NotFound({ embedded = false }) {
           {!isSessionLoading && !isAuthenticated && (
             <Link
               to="/login"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 py-3 text-sm font-semibold text-ink transition hover:border-sky/50 hover:text-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky"
+              className="not-found__action not-found__action--login"
             >
               <ArrowLeft size={16} aria-hidden="true" />
               {t("notFound.loginBtn")}

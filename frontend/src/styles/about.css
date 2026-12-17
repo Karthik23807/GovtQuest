@@ -1,0 +1,131 @@
+.about {
+  padding-top: 6rem;
+  padding-bottom: 6rem;
+  background-color: var(--color-bg);
+}
+.about__container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.about__intro {
+  max-width: 42rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.about__title {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: calc(2.25 / 1.875);
+}
+.about__description {
+  margin-top: 1rem;
+  color: var(--color-muted);
+}
+.about__content {
+  display: grid;
+  gap: 2rem;
+  margin-top: 3.5rem;
+}
+.about__image {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  border-radius: 1.5rem;
+  background-color: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+.about__cards {
+  display: grid;
+  gap: 1.5rem;
+}
+.about__card {
+  padding: 2rem;
+  border-radius: 1.5rem;
+  background-color: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+.about__icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 1rem;
+}
+.about__icon--mission {
+  color: var(--color-sky);
+  background-color: color-mix(in oklab, var(--color-sky) 10%, transparent);
+}
+.about__icon--vision {
+  color: var(--color-gold);
+  background-color: color-mix(in oklab, var(--color-gold) 15%, transparent);
+}
+.about__card-title {
+  margin-top: 1rem;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: calc(1.75 / 1.25);
+}
+.about__card-description {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+.about__link {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  color: var(--color-bg);
+  background-color: var(--color-sky);
+  font-weight: 600;
+  transition-property:
+    color,
+    background-color,
+    border-color,
+    outline-color,
+    text-decoration-color,
+    fill,
+    stroke,
+    opacity,
+    box-shadow,
+    transform,
+    translate,
+    scale,
+    rotate,
+    filter,
+    -webkit-backdrop-filter,
+    backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.15s;
+}
+.about__link:hover {
+  background-color: var(--color-electric);
+}
+@media (min-width: 40rem) {
+  .about__title {
+    font-size: 2.25rem;
+    line-height: calc(2.5 / 2.25);
+  }
+}
+@media (min-width: 48rem) {
+  .about__container {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 64rem) {
+  .about__content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

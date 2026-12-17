@@ -34,3 +34,9 @@ coverage/
 # Secrets and credentials
 *.pem
 *.key
+
+# Project report (keep local only)
+Report/
+
+# Project documentation
+Docs/

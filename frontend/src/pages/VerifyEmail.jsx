@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth, readPendingSignup } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/axiosClient";
 import LanguageSwitcher from "../components/LanguageSwitcher";
+import "../styles/verify-email.css";
 
 const OTP_LENGTH = 6;
 
@@ -143,56 +144,56 @@ export default function VerifyEmail() {
   if (!email) return null;
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg px-4 py-8 sm:py-12">
-      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+    <main className="verify-email">
+      <div className="verify-email__language">
         <LanguageSwitcher />
       </div>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky/20 via-bg to-bg" />
-      <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-sky/10 blur-3xl" />
-      <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-royal/10 blur-3xl" />
+      <div className="verify-email__background" />
+      <div className="verify-email__glow verify-email__glow--top" />
+      <div className="verify-email__glow verify-email__glow--bottom" />
 
-      <section className="relative z-10 w-full max-w-md rounded-[2rem] border border-white/10 bg-surface/80 p-7 text-center shadow-2xl backdrop-blur-xl sm:p-9" aria-live="polite">
+      <section className="verify-email__card" aria-live="polite">
         {isVerified ? (
           <>
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky/10 text-sky ring-1 ring-sky/20">
+            <div className="verify-email__icon">
               <CheckCircle2 size={29} />
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{t("verifyEmail.verifiedTitle")}</h1>
-            <p className="mt-3 text-sm leading-6 text-muted">{t("verifyEmail.verifiedDesc")}</p>
+            <h1 className="verify-email__title">{t("verifyEmail.verifiedTitle")}</h1>
+            <p className="verify-email__description">{t("verifyEmail.verifiedDesc")}</p>
             <button
               type="button"
               onClick={() => navigate("/login", { replace: true })}
-              className="group mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-sky py-3.5 font-bold text-bg shadow-lg shadow-sky/20 transition hover:bg-electric"
+              className="verify-email__submit verify-email__submit--continue"
             >
-              {t("verifyEmail.continueToLogin")} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              {t("verifyEmail.continueToLogin")} <ArrowRight size={18} className="verify-email__submit-icon" />
             </button>
           </>
         ) : (
           <>
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky/10 text-sky ring-1 ring-sky/20">
+            <div className="verify-email__icon">
               <MailCheck size={29} />
             </div>
-            <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{t("verifyEmail.title")}</h1>
-            <p className="mt-3 text-sm leading-6 text-muted">
+            <h1 className="verify-email__title">{t("verifyEmail.title")}</h1>
+            <p className="verify-email__description">
               {t("verifyEmail.description")}
             </p>
-            <p className="mt-3 break-all text-sm font-semibold text-ink">{email}</p>
+            <p className="verify-email__address">{email}</p>
 
             {pending.unverifiedLogin && (
-              <p className="mt-4 rounded-xl border border-sky/20 bg-sky/10 px-4 py-3 text-left text-sm text-sky">
+              <p className="verify-email__notice verify-email__notice--info">
                 {t("verifyEmail.unverifiedLoginBanner")}
               </p>
             )}
 
             {!emailSent && (
-              <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-left text-sm text-amber-200">
+              <p className="verify-email__notice verify-email__notice--warning">
                 {t("verifyEmail.emailDeliveryWarning")}
               </p>
             )}
 
-            <form onSubmit={onSubmit} className="mt-7">
+            <form onSubmit={onSubmit} className="verify-email__form">
               <div
-                className="flex justify-center gap-2 sm:gap-3"
+                className="verify-email__otp-inputs"
                 role="group"
                 aria-label={t("verifyEmail.otpGroupAriaLabel")}
                 onPaste={handlePaste}
@@ -209,38 +210,38 @@ export default function VerifyEmail() {
                     value={digit}
                     onChange={(event) => updateDigit(index, event.target.value)}
                     onKeyDown={(event) => handleKeyDown(event, index)}
-                    className="h-12 w-10 rounded-xl border border-border/80 bg-bg/70 text-center text-lg font-bold text-ink outline-none transition focus:border-sky focus:ring-4 focus:ring-sky/10 sm:h-14 sm:w-12"
+                    className="verify-email__otp-input"
                   />
                 ))}
               </div>
 
-              <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
-                <ShieldCheck size={16} className="text-sky" />
+              <div className="verify-email__expiry">
+                <ShieldCheck size={16} className="verify-email__expiry-icon" />
                 {expirySeconds === null ? t("verifyEmail.defaultExpiryNotice") : expirySeconds > 0
-                  ? <span>{t("verifyEmail.expiresInPrefix")} <span className="font-semibold tabular-nums text-ink">{formatTime(expirySeconds)}</span></span>
-                  : <span className="font-medium text-amber-300">{t("verifyEmail.codeExpired")}</span>}
+                  ? <span>{t("verifyEmail.expiresInPrefix")} <span className="verify-email__time">{formatTime(expirySeconds)}</span></span>
+                  : <span className="verify-email__expired">{t("verifyEmail.codeExpired")}</span>}
               </div>
 
-              {error && <p role="alert" className="mt-4 text-left text-sm text-red-400">{error}</p>}
-              {message && <p role="status" className="mt-4 text-left text-sm text-sky">{message}</p>}
+              {error && <p role="alert" className="verify-email__message verify-email__message--error">{error}</p>}
+              {message && <p role="status" className="verify-email__message verify-email__message--success">{message}</p>}
 
               <button
                 type="submit"
                 disabled={isSubmitting || otp.join("").length !== OTP_LENGTH}
-                className="group mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-sky py-3.5 font-bold text-bg shadow-lg shadow-sky/20 transition hover:bg-electric disabled:cursor-not-allowed disabled:opacity-50"
+                className="verify-email__submit verify-email__submit--verify"
               >
                 {isSubmitting ? t("verifyEmail.verifying") : t("verifyEmail.verifyBtn")}
-                {!isSubmitting && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
+                {!isSubmitting && <ArrowRight size={18} className="verify-email__submit-icon" />}
               </button>
             </form>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted">
+            <div className="verify-email__resend">
               <span>{t("verifyEmail.didNotReceive")}</span>
               <button
                 type="button"
                 onClick={onResend}
                 disabled={isResending || resendSeconds > 0}
-                className="font-bold text-sky transition hover:text-electric disabled:cursor-not-allowed disabled:text-muted"
+                className="verify-email__resend-button"
               >
                 {isResending
                   ? t("verifyEmail.sending")
@@ -250,7 +251,7 @@ export default function VerifyEmail() {
               </button>
             </div>
 
-            <Link to="/signup" className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-sky">
+            <Link to="/signup" className="verify-email__back-link">
               <ArrowLeft size={16} /> {t("verifyEmail.backToSignup")}
             </Link>
           </>

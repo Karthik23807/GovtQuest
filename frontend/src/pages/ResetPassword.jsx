@@ -9,6 +9,8 @@ import api, { getApiErrorMessage } from "../lib/axiosClient";
 import { clearPendingPasswordReset } from "../lib/passwordReset";
 import { getPasswordRequirements, resetPasswordSchema } from "../lib/validators";
 import PasswordResetLayout from "../components/PasswordResetLayout";
+import "../styles/auth-shared.css";
+import "../styles/reset-password.css";
 
 const requirementKeys = [
   "auth.passwordRules.minLength",
@@ -65,7 +67,7 @@ export default function ResetPassword() {
   };
 
   const fieldError = (id, message) => message && <p id={id} className="auth-error">{message}</p>;
-  const inputClass = "auth-input w-full rounded-xl border border-white/10 bg-[#0b1422] py-3.5 pl-11 pr-12 text-sm text-ink outline-none transition-all placeholder:text-slate-500 focus:border-sky focus:bg-[#0d1727] focus:ring-4 focus:ring-sky/10";
+  const inputClass = "auth-input auth-input--with-icon auth-input--with-action";
 
   if (!resetAuthorizationToken) return null;
 
@@ -88,8 +90,8 @@ export default function ResetPassword() {
       <form className="auth-reset-form auth-reset-form--password" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
           <label htmlFor="new-password" className="auth-label">{t("passwordReset.reset.newPasswordLabel")}</label>
-          <div className="relative">
-            <LockKeyhole size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
+          <div className="auth-input-wrap">
+            <LockKeyhole size={18} className="auth-input-icon" />
             <input
               id="new-password"
               type={showPassword ? "text" : "password"}
@@ -105,7 +107,7 @@ export default function ResetPassword() {
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? t("passwordReset.reset.hideNewPassword") : t("passwordReset.reset.showNewPassword")}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
+              className="auth-input-action"
             >{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
           </div>
           {fieldError("new-password-error", errors.password?.message ? t(errors.password.message) : "")}
@@ -128,8 +130,8 @@ export default function ResetPassword() {
 
         <div>
           <label htmlFor="confirm-password" className="auth-label">{t("passwordReset.reset.confirmPasswordLabel")}</label>
-          <div className="relative">
-            <LockKeyhole size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
+          <div className="auth-input-wrap">
+            <LockKeyhole size={18} className="auth-input-icon" />
             <input
               id="confirm-password"
               type={showConfirmation ? "text" : "password"}
@@ -145,7 +147,7 @@ export default function ResetPassword() {
               onClick={() => setShowConfirmation((visible) => !visible)}
               aria-label={showConfirmation ? t("passwordReset.reset.hideConfirmPassword") : t("passwordReset.reset.showConfirmPassword")}
               aria-pressed={showConfirmation}
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
+              className="auth-input-action"
             >{showConfirmation ? <EyeOff size={18} /> : <Eye size={18} />}</button>
           </div>
           {fieldError("confirm-password-error", errors.confirmPassword?.message ? t(errors.confirmPassword.message) : "")}
@@ -159,9 +161,9 @@ export default function ResetPassword() {
           </div>
         )}
 
-        <button type="submit" disabled={isSubmitting} className="auth-submit group">
+        <button type="submit" disabled={isSubmitting} className="auth-submit auth-submit--with-icon">
           {isSubmitting ? t("passwordReset.reset.submitting") : t("passwordReset.reset.submitBtn")}
-          {!isSubmitting && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
+          {!isSubmitting && <ArrowRight size={18} className="auth-submit__icon" />}
         </button>
       </form>
 

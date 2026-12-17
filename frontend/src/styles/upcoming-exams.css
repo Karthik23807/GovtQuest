@@ -1,0 +1,3 @@
+.upcoming-exams { display: flex; min-width: 0; flex-direction: column; gap: var(--spacing-space-md); }
+.upcoming-exams__list { display: flex; flex-direction: column; gap: var(--spacing-space-sm); }
+.upcoming-exams__empty { padding: var(--spacing-space-md); border: 1px solid color-mix(in oklab, var(--color-outline-variant) 30%, transparent); border-radius: var(--radius-lg); color: var(--color-on-surface-variant); background-color: var(--color-surface-container-low); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }

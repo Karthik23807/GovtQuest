@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next"; // ✅ 1. Imported
-import heroImage from "../assets/backgrounds/hero.png";
+import heroImage from "../assets/backgrounds/hero.webp";
+import "../styles/hero.css";
 
 export default function Hero() {
   const { t } = useTranslation(); // ✅ 2. Initialized
@@ -26,33 +27,22 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center overflow-hidden bg-navy text-white"
+      className="hero"
     >
-      {/* 🟢 CSS FOR THE VERTICAL SLIDE */}
-      <style>{`
-        @keyframes slideUpFade {
-          0% { opacity: 0; transform: translateY(20px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slide-up {
-          animation: slideUpFade 0.5s ease-out forwards;
-        }
-      `}</style>
-
       {/* Background image */}
       <div
-        className="absolute inset-0 bg-cover bg-center"
+        className="hero__background"
         style={{ backgroundImage: `url("${heroImage}")` }}
         aria-hidden="true"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/30" aria-hidden="true" />
+      <div className="hero__overlay" aria-hidden="true" />
 
       {/* Floating particles */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div aria-hidden="true" className="hero__particles">
         {Array.from({ length: 14 }).map((_, i) => (
           <span
             key={i}
-            className="particle absolute h-1.5 w-1.5 rounded-full bg-gold/70"
+            className="hero__particle particle"
             style={{
               top: `${(i * 37) % 90}%`,
               left: `${(i * 53) % 95}%`,
@@ -62,20 +52,20 @@ export default function Hero() {
         ))}
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 pt-32 pb-20 md:px-8">
-        <div className="max-w-2xl">
-          <span className="inline-block rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-xs font-semibold tracking-widest text-gold">
+      <div className="hero__container">
+        <div className="hero__content">
+          <span className="hero__tagline">
             {t("hero.tagline")} {/* ✅ 4. Translated Tagline */}
           </span>
 
-          <h1 className="mt-6 font-display text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl flex flex-col">
-            <span className="block">{t("hero.titlePart1")}</span> {/* ✅ 5. Translated "Your" */}
+          <h1 className="hero__title">
+            <span className="hero__title-line">{t("hero.titlePart1")}</span> {/* ✅ 5. Translated "Your" */}
             
             {/* The animated word container */}
-            <span className="block relative h-[1.2em] overflow-hidden">
+            <span className="hero__word-window">
               <span 
                 key={currentIndex} 
-                className="absolute inset-0 animate-slide-up text-gold"
+                className="hero__word animate-slide-up"
               >
                 {words[currentIndex]} {/* ✅ This now pulls from the translated array */}
               </span>
@@ -83,38 +73,38 @@ export default function Hero() {
           </h1>
 
           {/* ✅ 6. Translated Description */}
-          <p className="mt-6 max-w-xl text-base text-white/80 sm:text-lg">
+          <p className="hero__description">
             {t("hero.description")}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-4">
+          <div className="hero__actions">
             <Link
               to="/exams"
-              className="rounded-full bg-gold px-7 py-3 font-bold text-navy shadow-lg transition hover:-translate-y-0.5 hover:bg-yellow-300"
+              className="hero__button hero__button--primary"
             >
               {t("hero.exploreExamsBtn")} {/* ✅ 7. Translated Button */}
             </Link>
             <Link
               to="/signup"
-              className="rounded-full border border-white/30 px-7 py-3 font-semibold text-white transition hover:bg-white/10"
+              className="hero__button hero__button--secondary"
             >
               {t("hero.getStartedBtn")} {/* ✅ 8. Translated Button */}
             </Link>
           </div>
 
           {/* ✅ 9. Translated Stats */}
-          <dl className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
-            <div>
-              <dt className="text-2xl font-extrabold text-gold">{t("hero.stat1Number")}</dt>
-              <dd className="text-sm text-white/70">{t("hero.stat1Label")}</dd>
+          <dl className="hero__stats">
+            <div className="hero__stat">
+              <dt className="hero__stat-number">{t("hero.stat1Number")}</dt>
+              <dd className="hero__stat-label">{t("hero.stat1Label")}</dd>
             </div>
-            <div>
-              <dt className="text-2xl font-extrabold text-gold">{t("hero.stat2Number")}</dt>
-              <dd className="text-sm text-white/70">{t("hero.stat2Label")}</dd>
+            <div className="hero__stat">
+              <dt className="hero__stat-number">{t("hero.stat2Number")}</dt>
+              <dd className="hero__stat-label">{t("hero.stat2Label")}</dd>
             </div>
-            <div>
-              <dt className="text-2xl font-extrabold text-gold">{t("hero.stat3Number")}</dt>
-              <dd className="text-sm text-white/70">{t("hero.stat3Label")}</dd>
+            <div className="hero__stat">
+              <dt className="hero__stat-number">{t("hero.stat3Number")}</dt>
+              <dd className="hero__stat-label">{t("hero.stat3Label")}</dd>
             </div>
           </dl>
         </div>

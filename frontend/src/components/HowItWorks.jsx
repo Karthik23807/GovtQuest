@@ -1,5 +1,6 @@
 import { Search, ShieldCheck, BellRing } from "lucide-react";
 import { useTranslation } from "react-i18next"; // ✅ 1. Imported
+import "../styles/how-it-works.css";
 
 export default function HowItWorks() {
   const { t } = useTranslation(); // ✅ 2. Initialized
@@ -24,37 +25,37 @@ export default function HowItWorks() {
   ];
 
   return (
-    <section id="how-it-works" className="bg-gradient-to-b from-bg to-lightblue py-24">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+    <section id="how-it-works" className="how-it-works">
+      <div className="how-it-works__container">
         
         {/* ✅ 4. Translated Main Heading */}
-        <h2 className="text-center font-display text-3xl font-extrabold text-ink sm:text-4xl">
+        <h2 className="how-it-works__title">
           {t("steps.title")}
         </h2>
 
-        <div className="relative mt-16">
+        <div className="how-it-works__steps-wrapper">
           {/* Horizontal connector (desktop) */}
-          <div className="absolute left-0 right-0 top-8 hidden h-0.5 bg-royal/20 md:block" aria-hidden="true" />
+          <div className="how-it-works__connector" aria-hidden="true" />
 
-          <ol className="grid gap-10 md:grid-cols-3">
+          <ol className="how-it-works__steps">
             {steps.map((s, i) => (
-              <li key={s.titleKey} className="relative flex flex-col items-center text-center">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-royal text-white shadow-lg ring-8 ring-bg">
+              <li key={s.titleKey} className="how-it-works__step">
+                <span className="how-it-works__icon">
                   <s.icon size={26} />
                 </span>
                 
                 {/* ✅ 5. Translated "Step" */}
-                <span className="mt-3 text-sm font-bold text-gold">
+                <span className="how-it-works__step-number">
                   {t("steps.step")} {i + 1}
                 </span>
                 
                 {/* ✅ 6. Translated Title */}
-                <h3 className="mt-1 font-display text-lg font-bold text-ink">
+                <h3 className="how-it-works__step-title">
                   {t(s.titleKey)}
                 </h3>
                 
                 {/* ✅ 7. Translated Description */}
-                <p className="mt-2 max-w-xs text-sm text-ink/70">
+                <p className="how-it-works__step-description">
                   {t(s.textKey)}
                 </p>
               </li>

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Badge from "./Badge";
+import "../styles/dashboard-placeholder.css";
 
 export default function DashboardPlaceholder({ titleKey }) {
   const { t } = useTranslation();
@@ -15,10 +16,10 @@ export default function DashboardPlaceholder({ titleKey }) {
 
   if (isLoading) {
     return (
-      <section className="rounded-lg border border-outline-variant/30 bg-surface-container-low p-space-xl" aria-hidden="true">
-        <div className="h-7 w-48 animate-pulse rounded bg-surface-container-high" />
-        <div className="mt-space-md h-4 w-80 max-w-full animate-pulse rounded bg-surface-container-high" />
-        <div className="mt-space-lg h-24 animate-pulse rounded bg-surface-container-high" />
+      <section className="dashboard-placeholder dashboard-placeholder--loading" aria-hidden="true">
+        <div className="dashboard-placeholder__skeleton-title" />
+        <div className="dashboard-placeholder__skeleton-text" />
+        <div className="dashboard-placeholder__skeleton-block" />
       </section>
     );
   }
@@ -26,19 +27,19 @@ export default function DashboardPlaceholder({ titleKey }) {
   if (error) {
     return (
       <section
-        className="rounded-lg border border-outline-variant/30 bg-surface-container-low p-space-lg"
+        className="dashboard-placeholder dashboard-placeholder--error"
         aria-live="polite"
       >
-        <h1 className="text-headline-sm text-on-surface">
+        <h1 className="dashboard-placeholder__error-title">
           {t("dashboard.error.title")}
         </h1>
-        <p className="mt-space-sm text-body-md text-on-surface-variant">
+        <p className="dashboard-placeholder__error-description">
           {t("dashboard.error.description")}
         </p>
         {typeof refetch === "function" && (
           <button
             type="button"
-            className="mt-space-md min-h-11 rounded bg-primary px-space-md text-label-lg text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fixed"
+            className="dashboard-placeholder__retry"
             onClick={refetch}
           >
             {t("dashboard.error.retry")}
@@ -50,34 +51,34 @@ export default function DashboardPlaceholder({ titleKey }) {
 
   return (
     <section
-      className="rounded-lg border border-outline-variant/30 bg-surface-container-low p-space-xl"
+      className="dashboard-placeholder"
       aria-labelledby="dashboard-placeholder-heading"
     >
-      <div className="flex flex-wrap items-center justify-between gap-space-md">
-        <h1 id="dashboard-placeholder-heading" className="text-headline-md text-on-surface">
+      <div className="dashboard-placeholder__header">
+        <h1 id="dashboard-placeholder-heading" className="dashboard-placeholder__title">
           {t(titleKey)}
         </h1>
         <Link
           to="/dashboard"
-          className="rounded text-label-md text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="dashboard-placeholder__back"
         >
           {t("dashboard.placeholder.backToOverview")}
         </Link>
       </div>
 
       {isProfile && user ? (
-        <dl className="mt-space-lg grid gap-space-md sm:grid-cols-2">
-          <div className="rounded-lg border border-outline-variant/30 bg-surface-container p-space-md">
-            <dt className="text-label-md text-on-surface-variant">{t("dashboard.profile.nameLabel")}</dt>
-            <dd className="mt-space-xs text-body-lg font-medium text-on-surface">{user.name}</dd>
+        <dl className="dashboard-placeholder__profile">
+          <div className="dashboard-placeholder__profile-item">
+            <dt className="dashboard-placeholder__profile-label">{t("dashboard.profile.nameLabel")}</dt>
+            <dd className="dashboard-placeholder__profile-value">{user.name}</dd>
           </div>
-          <div className="rounded-lg border border-outline-variant/30 bg-surface-container p-space-md">
-            <dt className="text-label-md text-on-surface-variant">{t("dashboard.profile.emailLabel")}</dt>
-            <dd className="mt-space-xs break-all text-body-lg font-medium text-on-surface">{user.email}</dd>
+          <div className="dashboard-placeholder__profile-item">
+            <dt className="dashboard-placeholder__profile-label">{t("dashboard.profile.emailLabel")}</dt>
+            <dd className="dashboard-placeholder__profile-value dashboard-placeholder__profile-value--email">{user.email}</dd>
           </div>
-          <div className="rounded-lg border border-outline-variant/30 bg-surface-container p-space-md sm:col-span-2">
-            <dt className="text-label-md text-on-surface-variant">{t("dashboard.profile.statusLabel")}</dt>
-            <dd className="mt-space-xs">
+          <div className="dashboard-placeholder__profile-item dashboard-placeholder__profile-item--status">
+            <dt className="dashboard-placeholder__profile-label">{t("dashboard.profile.statusLabel")}</dt>
+            <dd className="dashboard-placeholder__profile-status">
               <Badge tone="new">
                 {user.isEmailVerified
                   ? t("dashboard.profile.verified")
@@ -88,7 +89,7 @@ export default function DashboardPlaceholder({ titleKey }) {
         </dl>
       ) : null}
 
-      <p className="mt-space-md text-body-md text-on-surface-variant">
+      <p className="dashboard-placeholder__description">
         {isSearch
           ? (query ? t("dashboard.search.emptyResults", { query }) : t("dashboard.search.emptyQuery"))
           : t("dashboard.placeholder.description")}

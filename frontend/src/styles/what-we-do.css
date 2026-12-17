@@ -1,0 +1,9 @@
+.what-we-do { padding-top: 6rem; padding-bottom: 6rem; background-color: var(--color-bg); }
+.what-we-do__container { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1rem; }
+.what-we-do__intro { max-width: 42rem; margin-inline: auto; text-align: center; }
+.what-we-do__title { color: var(--color-ink); font-family: var(--font-display); font-size: 1.875rem; font-weight: 800; line-height: calc(2.25 / 1.875); }
+.what-we-do__subtitle { margin-top: 1rem; color: color-mix(in oklab, var(--color-ink) 70%, transparent); }
+.what-we-do__grid { display: grid; gap: 1.5rem; margin-top: 3.5rem; }
+@media (min-width: 40rem) { .what-we-do__title { font-size: 2.25rem; line-height: calc(2.5 / 2.25); } .what-we-do__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 48rem) { .what-we-do__container { padding-inline: 2rem; } }
+@media (min-width: 64rem) { .what-we-do__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

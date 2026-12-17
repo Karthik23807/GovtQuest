@@ -3,6 +3,7 @@ import { GraduationCap, Mail, Phone } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
 import { navLinks } from "../data/navigation";
 import { useTranslation } from "react-i18next";
+import "../styles/footer.css";
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -20,32 +21,32 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-navy text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 md:grid-cols-3 md:px-8">
-        <div>
-          <Link to="/" className="flex items-center gap-2">
-            <span className="grid place-items-center rounded-xl bg-gold p-1.5 text-navy">
+    <footer className="footer">
+      <div className="footer__container">
+        <div className="footer__brand-column">
+          <Link to="/" className="footer__brand">
+            <span className="footer__brand-mark">
               <GraduationCap size={22} />
             </span>
-            <span className="font-display text-xl font-extrabold">{siteConfig.brand}</span>
+            <span className="footer__brand-name">{siteConfig.brand}</span>
           </Link>
 
-          <p className="mt-4 max-w-xs text-sm text-white/70">
+          <p className="footer__description">
             {t("footer.brandDesc")}
           </p>
         </div>
 
-        <div>
-          <h3 className="font-display text-sm font-bold uppercase tracking-widest text-gold">
+        <div className="footer__column">
+          <h3 className="footer__heading">
             {t("footer.exploreTitle")}
           </h3>
-          <ul className="mt-4 space-y-2 text-sm text-white/70">
+          <ul className="footer__links">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <a
                   href={`/${l.href}`}
                   onClick={(event) => handleSectionLink(event, l.href)}
-                  className="hover:text-white"
+                  className="footer__link"
                 >
                   {t(l.key)}
                 </a>
@@ -54,13 +55,13 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div>
-          <h3 className="font-display text-sm font-bold uppercase tracking-widest text-gold">
+        <div className="footer__column">
+          <h3 className="footer__heading">
             {t("footer.contactTitle")}
           </h3>
-          <ul className="mt-4 space-y-3 text-sm text-white/70">
-            <li className="flex items-center gap-2"><Mail size={16} aria-hidden="true" /> {siteConfig.contact.email}</li>
-            <li className="flex items-center gap-2"><Phone size={16} aria-hidden="true" /> {siteConfig.contact.phone}</li>
+          <ul className="footer__contacts">
+            <li className="footer__contact"><Mail size={16} aria-hidden="true" /> {siteConfig.contact.email}</li>
+            <li className="footer__contact"><Phone size={16} aria-hidden="true" /> {siteConfig.contact.phone}</li>
           </ul>
         </div>
       </div>

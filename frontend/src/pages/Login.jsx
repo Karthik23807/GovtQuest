@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/axiosClient";
 import { loginSchema } from "../lib/validators";
+import "../styles/auth-shared.css";
+import "../styles/login.css";
 
 const AUTH_PATHS = new Set([
   "/login",
@@ -55,7 +57,7 @@ export default function Login({ isActive }) {
     }
   };
 
-  const inputClass = "auth-input w-full rounded-xl border border-white/10 bg-[#0b1422] py-3.5 pl-11 pr-4 text-sm text-ink outline-none transition-all placeholder:text-slate-500 focus:border-sky focus:bg-[#0d1727] focus:ring-4 focus:ring-sky/10";
+  const inputClass = "auth-input auth-input--with-icon";
 
   return (
     <form
@@ -67,15 +69,15 @@ export default function Login({ isActive }) {
     >
       <div className="auth-form-heading">
         <span className="auth-form-kicker"><ShieldCheck size={15} /> {t("auth.loginKicker")}</span>
-        <h2 className="font-display text-3xl font-extrabold text-ink">{t("auth.welcomeBack")}</h2>
+        <h2 className="auth-login__title">{t("auth.welcomeBack")}</h2>
         <p>{t("auth.loginSubtitle")}</p>
       </div>
 
-      <div className="space-y-5">
+      <div className="auth-login__fields">
         <div>
           <label htmlFor="login-email" className="auth-label">{t("auth.email")}</label>
-          <div className="relative">
-            <Mail size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
+          <div className="auth-input-wrap">
+            <Mail size={18} className="auth-input-icon" />
             <input
               id="login-email"
               type="email"
@@ -92,14 +94,14 @@ export default function Login({ isActive }) {
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-center justify-between gap-3">
-            <label htmlFor="login-password" className="auth-label !mb-0">{t("auth.password")}</label>
+          <div className="auth-login__password-label-row">
+            <label htmlFor="login-password" className="auth-label auth-label--flush">{t("auth.password")}</label>
             <Link className="auth-inline-link" to="/forgot-password" tabIndex={isActive ? 0 : -1}>
               {t("auth.forgotPassword")}
             </Link>
           </div>
-          <div className="relative">
-            <Lock size={18} className="pointer-events-none absolute inset-y-0 left-0 my-auto ml-4 text-muted" />
+          <div className="auth-input-wrap">
+            <Lock size={18} className="auth-input-icon" />
             <input
               id="login-password"
               type={showPassword ? "text" : "password"}
@@ -109,14 +111,14 @@ export default function Login({ isActive }) {
               placeholder={t("auth.passwordPlaceholder")}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "login-password-error" : undefined}
-              className={`${inputClass} pr-12`}
+              className={`${inputClass} auth-input--with-action`}
             />
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-muted transition hover:text-sky"
+              className="auth-input-action"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -133,15 +135,15 @@ export default function Login({ isActive }) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="auth-submit group"
+        className="auth-submit auth-submit--with-icon"
       >
         {isSubmitting ? t("auth.loggingIn") : t("auth.login")}
-        {!isSubmitting && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
+        {!isSubmitting && <ArrowRight size={18} className="auth-submit__icon" />}
       </button>
 
       <p className="auth-switch">
         {t("auth.noAccount")} {" "}
-        <Link to="/signup" tabIndex={isActive ? 0 : -1} className="font-bold text-sky transition hover:text-electric hover:underline">{t("auth.signup")}</Link>
+        <Link to="/signup" tabIndex={isActive ? 0 : -1} className="auth-login__switch-link">{t("auth.signup")}</Link>
       </p>
     </form>
   );

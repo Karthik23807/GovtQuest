@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+import { useLocation, useRoutes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -21,18 +21,80 @@ import {
   DashboardLayout,
   DashboardPlaceholder,
 } from "./dashboard";
+import "./styles/app.css";
 
-const protectedRoutes = [
-  { path: "/exams", el: <Exams /> },
-  { path: "/notifications", el: <Notifications /> },
-  { path: "/eligibility", el: <Eligibility /> },
-  { path: "/preparation", el: <Preparation /> },
-  { path: "/updates", el: <Updates /> },
-  { path: "/career-guidance", el: <CareerGuidance /> },
+/* ---------- Route wrappers ---------- */
+const publicOnly = (element) => <PublicOnlyRoute>{element}</PublicOnlyRoute>;
+const protect = (element) => <ProtectedRoute>{element}</ProtectedRoute>;
+
+/* ---------- Route config ---------- */
+
+// Login, signup and password-recovery pages (only for logged-out users)
+const publicOnlyPages = [
+  { path: "/login", element: <AuthExperience /> },
+  { path: "/signup", element: <AuthExperience /> },
+  { path: "/verify-email", element: <VerifyEmail /> },
+  { path: "/forgot-password", element: <ForgotPassword /> },
+  { path: "/verify-reset-otp", element: <VerifyResetOtp /> },
+  { path: "/reset-password", element: <ResetPassword /> },
 ];
 
+// Standalone pages that need login
+const protectedPages = [
+  { path: "/exams", element: <Exams /> },
+  { path: "/notifications", element: <Notifications /> },
+  { path: "/eligibility", element: <Eligibility /> },
+  { path: "/preparation", element: <Preparation /> },
+  { path: "/updates", element: <Updates /> },
+  { path: "/career-guidance", element: <CareerGuidance /> },
+];
+
+// Pages inside /dashboard
+const dashboardPages = [
+  { path: "notifications", titleKey: "dashboard.nav.notifications" },
+  { path: "eligibility", titleKey: "dashboard.nav.eligibility" },
+  { path: "study-material", titleKey: "dashboard.nav.studyMaterial" },
+  { path: "saved-exams", titleKey: "dashboard.nav.savedExams" },
+  { path: "exam-calendar", titleKey: "dashboard.stat.examCalendar.title" },
+  { path: "profile", titleKey: "dashboard.nav.profile" },
+  { path: "settings", titleKey: "dashboard.nav.settings" },
+  { path: "search", titleKey: "dashboard.search.results" },
+];
+
+const routes = [
+  { path: "/", element: <Home /> },
+
+  ...publicOnlyPages.map(({ path, element }) => ({
+    path,
+    element: publicOnly(element),
+  })),
+
+  {
+    path: "/dashboard",
+    element: protect(<DashboardLayout />),
+    children: [
+      { index: true, element: <DashboardHome /> },
+      ...dashboardPages.map(({ path, titleKey }) => ({
+        path,
+        element: <DashboardPlaceholder titleKey={titleKey} />,
+      })),
+      { path: "*", element: <NotFound embedded /> },
+    ],
+  },
+
+  ...protectedPages.map(({ path, element }) => ({
+    path,
+    element: protect(element),
+  })),
+
+  { path: "*", element: <NotFound /> },
+];
+
+/* ---------- App ---------- */
 export default function App() {
   const location = useLocation();
+  const element = useRoutes(routes);
+
   const isAuthPage = [
     "/login", "/signup", "/verify-email", "/forgot-password", "/verify-reset-otp", "/reset-password",
   ].includes(location.pathname);
@@ -40,39 +102,9 @@ export default function App() {
   const showNavbar = !isAuthPage && !isDashboardPage;
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="app-shell">
       {showNavbar && <Navbar />}
-      <div className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<PublicOnlyRoute><AuthExperience /></PublicOnlyRoute>} />
-          <Route path="/signup" element={<PublicOnlyRoute><AuthExperience /></PublicOnlyRoute>} />
-          <Route path="/verify-email" element={<PublicOnlyRoute><VerifyEmail /></PublicOnlyRoute>} />
-          <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute>} />
-          <Route path="/verify-reset-otp" element={<PublicOnlyRoute><VerifyResetOtp /></PublicOnlyRoute>} />
-          <Route path="/reset-password" element={<PublicOnlyRoute><ResetPassword /></PublicOnlyRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
-            <Route index element={<DashboardHome />} />
-            <Route path="notifications" element={<DashboardPlaceholder titleKey="dashboard.nav.notifications" />} />
-            <Route path="eligibility" element={<DashboardPlaceholder titleKey="dashboard.nav.eligibility" />} />
-            <Route path="study-material" element={<DashboardPlaceholder titleKey="dashboard.nav.studyMaterial" />} />
-            <Route path="saved-exams" element={<DashboardPlaceholder titleKey="dashboard.nav.savedExams" />} />
-            <Route path="exam-calendar" element={<DashboardPlaceholder titleKey="dashboard.stat.examCalendar.title" />} />
-            <Route path="profile" element={<DashboardPlaceholder titleKey="dashboard.nav.profile" />} />
-            <Route path="settings" element={<DashboardPlaceholder titleKey="dashboard.nav.settings" />} />
-            <Route path="search" element={<DashboardPlaceholder titleKey="dashboard.search.results" />} />
-            <Route path="*" element={<NotFound embedded />} />
-          </Route>
-          {protectedRoutes.map((r) => (
-            <Route
-              key={r.path}
-              path={r.path}
-              element={<ProtectedRoute>{r.el}</ProtectedRoute>}
-            />
-          ))}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </div>
+      <div className="app-shell__content">{element}</div>
       {!isAuthPage && !isDashboardPage && <Footer />}
     </div>
   );

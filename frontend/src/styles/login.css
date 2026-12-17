@@ -1,0 +1,13 @@
+.auth-login__title { font-family: var(--font-display); font-weight: 800; line-height: calc(2.25 / 1.875); }
+.auth-login__fields > :not(:last-child) { margin-bottom: 1.25rem; }
+.auth-login__password-label-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .375rem; }
+.auth-label--flush { margin-bottom: 0; }
+.auth-inline-link { color: #7dd3fc; font-size: 11px; font-weight: 650; text-decoration: none; }
+.auth-inline-link:hover { color: #bae6fd; text-decoration: underline; text-underline-offset: 3px; }
+.auth-form-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auth-remember { display: inline-flex; align-items: center; gap: 9px; color: #aab7c8; cursor: pointer; font-size: 12px; }
+.auth-remember input { width: 15px; height: 15px; margin: 0; accent-color: #fbbf24; }
+.auth-private-note { color: #75849a; font-size: 11px; }
+.auth-login__switch-link { color: var(--color-sky); font-weight: 700; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.auth-login__switch-link:hover { color: var(--color-electric); text-decoration: underline; }
+.auth-prototype .auth-login__fields > :not(:last-child) { margin-bottom: 1rem; }

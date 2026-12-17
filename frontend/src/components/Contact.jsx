@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { siteConfig } from "../config/siteConfig";
 import api, { getApiErrorMessage } from "../lib/axiosClient";
 import { contactSchema } from "../lib/validators";
+import "../styles/contact.css";
 
 export default function Contact() {
   const { t } = useTranslation();
@@ -60,31 +61,31 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="bg-[#0F1724] py-24">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">
+    <section id="contact" className="contact">
+      <div className="contact__container">
+        <div className="contact__intro">
+          <h2 className="contact__title">
             {t("contact.title")}
           </h2>
-          <p className="mt-4 text-muted">
+          <p className="contact__subtitle">
             {t("contact.subtitle")}
           </p>
         </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-2">
-          <div className="space-y-6">
+        <div className="contact__content">
+          <div className="contact__details">
             {[
               { icon: Mail, label: siteConfig.contact.email },
               { icon: Phone, label: siteConfig.contact.phone },
             ].map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className="flex items-center gap-4 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-border"
+                className="contact__detail"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-sky/10 text-sky">
+                <span className="contact__detail-icon">
                   <Icon size={20} aria-hidden="true" />
                 </span>
-                <span className="text-sm font-medium text-ink">{label}</span>
+                <span className="contact__detail-label">{label}</span>
               </div>
             ))}
           </div>
@@ -92,10 +93,10 @@ export default function Contact() {
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="space-y-4 rounded-3xl bg-surface p-7 shadow-sm ring-1 ring-border"
+            className="contact__form"
           >
             {/* Honeypot field: kept visually hidden for bots only */}
-            <div className="sr-only" aria-hidden="true">
+            <div className="contact__honeypot" aria-hidden="true">
               <label htmlFor="contact-website">{t("contact.honeypotLabel")}</label>
               <input
                 id="contact-website"
@@ -134,7 +135,7 @@ export default function Contact() {
             <div>
               <label
                 htmlFor="message"
-                className="block text-sm font-medium text-ink"
+                className="contact__label"
               >
                 {t("contact.messagePlaceholder")}
               </label>
@@ -144,10 +145,10 @@ export default function Contact() {
                 {...register("message")}
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={errors.message ? "contact-message-error" : undefined}
-                className="mt-1 w-full rounded-xl border border-border bg-[#0B0F17] px-4 py-3 text-sm text-ink outline-none focus:border-sky focus:ring-2 focus:ring-sky/20"
+                className="contact__input"
               />
               {errors.message && (
-                <p id="contact-message-error" className="mt-1 text-xs text-red-400">
+                <p id="contact-message-error" className="contact__error">
                   {t(errors.message.message, { defaultValue: errors.message.message })}
                 </p>
               )}
@@ -156,9 +157,9 @@ export default function Contact() {
             {submitState.status === "success" && (
               <p
                 role="status"
-                className="flex items-start gap-2 rounded-xl border border-sky/30 bg-sky/10 px-4 py-3 text-sm text-sky"
+                className="contact__alert contact__alert--success"
               >
-                <CheckCircle2 size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <CheckCircle2 size={18} className="contact__alert-icon" aria-hidden="true" />
                 <span>{submitState.message}</span>
               </p>
             )}
@@ -166,9 +167,9 @@ export default function Contact() {
             {(submitState.status === "error" || submitState.status === "rate-limited") && (
               <p
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                className="contact__alert contact__alert--error"
               >
-                <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <AlertCircle size={18} className="contact__alert-icon" aria-hidden="true" />
                 <span>{submitState.message}</span>
               </p>
             )}
@@ -176,7 +177,7 @@ export default function Contact() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-full bg-sky px-6 py-3 font-semibold text-bg transition hover:bg-electric disabled:cursor-not-allowed disabled:opacity-60"
+              className="contact__submit"
             >
               {isSubmitting ? t("contact.sending") : t("contact.sendBtn")}
             </button>
@@ -191,7 +192,7 @@ function Field({ label, name, type = "text", autoComplete, register, error, t })
   const errorId = `contact-${name}-error`;
   return (
     <div>
-      <label htmlFor={name} className="block text-sm font-medium text-ink">
+      <label htmlFor={name} className="contact__label">
         {label}
       </label>
       <input
@@ -201,10 +202,10 @@ function Field({ label, name, type = "text", autoComplete, register, error, t })
         {...register(name)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
-        className="mt-1 w-full rounded-xl border border-border bg-[#0B0F17] px-4 py-3 text-sm text-ink outline-none focus:border-sky focus:ring-2 focus:ring-sky/20"
+        className="contact__input"
       />
       {error && (
-        <p id={errorId} className="mt-1 text-xs text-red-400">
+        <p id={errorId} className="contact__error">
           {t ? t(error.message, { defaultValue: error.message }) : error.message}
         </p>
       )}

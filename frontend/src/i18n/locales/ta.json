@@ -348,7 +348,7 @@
     "stat": {
       "savedExams": { "title": "சேமித்த தேர்வுகள்", "subtitle": "பின்தொடரும் இலக்குகள்" },
       "examCalendar": { "title": "தேர்வு நாட்காட்டி", "subtitle": "வரவிருக்கும் தேதிகள்" },
-      "studyMaterial": { "title": "பாடக் குறிப்புகள்", "subtitle": "பதிவிறக்கிய PDFகள்" },
+      "studyMaterial": { "title": "பாடக் குறிப்புகள்", "subtitle": "PDF பார்க்க" },
       "eligibility": { "title": "தகுதி சரிபார்ப்பு", "subtitle": "பொருந்தும் பதவிகளைக் காண்க" }
     },
     "section": { "viewAll": "அனைத்தையும் காண்க" },

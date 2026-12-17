@@ -1,0 +1,4 @@
+.dashboard-icon { display: inline-flex; line-height: 1; user-select: none; font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal; letter-spacing: normal; text-transform: none; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; font-feature-settings: "liga"; }
+.dashboard-icon--18 { font-size: 18px; }
+.dashboard-icon--xl { font-size: 1.25rem; line-height: calc(1.75 / 1.25); }
+.dashboard-icon--2xl { font-size: 1.5rem; line-height: calc(2 / 1.5); }

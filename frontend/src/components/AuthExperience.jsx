@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import Login from "../pages/Login";
 import Signup from "../pages/Signup";
 import LanguageSwitcher from "./LanguageSwitcher";
-import heroImage from "../assets/backgrounds/hero.png";
+import heroImage from "../assets/backgrounds/hero.webp";
+import "../styles/auth-shared.css";
+import "../styles/auth-experience.css";
 
 export default function AuthExperience() {
   const { t } = useTranslation();
@@ -32,8 +34,8 @@ export default function AuthExperience() {
           className="auth-prototype-card"
           aria-label={isSignup ? t("auth.signupCardAriaLabel") : t("auth.loginCardAriaLabel")}
         >
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <Link to="/" className="auth-prototype-brand !mb-0" aria-label={t("auth.brandHomeAriaLabel")}>
+          <div className="auth-prototype-card__header">
+            <Link to="/" className="auth-prototype-brand auth-prototype-brand--header" aria-label={t("auth.brandHomeAriaLabel")}>
               <span className="auth-prototype-brand-mark"><GraduationCap size={17} /></span>
               <span>GovtQuest</span>
             </Link>

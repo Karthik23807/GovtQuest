@@ -1,0 +1,4 @@
+@keyframes protected-route-spin { to { transform: rotate(360deg); } }
+.protected-route__loading { display: grid; min-height: 60vh; place-items: center; padding-inline: 1rem; }
+.protected-route__loading-copy { display: flex; align-items: center; gap: .75rem; color: var(--color-muted); font-size: .875rem; line-height: calc(1.25 / .875); }
+.protected-route__spinner { width: 1.25rem; height: 1.25rem; border: 2px solid color-mix(in oklab, var(--color-sky) 25%, transparent); border-top-color: var(--color-sky); border-radius: 9999px; animation: protected-route-spin 1s linear infinite; }

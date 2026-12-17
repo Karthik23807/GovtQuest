@@ -11,6 +11,8 @@ import {
   storePendingPasswordReset,
 } from "../lib/passwordReset";
 import PasswordResetLayout from "../components/PasswordResetLayout";
+import "../styles/auth-shared.css";
+import "../styles/verify-reset-otp.css";
 
 const OTP_LENGTH = 6;
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -196,16 +198,16 @@ export default function VerifyResetOtp() {
 
         {errorMessage && <p className="auth-flow-alert auth-flow-alert--error" role="alert">{errorMessage}</p>}
 
-        <button type="submit" disabled={isVerifying || !timerStarted || digits.join("").length !== OTP_LENGTH || timeRemaining <= 0} className="auth-submit group">
+        <button type="submit" disabled={isVerifying || !timerStarted || digits.join("").length !== OTP_LENGTH || timeRemaining <= 0} className="auth-submit auth-submit--with-icon">
           {isVerifying ? t("passwordReset.verifyOtp.verifying") : t("passwordReset.verifyOtp.verifyBtn")}
-          {!isVerifying && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
+          {!isVerifying && <ArrowRight size={18} className="auth-submit__icon" />}
         </button>
       </form>
 
       <div className="auth-reset-resend">
         <span>{t("passwordReset.verifyOtp.didNotReceive")}</span>
         <button type="button" onClick={resendCode} disabled={isResending || resendRemaining > 0} className="auth-reset-resend-button">
-          {isResending ? <><RefreshCw size={14} className="animate-spin" /> {t("passwordReset.verifyOtp.sending")}</>
+          {isResending ? <><RefreshCw size={14} className="verify-reset-otp__spinner" /> {t("passwordReset.verifyOtp.sending")}</>
             : resendRemaining > 0 ? <>{t("passwordReset.verifyOtp.resendIn", { time: formatCountdown(resendRemaining) })}</>
               : <><MailCheck size={15} /> {t("passwordReset.verifyOtp.resendBtn")}</>}
         </button>

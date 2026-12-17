@@ -2,27 +2,28 @@
 import { useTranslation } from "react-i18next";
 import { features } from "../data/features";
 import FeatureCard from "./FeatureCard";
+import "../styles/what-we-do.css";
 
 export default function WhatWeDo() {
   const { t } = useTranslation();
 
   return (
-    <section id="what-we-do" className="bg-bg py-24">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+    <section id="what-we-do" className="what-we-do">
+      <div className="what-we-do__container">
+        <div className="what-we-do__intro">
           
           {/* ✅ 3. Translated Title */}
-          <h2 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">
+          <h2 className="what-we-do__title">
             {t("features.title")}
           </h2>
           
           {/* ✅ 4. Translated Subtitle */}
-          <p className="mt-4 text-ink/70">
+          <p className="what-we-do__subtitle">
             {t("features.subtitle")}
           </p>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="what-we-do__grid">
           {features.map((f) => (
             <FeatureCard key={f.id} feature={f} />
           ))}

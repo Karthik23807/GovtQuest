@@ -1,0 +1,18 @@
+.sidebar { position: fixed; z-index: 50; top: 0; bottom: 0; left: 0; display: flex; width: 20rem; max-width: calc(100vw - 2rem); flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); background-color: var(--color-surface-container-low); transition-property: transform, translate, scale, rotate; transition-duration: .3s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+.sidebar--open { translate: 0 0; }
+.sidebar--closed { translate: -100% 0; }
+.sidebar__mobile-header { display: flex; height: 4rem; align-items: center; justify-content: space-between; padding-inline: var(--spacing-gutter); }
+.sidebar__heading { color: var(--color-on-surface); font-size: var(--text-headline-sm); font-weight: 600; line-height: var(--text-headline-sm--line-height); }
+.sidebar__close-button { display: flex; width: 3rem; height: 3rem; align-items: center; justify-content: center; border-radius: .25rem; color: var(--color-on-surface-variant); }
+.sidebar__close-button:hover, .sidebar__item--inactive:hover, .sidebar__logout:hover { color: var(--color-on-surface); background-color: var(--color-surface-container); }
+.sidebar__close-button:focus-visible, .sidebar__item:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-primary); }
+.sidebar__nav { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: var(--spacing-space-sm); padding: var(--spacing-space-md); overflow-y: auto; }
+.sidebar__item, .sidebar__logout { display: flex; min-height: calc(var(--spacing) * 11); align-items: center; gap: var(--spacing-space-md); padding: var(--spacing-space-md); border-radius: .25rem; font-size: var(--text-label-lg); font-weight: 500; line-height: var(--text-label-lg--line-height); transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke; transition-duration: .15s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+.sidebar__item--active { color: var(--color-primary); background-color: var(--color-surface-container); }
+.sidebar__item--inactive { color: var(--color-on-surface-variant); }
+.sidebar__logout { margin-top: auto; color: var(--color-danger); text-align: left; }
+.sidebar__logout:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-danger); }
+@media (min-width: 64rem) {
+  .sidebar { position: sticky; z-index: 0; top: 4rem; width: 18rem; max-width: none; height: calc(100vh - 4rem); padding-top: 0; translate: 0 0; }
+  .sidebar__mobile-header { display: none; }
+}
