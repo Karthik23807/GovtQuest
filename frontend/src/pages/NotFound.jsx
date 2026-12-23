@@ -1,24 +1,33 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Compass, Home, LayoutDashboard } from "lucide-react";
+import { Compass, Home, LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import "../styles/not-found.css";
 
 export default function NotFound({ embedded = false }) {
   const { t } = useTranslation();
-  const { isAuthenticated, isSessionLoading } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     document.title = t("notFound.pageTitle");
   }, [t]);
 
+  const Wrapper = embedded ? "div" : "main";
   const wrapperClass = embedded
     ? "not-found not-found--embedded"
     : "not-found not-found--page";
+  const targetPath = isAuthenticated ? "/dashboard" : "/";
+  const actionLabel = isAuthenticated
+    ? t("notFound.toDashboard")
+    : t("notFound.toHome");
+  const actionClass = isAuthenticated
+    ? "not-found__action not-found__action--dashboard"
+    : "not-found__action not-found__action--home";
+  const ActionIcon = isAuthenticated ? LayoutDashboard : Home;
 
   return (
-    <main className={wrapperClass}>
+    <Wrapper className={wrapperClass}>
       {!embedded && (
         <>
           <div
@@ -56,39 +65,19 @@ export default function NotFound({ embedded = false }) {
         </h1>
 
         <p className="not-found__description">
-          {t("notFound.description")}
+          {t("notFound.message")}
         </p>
 
         <div className="not-found__actions">
           <Link
-            to="/"
-            className="not-found__action not-found__action--home"
+            to={targetPath}
+            className={actionClass}
           >
-            <Home size={16} aria-hidden="true" />
-            {t("notFound.homeBtn")}
+            <ActionIcon size={16} aria-hidden="true" />
+            {actionLabel}
           </Link>
-
-          {!isSessionLoading && isAuthenticated && (
-            <Link
-              to="/dashboard"
-              className="not-found__action not-found__action--dashboard"
-            >
-              <LayoutDashboard size={16} aria-hidden="true" />
-              {t("notFound.dashboardBtn")}
-            </Link>
-          )}
-
-          {!isSessionLoading && !isAuthenticated && (
-            <Link
-              to="/login"
-              className="not-found__action not-found__action--login"
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-              {t("notFound.loginBtn")}
-            </Link>
-          )}
         </div>
       </section>
-    </main>
+    </Wrapper>
   );
 }

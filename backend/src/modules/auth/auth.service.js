@@ -6,6 +6,7 @@ const {
   generateResetAuthorizationToken,
   hashResetAuthorizationToken,
   signAccessToken,
+  verifyAccessToken,
 } = require('./auth.tokens');
 const { sendVerificationEmail, sendPasswordResetOtp } = require('../../services/email.service');
 const {
@@ -426,7 +427,7 @@ async function resendOtp({ email }, { frontendUrl } = {}) {
   };
 }
 
-async function login({ email, password }) {
+async function login({ email, password, remember = false }) {
   const user = await repository.findUserByEmail(email);
   const passwordMatches = await bcrypt.compare(password, user ? user.password : DUMMY_PASSWORD_HASH);
   if (!user || !passwordMatches) {
@@ -436,7 +437,13 @@ async function login({ email, password }) {
     throw new ApiError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email before logging in.');
   }
 
-  return { token: signAccessToken(user), user: publicUser(user) };
+  const { token, maxAgeMs } = signAccessToken(user, { remember: Boolean(remember) });
+  return {
+    token,
+    maxAgeMs,
+    remember: Boolean(remember),
+    user: publicUser(user),
+  };
 }
 
 async function getCurrentUser(userId) {
@@ -447,12 +454,42 @@ async function getCurrentUser(userId) {
   return publicUser(user);
 }
 
+async function logoutFromToken(token) {
+  if (!token) {
+    return { message: 'Logged out successfully.' };
+  }
+
+  let claims;
+  try {
+    claims = verifyAccessToken(token);
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 503) {
+      throw error;
+    }
+    return { message: 'Logged out successfully.' };
+  }
+
+  try {
+    const user = await repository.findUserAuthById(claims.userId);
+    if (user && user.isEmailVerified && claims.tokenVersion === user.tokenVersion) {
+      await repository.incrementTokenVersion(user.id);
+    }
+  } catch (error) {
+    if (error?.code !== 'P2023') {
+      throw error;
+    }
+  }
+
+  return { message: 'Logged out successfully.' };
+}
+
 module.exports = {
   signup,
   verifyEmail,
   resendOtp,
   login,
   getCurrentUser,
+  logoutFromToken,
   forgotPassword,
   verifyResetOtp,
   resendResetOtp,

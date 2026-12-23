@@ -2,5 +2,5 @@
 .welcome-card__header { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-space-md); }
 .welcome-card__copy { min-width: 0; }
 .welcome-card__caption { color: var(--color-on-surface-variant); font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); }
-.welcome-card__title { margin-top: var(--spacing-space-xs); overflow: hidden; color: var(--color-on-surface); font-size: var(--text-headline-md); font-weight: 600; line-height: var(--text-headline-md--line-height); letter-spacing: var(--text-headline-md--letter-spacing); text-overflow: ellipsis; white-space: nowrap; }
+.welcome-card__title { margin-top: var(--spacing-space-xs); color: var(--color-on-surface); font-size: var(--text-headline-md); font-weight: 600; line-height: var(--text-headline-md--line-height); letter-spacing: var(--text-headline-md--letter-spacing); overflow-wrap: break-word; }
 .welcome-card__icon { display: grid; width: 3rem; height: 3rem; flex-shrink: 0; place-items: center; border-radius: var(--radius-lg); color: var(--color-primary); background-color: var(--color-surface-container-highest); }

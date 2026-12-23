@@ -18,6 +18,8 @@
     "search": "Search",
     "greeting": "Hi, {{name}}",
     "toggleMenu": "Toggle menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "dashboard": "Dashboard",
     "accountFallback": "Account"
   },
@@ -377,8 +379,8 @@
       "retry": "Try again"
     },
     "placeholder": {
-      "description": "This section is coming soon.",
-      "backToOverview": "Back to Overview"
+      "comingSoon": "Coming Soon",
+      "description": "This section is coming soon."
     },
     "profile": {
       "nameLabel": "Full Name",
@@ -391,11 +393,10 @@
   "notFound": {
     "pageTitle": "Page Not Found | GovtQuest",
     "eyebrow": "404 — PAGE NOT FOUND",
-    "title": "We couldn't find that page",
-    "description": "The page you requested may have moved, been removed, or the link might be incorrect.",
-    "homeBtn": "Back to Home",
-    "dashboardBtn": "Go to Dashboard",
-    "loginBtn": "Sign in"
+    "title": "Page not found",
+    "message": "The page you are looking for doesn't exist or may have been moved.",
+    "toHome": "Go to Home",
+    "toDashboard": "Go to Dashboard"
   },
   "featurePage": {
     "backToHome": "← Back to Home",

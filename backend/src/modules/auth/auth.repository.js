@@ -10,6 +10,19 @@ module.exports = {
   findUserById(id) {
     return prisma.user.findUnique({ where: { id } });
   },
+  findUserAuthById(id) {
+    return prisma.user.findUnique({
+      where: { id },
+      select: { id: true, isEmailVerified: true, tokenVersion: true },
+    });
+  },
+  incrementTokenVersion(id) {
+    return prisma.user.update({
+      where: { id },
+      data: { tokenVersion: { increment: 1 } },
+      select: { id: true, tokenVersion: true },
+    });
+  },
   updateUser(id, data) {
     return prisma.user.update({ where: { id }, data });
   },
@@ -111,6 +124,7 @@ module.exports = {
           password: passwordHash,
           passwordResetToken: null,
           passwordResetExpires: null,
+          tokenVersion: { increment: 1 },
         },
       });
       return true;

@@ -5,33 +5,18 @@ import api, { SESSION_INVALIDATED_EVENT } from "../lib/axiosClient";
 /* eslint-disable react-refresh/only-export-components */
 
 const AuthContext = createContext(null);
-const STORAGE_KEY = "govtquest_auth";
+const LEGACY_AUTH_STORAGE_KEY = "govtquest_auth";
+const AUTH_SYNC_CHANNEL = "govtquest_auth_sync";
+const AUTH_SYNC_STORAGE_KEY = "govtquest_auth_sync";
 const PENDING_SIGNUP_KEY = "govtquest_pending_signup";
 
-function readSession() {
+function clearLegacyAuthStorage() {
   for (const getStorage of [() => localStorage, () => sessionStorage]) {
     try {
-      const storage = getStorage();
-      const saved = storage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      getStorage().removeItem(LEGACY_AUTH_STORAGE_KEY);
     } catch {
-      try {
-        getStorage().removeItem(STORAGE_KEY);
-      } catch {
-        // Storage may be unavailable in a restricted browser context.
-      }
+      // Storage may be unavailable in a restricted browser context.
     }
-  }
-  return null;
-}
-
-function isStoredLocally(token) {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    return stored?.token === token;
-  } catch {
-    localStorage.removeItem(STORAGE_KEY);
-    return false;
   }
 }
 
@@ -39,106 +24,139 @@ export function readPendingSignup() {
   try {
     return JSON.parse(sessionStorage.getItem(PENDING_SIGNUP_KEY) || "null");
   } catch {
-    sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+    try {
+      sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+    } catch {
+      // Ignore storage errors in restricted browser contexts.
+    }
     return null;
   }
 }
 
 export function clearPendingSignup() {
-  sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+  try {
+    sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+  } catch {
+    // Ignore storage errors in restricted browser contexts.
+  }
 }
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(readSession);
+  const [user, setUser] = useState(null);
   const [isSessionLoading, setIsSessionLoading] = useState(true);
-  const initialSession = useRef(session);
+  const syncChannelRef = useRef(null);
 
-  const persist = useCallback((nextSession, remember = false) => {
-    setSession(nextSession);
-    for (const getStorage of [() => localStorage, () => sessionStorage]) {
-      try {
-        getStorage().removeItem(STORAGE_KEY);
-      } catch {
-        // Storage may be unavailable in a restricted browser context.
-      }
-    }
-    if (!nextSession) return;
-
+  const broadcastAuthEvent = useCallback((type) => {
     try {
-      const storage = remember ? localStorage : sessionStorage;
-      storage.setItem(STORAGE_KEY, JSON.stringify(nextSession));
+      syncChannelRef.current?.postMessage({ type });
     } catch {
-      if (remember) {
-        try {
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextSession));
-        } catch {
-          // Keep the in-memory session if browser storage is disabled.
-        }
-      }
+      // Ignore BroadcastChannel errors in restricted contexts.
+    }
+    try {
+      localStorage.setItem(AUTH_SYNC_STORAGE_KEY, JSON.stringify({ type, at: Date.now() }));
+      localStorage.removeItem(AUTH_SYNC_STORAGE_KEY);
+    } catch {
+      // Storage may be unavailable in a restricted browser context.
+    }
+  }, []);
+
+  const loadSessionUser = useCallback(async () => {
+    try {
+      const { data } = await api.get("/auth/me", { _skipSessionInvalidation: true });
+      return { ok: true, user: data.data };
+    } catch (error) {
+      return { ok: false, status: error?.response?.status };
     }
   }, []);
 
   useEffect(() => {
     let active = true;
-    const savedSession = initialSession.current;
+    clearLegacyAuthStorage();
 
     async function validateSavedSession() {
-      if (!savedSession?.token) {
-        if (active) setIsSessionLoading(false);
-        return;
+      const result = await loadSessionUser();
+      if (!active) return;
+      if (result.ok) {
+        setUser(result.user);
+      } else {
+        setUser(null);
       }
-
-      try {
-        const { data } = await api.get("/auth/me");
-        if (!active) return;
-        persist(
-          { token: savedSession.token, user: data.data },
-          isStoredLocally(savedSession.token),
-        );
-      } catch (error) {
-        if (!active) return;
-        const status = error?.response?.status;
-        if (status === 401 || status === 403) {
-          persist(null);
-        }
-      } finally {
-        if (active) setIsSessionLoading(false);
-      }
+      setIsSessionLoading(false);
     }
 
     validateSavedSession();
     return () => {
       active = false;
     };
-  }, [persist]);
+  }, [loadSessionUser]);
 
   useEffect(() => {
+    let active = true;
+
+    const handleSyncType = async (type) => {
+      if (type === "logout") {
+        clearLegacyAuthStorage();
+        setUser(null);
+        setIsSessionLoading(false);
+        return;
+      }
+      if (type === "login") {
+        const result = await loadSessionUser();
+        if (!active) return;
+        setUser(result.ok ? result.user : null);
+        setIsSessionLoading(false);
+      }
+    };
+
     const handleInvalidSession = () => {
-      persist(null);
+      clearLegacyAuthStorage();
+      setUser(null);
       setIsSessionLoading(false);
     };
+
     const handleStorageSync = (event) => {
-      if (event.storageArea !== localStorage || event.key !== STORAGE_KEY) return;
-      if (!event.newValue) {
-        setSession(null);
-        setIsSessionLoading(false);
+      if (event.storageArea !== localStorage || event.key !== AUTH_SYNC_STORAGE_KEY || !event.newValue) {
         return;
       }
       try {
         const parsed = JSON.parse(event.newValue);
-        setSession(parsed?.token ? parsed : null);
+        if (parsed?.type) {
+          void handleSyncType(parsed.type);
+        }
       } catch {
-        setSession(null);
+        // Ignore malformed cross-tab sync payloads.
       }
-      setIsSessionLoading(false);
     };
+
+    let channel = null;
+    if (typeof BroadcastChannel === "function") {
+      try {
+        channel = new BroadcastChannel(AUTH_SYNC_CHANNEL);
+        syncChannelRef.current = channel;
+        channel.onmessage = (event) => {
+          if (event?.data?.type) {
+            void handleSyncType(event.data.type);
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
+
     window.addEventListener(SESSION_INVALIDATED_EVENT, handleInvalidSession);
     window.addEventListener("storage", handleStorageSync);
     return () => {
+      active = false;
+      if (channel) {
+        channel.close();
+        if (syncChannelRef.current === channel) {
+          syncChannelRef.current = null;
+        }
+      }
       window.removeEventListener(SESSION_INVALIDATED_EVENT, handleInvalidSession);
       window.removeEventListener("storage", handleStorageSync);
     };
-  }, [persist]);
+  }, [loadSessionUser]);
 
   const signup = useCallback(async (values) => {
     const { data } = await api.post("/auth/signup", values);
@@ -161,29 +179,45 @@ export function AuthProvider({ children }) {
     const { data } = await api.post("/auth/resend-otp", { email });
     const pending = readPendingSignup();
     if (pending) {
-      sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({ ...pending, ...data.data, email }));
+      try {
+        sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({ ...pending, ...data.data, email }));
+      } catch {
+        // Ignore storage errors in restricted browser contexts.
+      }
     }
     return data.data;
   }, []);
 
   const login = useCallback(async (credentials, { remember = false } = {}) => {
-    const { data } = await api.post("/auth/login", credentials);
+    const { data } = await api.post("/auth/login", {
+      ...credentials,
+      remember: Boolean(remember),
+    });
     clearPendingSignup();
-    persist(data.data, remember);
+    clearLegacyAuthStorage();
+    setUser(data.data.user);
     setIsSessionLoading(false);
+    broadcastAuthEvent("login");
     return data.data.user;
-  }, [persist]);
+  }, [broadcastAuthEvent]);
 
-  const logout = useCallback(() => {
-    clearPendingSignup();
-    persist(null);
-    setIsSessionLoading(false);
-  }, [persist]);
+  const logout = useCallback(async () => {
+    try {
+      await api.post("/auth/logout", null, { timeout: 5000 });
+    } catch {
+      // Clear local session state even if server revocation fails.
+    } finally {
+      clearPendingSignup();
+      clearLegacyAuthStorage();
+      setUser(null);
+      setIsSessionLoading(false);
+      broadcastAuthEvent("logout");
+    }
+  }, [broadcastAuthEvent]);
 
   const value = {
-    user: session?.user || null,
-    token: session?.token || null,
-    isAuthenticated: !isSessionLoading && Boolean(session?.token && session?.user),
+    user,
+    isAuthenticated: !isSessionLoading && Boolean(user),
     isSessionLoading,
     login,
     signup,

@@ -72,11 +72,15 @@ const loginSchema = makeSchema((body) => {
   const issues = [];
   const email = validateEmail(body.email, issues);
   const password = typeof body.password === 'string' ? body.password : '';
+  const remember = body.remember === undefined ? false : body.remember;
   // Login must not enforce complexity or max-length rules so legacy passwords are never locked out.
   if (!password) {
     issues.push(issue('password', 'PASSWORD_REQUIRED', 'Password is required.'));
   }
-  return { body: { email, password }, issues };
+  if (typeof remember !== 'boolean') {
+    issues.push(issue('remember', 'INVALID_INPUT', 'Remember me must be true or false.'));
+  }
+  return { body: { email, password, remember: Boolean(remember) }, issues };
 });
 
 const forgotPasswordSchema = makeSchema((body) => {

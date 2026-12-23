@@ -6,6 +6,7 @@ const authRoutes = require('./modules/auth/auth.routes');
 const contactRoutes = require('./modules/contact/contact.routes');
 const notFound = require('./middleware/not-found');
 const errorHandler = require('./middleware/error-handler');
+const { csrfProtection } = require('./middleware/csrf');
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.use((req, res, next) => {
 
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '10kb' }));
+app.use('/api', csrfProtection);
 
 app.get('/', (req, res) => {
   res.send('GovtQuest Backend is running!');

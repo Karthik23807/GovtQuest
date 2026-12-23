@@ -51,16 +51,40 @@ require.cache[emailServicePath] = {
   },
 };
 
+process.env.NODE_ENV = 'development';
 const { contactSchema } = require('../src/modules/contact/contact.validation');
 const app = require('../src/app');
 
-async function postContact(baseUrl, body) {
-  const response = await fetch(`${baseUrl}/api/contact`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return { status: response.status, headers: response.headers, body: await response.json() };
+function createContactClient(baseUrl) {
+  let csrfCookie = null;
+
+  async function ensureCsrf() {
+    if (csrfCookie) return csrfCookie;
+    const response = await fetch(`${baseUrl}/api/auth/csrf-token`);
+    for (const raw of response.headers.getSetCookie()) {
+      const [pair] = raw.split(';');
+      const [name, value] = pair.split('=');
+      if (name?.trim() === 'gq_csrf') {
+        csrfCookie = decodeURIComponent(value.trim());
+      }
+    }
+    return csrfCookie;
+  }
+
+  return async function postContact(body, { csrf = true } = {}) {
+    const headers = { 'content-type': 'application/json' };
+    if (csrf) {
+      const token = await ensureCsrf();
+      headers['x-csrf-token'] = token;
+      headers.cookie = `gq_csrf=${encodeURIComponent(token)}`;
+    }
+    const response = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, headers: response.headers, body: await response.json() };
+  };
 }
 
 test('contact validation rejects invalid fields, unknown keys, and header injection', () => {
@@ -129,9 +153,19 @@ test('contact API handles honeypot, valid submit, email outage fallback, total f
 
   const address = server.address();
   const baseUrl = `http://127.0.0.1:${address.port}`;
+  const postContact = createContactClient(baseUrl);
+
+  const missingCsrf = await postContact({
+    name: 'Arun Kumar',
+    email: 'arun@example.com',
+    subject: 'Exam query',
+    message: 'Testing missing CSRF rejection on contact form.',
+  }, { csrf: false });
+  assert.equal(missingCsrf.status, 403);
+  assert.equal(missingCsrf.body.error.code, 'CSRF_TOKEN_INVALID');
 
   // 1. Validation failure (counts as 1/5)
-  const invalid = await postContact(baseUrl, {
+  const invalid = await postContact({
     name: 'A',
     email: 'bad',
     subject: 'S',
@@ -141,7 +175,7 @@ test('contact API handles honeypot, valid submit, email outage fallback, total f
   assert.equal(invalid.body.error.code, 'VALIDATION_ERROR');
 
   // 2. Honeypot filled -> silent 200 without DB or email side effects (counts as 2/5)
-  const honeypot = await postContact(baseUrl, {
+  const honeypot = await postContact({
     name: 'Bot User',
     email: 'bot@example.com',
     subject: 'Spam offer',
@@ -153,7 +187,7 @@ test('contact API handles honeypot, valid submit, email outage fallback, total f
   assert.equal(sentEmails.length, 0);
 
   // 3. Valid submission -> persisted + emailed (counts as 3/5)
-  const valid = await postContact(baseUrl, {
+  const valid = await postContact({
     name: '  Priya Dharshini  ',
     email: 'PRIYA@Example.com',
     subject: 'TNPSC Group 2 Query',
@@ -167,7 +201,7 @@ test('contact API handles honeypot, valid submit, email outage fallback, total f
 
   // 4. Email outage with DB working -> stored as EMAIL_FAILED, user still gets 201 (counts as 4/5)
   shouldFailEmail = true;
-  const emailOutage = await postContact(baseUrl, {
+  const emailOutage = await postContact({
     name: 'Karthik',
     email: 'karthik@example.com',
     subject: 'UPSC Query',
@@ -181,7 +215,7 @@ test('contact API handles honeypot, valid submit, email outage fallback, total f
   // 5. Both DB and email failing -> 503 generic error (counts as 5/5)
   shouldFailDb = true;
   shouldFailEmail = true;
-  const bothFailed = await postContact(baseUrl, {
+  const bothFailed = await postContact({
     name: 'Karthik',
     email: 'karthik@example.com',
     subject: 'UPSC Query',
@@ -193,7 +227,7 @@ test('contact API handles honeypot, valid submit, email outage fallback, total f
   assert.equal(bothFailed.body.error.code, 'CONTACT_DELIVERY_FAILED');
 
   // 6. 6th rapid submission hits 429 rate limit
-  const rateLimited = await postContact(baseUrl, {
+  const rateLimited = await postContact({
     name: 'Karthik',
     email: 'karthik@example.com',
     subject: 'Rate Limit Check',

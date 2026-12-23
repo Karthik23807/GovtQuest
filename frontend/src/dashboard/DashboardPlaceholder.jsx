@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link, useOutletContext, useSearchParams } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Badge from "./Badge";
 import "../styles/dashboard-placeholder.css";
@@ -58,12 +58,7 @@ export default function DashboardPlaceholder({ titleKey }) {
         <h1 id="dashboard-placeholder-heading" className="dashboard-placeholder__title">
           {t(titleKey)}
         </h1>
-        <Link
-          to="/dashboard"
-          className="dashboard-placeholder__back"
-        >
-          {t("dashboard.placeholder.backToOverview")}
-        </Link>
+        
       </div>
 
       {isProfile && user ? (
@@ -90,9 +85,16 @@ export default function DashboardPlaceholder({ titleKey }) {
       ) : null}
 
       <p className="dashboard-placeholder__description">
-        {isSearch
-          ? (query ? t("dashboard.search.emptyResults", { query }) : t("dashboard.search.emptyQuery"))
-          : t("dashboard.placeholder.description")}
+        {!isSearch && (
+          <span className="dashboard-placeholder__badge">
+            <Badge tone="soon">{t("dashboard.placeholder.comingSoon")}</Badge>
+          </span>
+        )}
+        <span>
+          {isSearch
+            ? (query ? t("dashboard.search.emptyResults", { query }) : t("dashboard.search.emptyQuery"))
+            : t("dashboard.placeholder.description")}
+        </span>
       </p>
     </section>
   );

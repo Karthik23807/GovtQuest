@@ -21,11 +21,16 @@ const AUTH_PATHS = new Set([
 ]);
 
 function getSafeRedirectTarget(from) {
-  if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//")) {
+  const target = typeof from === "string"
+    ? from
+    : from && typeof from.pathname === "string"
+      ? `${from.pathname}${from.search || ""}${from.hash || ""}`
+      : "";
+  if (!target.startsWith("/") || target.startsWith("//")) {
     return "/dashboard";
   }
-  const pathname = from.split(/[?#]/)[0];
-  return AUTH_PATHS.has(pathname) ? "/dashboard" : from;
+  const pathname = target.split(/[?#]/)[0];
+  return AUTH_PATHS.has(pathname) ? "/dashboard" : target;
 }
 
 export default function Login({ isActive }) {
