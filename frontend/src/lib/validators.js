@@ -2,56 +2,110 @@ import { z } from "zod";
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const contactSchema = z.object({
-  name: z.string().min(2, "Name is required."),
-  email: z.string().regex(EMAIL_RE, "Enter a valid email."),
-  subject: z.string().min(2, "Subject is required."),
-  message: z.string().min(10, "Message must be at least 10 characters."),
+export const PASSWORD_POLICY = Object.freeze({
+  MIN_LENGTH: 8,
+  MAX_UTF8_BYTES: 72,
 });
 
-export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().regex(EMAIL_RE, "Enter a valid email."),
-  password: z.string().min(1, "Password is required."),
-});
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHAR_RE = /[\u0000-\u001F\u007F]/;
 
-export const forgotPasswordSchema = z.object({
-  email: z.string().trim().toLowerCase().regex(EMAIL_RE, "Enter a valid email."),
-});
+export function getUtf8ByteLength(value = "") {
+  return new TextEncoder().encode(value).length;
+}
 
 const passwordRequirements = [
-  (password) => password.length >= 8,
+  (password) => password.length >= PASSWORD_POLICY.MIN_LENGTH,
   (password) => /[A-Z]/.test(password),
   (password) => /[a-z]/.test(password),
   (password) => /\d/.test(password),
   (password) => /[^\p{L}\p{N}\s]/u.test(password),
 ];
 
-export const resetPasswordSchema = z.object({
-  password: z.string()
-    .min(8, "Use at least 8 characters.")
-    .refine((password) => /[A-Z]/.test(password), "Add at least one uppercase letter.")
-    .refine((password) => /[a-z]/.test(password), "Add at least one lowercase letter.")
-    .refine((password) => /\d/.test(password), "Add at least one number.")
-    .refine((password) => /[^\p{L}\p{N}\s]/u.test(password), "Add at least one special character.")
-    .refine((password) => new TextEncoder().encode(password).length <= 72, "Password must be 72 bytes or fewer."),
-  confirmPassword: z.string().min(1, "Confirm your new password."),
-}).refine((values) => values.password === values.confirmPassword, {
-  message: "Passwords do not match.",
-  path: ["confirmPassword"],
-});
-
 export function getPasswordRequirements(password = "") {
   return passwordRequirements.map((check) => check(password));
 }
 
-export const signupSchema = z.object({
-  name: z.string().trim().min(2, "Enter your full name.").max(100, "Name must be 100 characters or fewer."),
-  email: z.string().trim().toLowerCase().regex(EMAIL_RE, "Enter a valid email."),
-  password: z.string()
-    .min(8, "Password must be at least 8 characters.")
-    .refine((password) => new TextEncoder().encode(password).length <= 72, "Password must be 72 bytes or fewer."),
-  confirmPassword: z.string().min(1, "Confirm your password."),
+export const newPasswordSchema = z.string().superRefine((password, ctx) => {
+  if (CONTROL_CHAR_RE.test(password)) {
+    ctx.addIssue({
+      code: "custom",
+      message: "validation.PASSWORD_INVALID_CHARS",
+    });
+  }
+
+  if (password.length < PASSWORD_POLICY.MIN_LENGTH) {
+    ctx.addIssue({
+      code: "custom",
+      message: "validation.PASSWORD_MIN_LENGTH",
+    });
+    return;
+  }
+
+  if (getUtf8ByteLength(password) > PASSWORD_POLICY.MAX_UTF8_BYTES) {
+    ctx.addIssue({
+      code: "custom",
+      message: "validation.PASSWORD_MAX_BYTES",
+    });
+    return;
+  }
+
+  if (!/[A-Z]/.test(password)) {
+    ctx.addIssue({
+      code: "custom",
+      message: "validation.PASSWORD_UPPERCASE_REQUIRED",
+    });
+  }
+  if (!/[a-z]/.test(password)) {
+    ctx.addIssue({
+      code: "custom",
+      message: "validation.PASSWORD_LOWERCASE_REQUIRED",
+    });
+  }
+  if (!/\d/.test(password)) {
+    ctx.addIssue({
+      code: "custom",
+      message: "validation.PASSWORD_DIGIT_REQUIRED",
+    });
+  }
+  if (!/[^\p{L}\p{N}\s]/u.test(password)) {
+    ctx.addIssue({
+      code: "custom",
+      message: "validation.PASSWORD_SPECIAL_REQUIRED",
+    });
+  }
+});
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, "validation.CONTACT_NAME_LENGTH").max(100, "validation.CONTACT_NAME_LENGTH"),
+  email: z.string().trim().toLowerCase().max(254, "validation.EMAIL_INVALID").regex(EMAIL_RE, "validation.EMAIL_INVALID"),
+  subject: z.string().trim().min(2, "validation.CONTACT_SUBJECT_LENGTH").max(150, "validation.CONTACT_SUBJECT_LENGTH"),
+  message: z.string().trim().min(10, "validation.CONTACT_MESSAGE_MIN").max(2000, "validation.CONTACT_MESSAGE_MAX"),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254, "validation.EMAIL_INVALID").regex(EMAIL_RE, "validation.EMAIL_INVALID"),
+  password: z.string().min(1, "validation.PASSWORD_REQUIRED"),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254, "validation.EMAIL_INVALID").regex(EMAIL_RE, "validation.EMAIL_INVALID"),
+});
+
+export const resetPasswordSchema = z.object({
+  password: newPasswordSchema,
+  confirmPassword: z.string().min(1, "validation.CONFIRM_PASSWORD_REQUIRED"),
 }).refine((values) => values.password === values.confirmPassword, {
-  message: "Passwords do not match.",
+  message: "validation.PASSWORDS_DO_NOT_MATCH",
+  path: ["confirmPassword"],
+});
+
+export const signupSchema = z.object({
+  name: z.string().trim().min(2, "validation.NAME_LENGTH").max(100, "validation.NAME_LENGTH"),
+  email: z.string().trim().toLowerCase().max(254, "validation.EMAIL_INVALID").regex(EMAIL_RE, "validation.EMAIL_INVALID"),
+  password: newPasswordSchema,
+  confirmPassword: z.string().min(1, "validation.CONFIRM_PASSWORD_REQUIRED"),
+}).refine((values) => values.password === values.confirmPassword, {
+  message: "validation.PASSWORDS_DO_NOT_MATCH",
   path: ["confirmPassword"],
 }).transform(({ name, email, password }) => ({ name, email, password }));

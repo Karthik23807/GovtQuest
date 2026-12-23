@@ -1,21 +1,26 @@
 import { GraduationCap } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Login from "../pages/Login";
 import Signup from "../pages/Signup";
-import heroImage from "../assets/backgrounds/hero.png";
+import LanguageSwitcher from "./LanguageSwitcher";
+import heroImage from "../assets/backgrounds/hero.webp";
+import "../styles/auth-shared.css";
+import "../styles/auth-experience.css";
 
 export default function AuthExperience() {
+  const { t } = useTranslation();
   const location = useLocation();
   const isSignup = location.pathname === "/signup";
 
   useEffect(() => {
-    document.title = isSignup ? "Create an account | GovtQuest" : "Sign in | GovtQuest";
+    document.title = isSignup ? t("auth.signupPageTitle") : t("auth.loginPageTitle");
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(isSignup ? "signup-name" : "login-email")?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [isSignup]);
+  }, [isSignup, t]);
 
   return (
     <main className="auth-page auth-prototype">
@@ -25,11 +30,17 @@ export default function AuthExperience() {
         aria-hidden="true"
       />
       <div className={`auth-prototype-shell${isSignup ? " auth-prototype-shell--signup" : ""}`}>
-        <section className="auth-prototype-card" aria-label={isSignup ? "Create a GovtQuest account" : "Sign in to GovtQuest"}>
-          <Link to="/" className="auth-prototype-brand" aria-label="GovtQuest home">
-            <span className="auth-prototype-brand-mark"><GraduationCap size={17} /></span>
-            <span>GovtQuest</span>
-          </Link>
+        <section
+          className="auth-prototype-card"
+          aria-label={isSignup ? t("auth.signupCardAriaLabel") : t("auth.loginCardAriaLabel")}
+        >
+          <div className="auth-prototype-card__header">
+            <Link to="/" className="auth-prototype-brand auth-prototype-brand--header" aria-label={t("auth.brandHomeAriaLabel")}>
+              <span className="auth-prototype-brand-mark"><GraduationCap size={17} /></span>
+              <span>GovtQuest</span>
+            </Link>
+            <LanguageSwitcher />
+          </div>
 
           <div className="auth-form-stack">
             <Login isActive={!isSignup} />
@@ -37,10 +48,10 @@ export default function AuthExperience() {
           </div>
         </section>
 
-        <section className="auth-prototype-copy" aria-label="Welcome to GovtQuest">
-          <span className="auth-prototype-kicker">YOUR GOVERNMENT CAREER PARTNER</span>
-          <h1>{isSignup ? "Your ambition. Our mission." : "One step closer to a life of purpose."}</h1>
-          <p>Find your path to a meaningful career in public service.</p>
+        <section className="auth-prototype-copy" aria-label={t("auth.welcomePanelAriaLabel")}>
+          <span className="auth-prototype-kicker">{t("hero.tagline")}</span>
+          <h1>{isSignup ? t("auth.signupHeroHeadline") : t("auth.loginHeroHeadline")}</h1>
+          <p>{t("auth.heroSubcopy")}</p>
         </section>
       </div>
     </main>

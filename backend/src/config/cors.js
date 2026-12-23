@@ -1,11 +1,26 @@
 const ApiError = require('../utils/api-error');
 
-const allowedOrigins = (process.env.FRONTEND_ORIGINS || process.env.FRONTEND_URL || process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const LOCAL_DEV_ORIGINS = new Set([
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+]);
+
+function getAllowedOrigins() {
+  const raw = process.env.FRONTEND_ORIGINS || process.env.FRONTEND_URL || process.env.FRONTEND_ORIGIN;
+  if (!raw) {
+    return process.env.NODE_ENV === 'production' ? [] : [...LOCAL_DEV_ORIGINS];
+  }
+  return raw
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => Boolean(origin) && origin !== '*');
+}
 
 function isLocalDevelopmentOrigin(origin) {
+  if (process.env.NODE_ENV === 'production') return false;
+  if (LOCAL_DEV_ORIGINS.has(origin)) return true;
   if (process.env.NODE_ENV !== 'development') return false;
 
   try {
@@ -24,6 +39,7 @@ function isLocalDevelopmentOrigin(origin) {
 module.exports = {
   credentials: true,
   origin(origin, callback) {
+    const allowedOrigins = getAllowedOrigins();
     // Permit requests without an Origin header (for example, local health checks).
     if (!origin || allowedOrigins.includes(origin) || isLocalDevelopmentOrigin(origin)) {
       return callback(null, true);

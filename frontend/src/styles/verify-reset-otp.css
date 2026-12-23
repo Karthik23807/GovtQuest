@@ -1,0 +1,37 @@
+@keyframes verify-reset-otp-spin { to { transform: rotate(360deg); } }
+.verify-reset-otp__spinner { animation: verify-reset-otp-spin 1s linear infinite; }
+
+.auth-reset-email { color: #e2e8f0; font-weight: 650; overflow-wrap: anywhere; }
+.auth-otp-inputs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(6px, 1.4vw, 12px); }
+.auth-otp-input {
+  width: 100%;
+  min-width: 0;
+  height: 58px;
+  border: 1px solid rgba(148, 163, 184, .2);
+  border-radius: 12px;
+  background: #0b1422;
+  color: #f1f5f9;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 750;
+  text-align: center;
+  caret-color: #38bdf8;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.auth-otp-input:hover { border-color: rgba(148, 163, 184, .36); }
+.auth-otp-input:focus { border-color: #38bdf8; outline: none; background: #0d1727; box-shadow: 0 0 0 4px rgba(56, 189, 248, .1); }
+.auth-otp-input[aria-invalid="true"] { border-color: rgba(248, 113, 113, .55); }
+.auth-otp-timer { display: flex; min-height: 20px; align-items: center; gap: 7px; margin-top: 12px; color: #8594a8; font-size: 11px; }
+.auth-otp-timer svg { color: #38bdf8; }
+.auth-otp-timer strong { color: #cbd5e1; font-weight: 650; }
+.auth-otp-timer.is-expired,
+.auth-otp-timer.is-expired svg,
+.auth-otp-timer.is-expired strong { color: #fca5a5; }
+.auth-reset-resend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; color: #8492a5; font-size: 11px; text-align: center; }
+.auth-reset-resend-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; padding: 3px; background: transparent; color: #7dd3fc; cursor: pointer; font: inherit; font-weight: 700; }
+.auth-reset-resend-button:hover:not(:disabled) { color: #bae6fd; text-decoration: underline; text-underline-offset: 3px; }
+.auth-reset-resend-button:disabled { color: #6c7b90; cursor: default; }
+
+@media (max-width: 560px) {
+  .auth-otp-input { height: 51px; border-radius: 10px; font-size: 21px; }
+}

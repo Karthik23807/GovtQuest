@@ -24,7 +24,7 @@ process.env.SMTP_PORT = '465';
 process.env.SMTP_SECURE = 'true';
 process.env.FRONTEND_URL = 'http://localhost:5173';
 
-const { sendPasswordResetOtp, sendVerificationEmail } = require('../src/services/email.service');
+const { sendPasswordResetOtp, sendVerificationEmail, sendContactNotification } = require('../src/services/email.service');
 
 test('verification mail uses the approved request origin for its verification link', async () => {
   await sendVerificationEmail({
@@ -59,5 +59,25 @@ test('password reset mail uses the configured Zoho SMTP transport and branded OT
   assert.match(sentMessage.html, /expires in <strong[^>]*>5 minutes<\/strong>/);
   assert.match(sentMessage.html, /never share this code/i);
   assert.match(sentMessage.text, /can only be used once/i);
+  assert.doesNotMatch(sentMessage.html, /\{\{\w+\}\}/);
+});
+
+test('contact notification email escapes HTML payloads and uses replyTo safely', async () => {
+  process.env.CONTACT_TO_EMAIL = 'support@govtquest.example';
+  await sendContactNotification({
+    name: '<script>alert(1)</script>',
+    email: 'aspirant@example.test',
+    subject: 'Hello <b>Team</b>',
+    message: 'Line 1\n<img src=x onerror=alert(1)>',
+    messageId: 'msg-42',
+  });
+
+  assert.equal(sentMessage.from, 'GovtQuest <account@example.test>');
+  assert.equal(sentMessage.to, 'support@govtquest.example');
+  assert.equal(sentMessage.replyTo, 'aspirant@example.test');
+  assert.equal(sentMessage.subject, '[GovtQuest Contact] Hello <b>Team</b>');
+  assert.doesNotMatch(sentMessage.html, /<script>/i);
+  assert.match(sentMessage.html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(sentMessage.html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(sentMessage.html, /\{\{\w+\}\}/);
 });

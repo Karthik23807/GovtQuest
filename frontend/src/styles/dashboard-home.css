@@ -1,0 +1,18 @@
+@keyframes dashboard-pulse { 50% { opacity: .5; } }
+.dashboard-home, .dashboard-home__skeleton { display: flex; flex-direction: column; gap: var(--spacing-space-lg); }
+.dashboard-home__skeleton-line, .dashboard-home__skeleton-hero, .dashboard-home__skeleton-stat, .dashboard-home__skeleton-panel { border-radius: var(--radius-lg); background-color: var(--color-surface-container-high); animation: dashboard-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+.dashboard-home__skeleton-line { height: calc(var(--spacing) * 11); }
+.dashboard-home__skeleton-hero { height: calc(var(--spacing) * 44); }
+.dashboard-home__skeleton-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-space-md); }
+.dashboard-home__skeleton-stat { height: calc(var(--spacing) * 36); }
+.dashboard-home__skeleton-columns, .dashboard-home__columns { display: grid; gap: var(--spacing-space-lg); }
+.dashboard-home__skeleton-panel { height: calc(var(--spacing) * 56); }
+.dashboard-home__error { padding: var(--spacing-space-lg); border: 1px solid color-mix(in oklab, var(--color-outline-variant) 30%, transparent); border-radius: var(--radius-lg); background-color: var(--color-surface-container-low); }
+.dashboard-home__error-title { color: var(--color-on-surface); font-size: var(--text-headline-sm); font-weight: 600; line-height: var(--text-headline-sm--line-height); }
+.dashboard-home__error-description { margin-top: var(--spacing-space-sm); color: var(--color-on-surface-variant); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.dashboard-home__retry { min-height: calc(var(--spacing) * 11); margin-top: var(--spacing-space-md); padding-inline: var(--spacing-space-md); border-radius: .25rem; color: var(--color-on-primary); background-color: var(--color-primary); font-size: var(--text-label-lg); font-weight: 500; line-height: var(--text-label-lg--line-height); }
+.dashboard-home__retry:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-primary-fixed); }
+@media (min-width: 64rem) {
+  .dashboard-home__skeleton-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dashboard-home__skeleton-columns, .dashboard-home__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

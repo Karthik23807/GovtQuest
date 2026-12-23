@@ -3,8 +3,10 @@ const cors = require('cors');
 const corsOptions = require('./config/cors');
 const prisma = require('./database/prisma');
 const authRoutes = require('./modules/auth/auth.routes');
+const contactRoutes = require('./modules/contact/contact.routes');
 const notFound = require('./middleware/not-found');
 const errorHandler = require('./middleware/error-handler');
+const { csrfProtection } = require('./middleware/csrf');
 
 const app = express();
 
@@ -24,6 +26,10 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-DNS-Prefetch-Control', 'off');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+  res.setHeader('Origin-Agent-Cluster', '?1');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -32,6 +38,7 @@ app.use((req, res, next) => {
 
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '10kb' }));
+app.use('/api', csrfProtection);
 
 app.get('/', (req, res) => {
   res.send('GovtQuest Backend is running!');
@@ -50,6 +57,7 @@ app.get('/api/test-db', async (req, res, next) => {
 app.use('/api/auth', authRoutes);
 // Keep the previous scaffold prefix working for any existing local clients.
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/contact', contactRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

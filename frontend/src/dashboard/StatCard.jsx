@@ -1,45 +1,49 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Icon from "./Icon";
+import "../styles/stat-card.css";
 
 const tones = {
-  primary: { tile: "bg-primary/10 text-primary", count: "text-primary" },
+  primary: { tile: "stat-card__tile--primary", count: "stat-card__count--primary" },
   secondary: {
-    tile: "bg-secondary/10 text-secondary",
-    count: "text-secondary",
+    tile: "stat-card__tile--secondary",
+    count: "stat-card__count--secondary",
   },
-  tertiary: { tile: "bg-tertiary/10 text-tertiary", count: "text-tertiary" },
+  tertiary: { tile: "stat-card__tile--tertiary", count: "stat-card__count--tertiary" },
   primaryFixed: {
-    tile: "bg-primary-fixed/10 text-primary-fixed",
-    count: "text-primary-fixed",
+    tile: "stat-card__tile--primary-fixed",
+    count: "stat-card__count--primary-fixed",
   },
 };
 
 export default function StatCard({ count, icon, subtitle, title, to, tone }) {
+  const { i18n } = useTranslation();
   const color = tones[tone] || tones.primary;
+  const locale = i18n.language?.startsWith("ta") ? "ta-IN" : "en-IN";
   const formattedCount =
     count === null || count === undefined
       ? "--"
-      : String(count).padStart(2, "0");
+      : new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(count);
 
   return (
     <Link
       to={to}
-      className="flex min-h-36 flex-col justify-between gap-space-md rounded-lg border border-outline-variant/30 bg-surface-container-low p-space-md transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="stat-card"
     >
-      <div className="flex items-start justify-between gap-space-md">
+      <div className="stat-card__top">
         <span
-          className={`grid h-10 w-10 place-items-center rounded-lg ${color.tile}`}
+          className={`stat-card__tile ${color.tile}`}
           aria-hidden="true"
         >
           <Icon name={icon} />
         </span>
-        <span className={`text-headline-sm ${color.count}`}>
+        <span className={`stat-card__count ${color.count}`}>
           {formattedCount}
         </span>
       </div>
       <div>
-        <h2 className="text-label-lg text-on-surface">{title}</h2>
-        <p className="mt-space-xs text-body-sm text-on-surface-variant">
+        <h2 className="stat-card__title">{title}</h2>
+        <p className="stat-card__subtitle">
           {subtitle}
         </p>
       </div>

@@ -19,6 +19,24 @@ module.exports = function errorHandler(error, req, res, next) {
     });
   }
 
+  if (error?.type === 'entity.parse.failed' || (error instanceof SyntaxError && error?.status === 400 && 'body' in error)) {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Invalid JSON request body.',
+      },
+    });
+  }
+
+  if (error?.type === 'entity.too.large' || error?.status === 413) {
+    return res.status(413).json({
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request body exceeds the allowed size limit.',
+      },
+    });
+  }
+
   // Log operational details without request data so credentials, passwords, and OTPs
   // cannot be emitted if an upstream library includes them in an error object.
   console.error('Unhandled API error', {

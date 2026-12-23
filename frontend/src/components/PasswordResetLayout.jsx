@@ -1,39 +1,48 @@
 import { ArrowUpRight, GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
+import "../styles/auth-shared.css";
+import "../styles/password-reset-layout.css";
 
-export default function PasswordResetLayout({ children, sectionLabel = "ACCOUNT RECOVERY" }) {
+export default function PasswordResetLayout({ children, sectionLabelKey = "passwordReset.layout.defaultSectionLabel" }) {
+  const { t } = useTranslation();
+
   return (
     <main className="auth-page auth-page--standalone">
       <div className="auth-stage auth-stage--reset">
-        <section className="auth-brand-panel" aria-label="GovtQuest account recovery">
+        <section className="auth-brand-panel" aria-label={t("passwordReset.layout.brandPanelAriaLabel")}>
           <div className="auth-brand-copy">
-            <div className="auth-eyebrow">
-              <span className="auth-eyebrow-mark"><GraduationCap size={16} /></span>
-              <span>{sectionLabel}</span>
+            <div className="password-reset-layout__brand-header">
+              <div className="auth-eyebrow">
+                <span className="auth-eyebrow-mark"><GraduationCap size={16} /></span>
+                <span>{t(sectionLabelKey)}</span>
+              </div>
+              <LanguageSwitcher />
             </div>
-            <h1>Your next chapter <span>is within reach.</span></h1>
+            <h1>{t("passwordReset.layout.headlineLead")} <span>{t("passwordReset.layout.headlineAccent")}</span></h1>
             <p className="auth-brand-description">
-              Keep your GovtQuest account secure and get back to preparing for the opportunities ahead.
+              {t("passwordReset.layout.description")}
             </p>
           </div>
 
           <div className="auth-study-card auth-reset-assurance">
             <div className="auth-study-card-top">
-              <span className="auth-study-label"><ShieldCheck size={16} /> A secure way back</span>
+              <span className="auth-study-label"><ShieldCheck size={16} /> {t("passwordReset.layout.assuranceLabel")}</span>
               <Sparkles size={16} className="auth-study-spark" />
             </div>
-            <h2>Your account, protected at every step.</h2>
-            <p>We verify your email before a password can be changed.</p>
-            <div className="auth-reset-assurance-link">Continue securely <ArrowUpRight size={15} /></div>
+            <h2>{t("passwordReset.layout.assuranceTitle")}</h2>
+            <p>{t("passwordReset.layout.assuranceDesc")}</p>
+            <div className="auth-reset-assurance-link">{t("passwordReset.layout.assuranceLink")} <ArrowUpRight size={15} /></div>
           </div>
 
-          <p className="auth-brand-footnote">A more confident way to prepare for what comes next.</p>
+          <p className="auth-brand-footnote">{t("passwordReset.layout.footnote")}</p>
         </section>
 
-        <section className="auth-form-panel" aria-label="Password recovery form">
+        <section className="auth-form-panel" aria-label={t("passwordReset.layout.formPanelAriaLabel")}>
           <div className="auth-form-stack">
             <div className="auth-form auth-form--reset">{children}</div>
           </div>
-          <div className="auth-form-note"><span /> Your progress deserves a place to grow</div>
+          <div className="auth-form-note"><span /> {t("passwordReset.layout.bottomNote")}</div>
         </section>
       </div>
     </main>

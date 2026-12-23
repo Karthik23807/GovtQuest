@@ -1,0 +1,5 @@
+.search-bar { position: relative; width: 100%; }
+.search-bar__icon { position: absolute; top: 50%; left: var(--spacing-space-md); pointer-events: none; color: var(--color-on-surface-variant); translate: 0 -50%; }
+.search-bar__input { width: 100%; min-height: calc(var(--spacing) * 12); padding: .75rem var(--spacing-space-md) .75rem 3rem; border-radius: var(--radius-lg); color: var(--color-on-surface); background-color: var(--color-surface-container-lowest); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.search-bar__input::placeholder { color: var(--color-on-surface-variant); }
+.search-bar__input:focus { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-primary-container); }

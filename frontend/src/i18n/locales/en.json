@@ -1,5 +1,12 @@
 {
+  "common": {
+    "verifyingSession": "Verifying your session…",
+    "checkingAccount": "Checking your account…",
+    "changeLanguage": "Change language",
+    "selectLanguage": "Select language"
+  },
   "nav": {
+    "mainAriaLabel": "Main",
     "home": "Home",
     "about": "About",
     "whatWeDo": "What We Do",
@@ -10,7 +17,11 @@
     "logout": "Logout",
     "search": "Search",
     "greeting": "Hi, {{name}}",
-    "toggleMenu": "Toggle menu"
+    "toggleMenu": "Toggle menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "dashboard": "Dashboard",
+    "accountFallback": "Account"
   },
   "hero": {
     "tagline": "YOUR GOVERNMENT CAREER PARTNER",
@@ -32,6 +43,7 @@
   "about": {
     "title": "Simplifying Your Journey to a Government Career",
     "description": "GovtQuest is dedicated to helping aspirants find the right government exam opportunities, stay updated with the latest notifications and make informed career decisions.",
+    "imageAlt": "Government institution building",
     "missionTitle": "Our Mission",
     "missionDesc": "Make government examination information accessible, accurate and easy to understand for every aspirant.",
     "visionTitle": "Our Vision",
@@ -55,8 +67,8 @@
     "item6Desc": "Get expert guidance for your government career journey.",
     "exploreBtn": "Explore"
   },
-   "steps": {
-    "step": "Step",                                
+  "steps": {
+    "step": "Step",
     "title": "Your Government Career Journey in 3 Simple Steps",
     "step1Title": "Discover Exams",
     "step1Desc": "Find suitable government examinations based on your interests and qualifications.",
@@ -72,7 +84,13 @@
     "emailPlaceholder": "Your Email",
     "subjectPlaceholder": "Subject",
     "messagePlaceholder": "Your Message",
-    "sendBtn": "Send Message"
+    "sendBtn": "Send Message",
+    "sending": "Sending...",
+    "successToast": "Thank you for reaching out. Your message has been sent.",
+    "errorToast": "We couldn't send your message right now. Please try again.",
+    "rateLimited": "Too many messages sent recently. Please wait a bit before trying again.",
+    "rateLimitedWithTime": "Too many messages sent recently. Please wait {{seconds}} seconds before trying again.",
+    "honeypotLabel": "Leave this field blank"
   },
   "footer": {
     "brandDesc": "Your Government Career Partner. Discover exams, notifications and career opportunities in one place.",
@@ -80,26 +98,215 @@
     "contactTitle": "Contact",
     "copyright": "© 2026 GovtQuest. Demo project — figures marked * are illustrative placeholders."
   },
-    "auth": {
+  "auth": {
+    "loginPageTitle": "Sign in | GovtQuest",
+    "signupPageTitle": "Create an account | GovtQuest",
+    "loginCardAriaLabel": "Sign in to GovtQuest",
+    "signupCardAriaLabel": "Create a GovtQuest account",
+    "brandHomeAriaLabel": "GovtQuest home",
+    "welcomePanelAriaLabel": "Welcome to GovtQuest",
+    "loginHeroHeadline": "One step closer to a life of purpose.",
+    "signupHeroHeadline": "Your ambition. Our mission.",
+    "heroSubcopy": "Find your path to a meaningful career in public service.",
+    "loginKicker": "YOUR ACCOUNT",
+    "signupKicker": "GET STARTED",
     "welcomeBack": "Welcome back",
     "loginSubtitle": "Enter your credentials to access your account.",
     "email": "Email",
+    "emailPlaceholder": "you@example.com",
     "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "newPasswordPlaceholder": "Create a strong password",
+    "confirmPasswordPlaceholder": "Enter your password again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "rememberMe": "Remember me",
+    "privateAndSecure": "Private and secure",
     "forgotPassword": "Forgot password?",
     "login": "Login",
     "loggingIn": "Logging in...",
+    "loginFallbackError": "We couldn't log you in. Please try again.",
     "noAccount": "Don't have an account?",
     "signup": "Sign up",
     "loggedIn": "Logged in successfully.",
     "createAccount": "Create account",
     "signupSubtitle": "Join GovtQuest and start your journey today.",
     "name": "Full Name",
+    "namePlaceholder": "Your full name",
     "confirmPassword": "Confirm password",
     "signingUp": "Creating account...",
+    "signupFallbackError": "We couldn't create your account. Please try again.",
     "alreadyRegistered": "Already registered?",
-    "accountCreated": "Account created successfully."
+    "accountCreated": "Account created successfully.",
+    "passwordRequirementsLabel": "Password requirements",
+    "passwordRules": {
+      "minLength": "At least 8 characters",
+      "uppercase": "One uppercase letter",
+      "lowercase": "One lowercase letter",
+      "digit": "One number",
+      "special": "One special character"
+    }
+  },
+  "verifyEmail": {
+    "pageTitle": "Verify Your Email | GovtQuest",
+    "title": "Verify Your Email",
+    "description": "We have sent a verification code to your email address. Please check your inbox and enter the code below to verify your GovtQuest account.",
+    "unverifiedLoginBanner": "Please verify your email address before logging in. Enter your code or request a new one below.",
+    "emailDeliveryWarning": "Your account was created, but the email could not be sent. Check the email setup or request a new code.",
+    "otpGroupAriaLabel": "6-digit verification code",
+    "otpDigitAriaLabel": "Verification code digit {{index}}",
+    "defaultExpiryNotice": "Your code expires in 10 minutes.",
+    "expiresInPrefix": "Code expires in",
+    "codeExpired": "Code expired. Request a new one.",
+    "incompleteOtpError": "Enter all six digits of your verification code.",
+    "verifyBtn": "Verify Email",
+    "verifying": "Verifying...",
+    "verifyFallbackError": "We couldn't verify that code. Please try again.",
+    "didNotReceive": "Didn't receive the code?",
+    "resendBtn": "Resend OTP",
+    "sending": "Sending...",
+    "resendIn": "Resend in {{time}}",
+    "resendSuccess": "A new code has been requested. Check your inbox.",
+    "resendFallbackError": "We couldn't send a new code. Please try again.",
+    "backToSignup": "Back to signup",
+    "verifiedTitle": "Email Verified Successfully!",
+    "verifiedDesc": "Your GovtQuest account is now ready. You can log in and start your journey.",
+    "continueToLogin": "Continue to Login"
+  },
+  "passwordReset": {
+    "common": {
+      "backToLogin": "Back to login"
+    },
+    "layout": {
+      "defaultSectionLabel": "ACCOUNT RECOVERY",
+      "brandPanelAriaLabel": "GovtQuest account recovery",
+      "formPanelAriaLabel": "Password recovery form",
+      "headlineLead": "Your next chapter",
+      "headlineAccent": "is within reach.",
+      "description": "Keep your GovtQuest account secure and get back to preparing for the opportunities ahead.",
+      "assuranceLabel": "A secure way back",
+      "assuranceTitle": "Your account, protected at every step.",
+      "assuranceDesc": "We verify your email before a password can be changed.",
+      "assuranceLink": "Continue securely",
+      "footnote": "A more confident way to prepare for what comes next.",
+      "bottomNote": "Your progress deserves a place to grow"
+    },
+    "forgot": {
+      "pageTitle": "Forgot your password? | GovtQuest",
+      "kicker": "SECURE PASSWORD RESET",
+      "title": "Forgot Your Password?",
+      "subtitle": "We’ll email you a one-time code so you can securely choose a new password.",
+      "emailLabel": "Email address",
+      "emailHint": "Use the email address linked to your account.",
+      "submitBtn": "Send OTP",
+      "submitting": "Sending code…",
+      "fallbackError": "We couldn't start password recovery. Please try again."
+    },
+    "verifyOtp": {
+      "pageTitle": "Verify reset code | GovtQuest",
+      "sectionLabel": "EMAIL VERIFICATION",
+      "kicker": "ONE MORE SECURITY CHECK",
+      "title": "Verify your email",
+      "subtitle": "If this address is linked to an account, a 6-digit code has been sent to <strongEmail>{{email}}</strongEmail>.",
+      "codeLabel": "6-digit verification code",
+      "digitAriaLabel": "Digit {{index}} of {{total}}",
+      "checkingExpiration": "Checking code expiration…",
+      "expiresIn": "Code expires in <strongTime>{{time}}</strongTime>",
+      "expired": "This code has expired. Request a new one to continue.",
+      "verifyBtn": "Verify code",
+      "verifying": "Verifying…",
+      "verifyFallbackError": "We couldn't verify that code. Please try again.",
+      "didNotReceive": "Didn’t receive an email?",
+      "resendBtn": "Resend OTP",
+      "sending": "Sending…",
+      "resendIn": "Resend code in {{time}}",
+      "resendFallbackError": "We couldn't request another code. Please try again.",
+      "changeEmail": "Change email address"
+    },
+    "reset": {
+      "pageTitle": "Create a new password | GovtQuest",
+      "sectionLabel": "CHOOSE A NEW PASSWORD",
+      "kicker": "YOUR ACCOUNT, YOURS AGAIN",
+      "title": "Create a new password",
+      "subtitle": "Choose a strong password you haven’t used on GovtQuest before.",
+      "newPasswordLabel": "New password",
+      "newPasswordPlaceholder": "Create a strong password",
+      "showNewPassword": "Show new password",
+      "hideNewPassword": "Hide new password",
+      "confirmPasswordLabel": "Confirm new password",
+      "showConfirmPassword": "Show confirmation password",
+      "hideConfirmPassword": "Hide confirmation password",
+      "strengthIdle": "Password strength",
+      "strengthWeak": "Needs work",
+      "strengthMedium": "Getting stronger",
+      "strengthStrong": "Strong password",
+      "passwordsMatch": "Passwords match.",
+      "requestNewCode": "Request a new reset code",
+      "submitBtn": "Reset Password",
+      "submitting": "Resetting password…",
+      "successToast": "Your password has been reset. You can now sign in.",
+      "fallbackError": "We couldn't reset your password. Please try again."
+    }
+  },
+  "validation": {
+    "EMAIL_INVALID": "Enter a valid email address.",
+    "NAME_LENGTH": "Name must be between 2 and 100 characters.",
+    "OTP_INVALID_FORMAT": "Enter the six-digit code.",
+    "RESET_TOKEN_INVALID": "Verify your email before resetting the password.",
+    "PASSWORD_REQUIRED": "Password is required.",
+    "PASSWORD_MIN_LENGTH": "Password must be at least 8 characters.",
+    "PASSWORD_MAX_BYTES": "Password must be 72 bytes or fewer.",
+    "PASSWORD_UPPERCASE_REQUIRED": "Add at least one uppercase letter.",
+    "PASSWORD_LOWERCASE_REQUIRED": "Add at least one lowercase letter.",
+    "PASSWORD_DIGIT_REQUIRED": "Add at least one number.",
+    "PASSWORD_SPECIAL_REQUIRED": "Add at least one special character.",
+    "PASSWORD_INVALID_CHARS": "Password cannot contain control characters.",
+    "CONFIRM_PASSWORD_REQUIRED": "Confirm your password.",
+    "PASSWORDS_DO_NOT_MATCH": "Passwords do not match.",
+    "CONTACT_NAME_LENGTH": "Name must be between 2 and 100 characters.",
+    "CONTACT_SUBJECT_LENGTH": "Subject must be between 2 and 150 characters.",
+    "CONTACT_MESSAGE_MIN": "Message must be at least 10 characters.",
+    "CONTACT_MESSAGE_MAX": "Message must be 2000 characters or fewer.",
+    "UNKNOWN_FIELD": "Unexpected field in request.",
+    "INVALID_INPUT": "Input contains unsupported characters."
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "EMAIL_NOT_VERIFIED": "Verify your email before logging in.",
+    "EMAIL_ALREADY_REGISTERED": "An account with this email already exists.",
+    "INVALID_VERIFICATION": "This verification code is invalid or has expired.",
+    "OTP_EXPIRED": "This code has expired. Request a new verification code.",
+    "OTP_ATTEMPTS_EXCEEDED": "Too many incorrect codes. Request a new verification code.",
+    "INVALID_OTP": "The verification code is incorrect. Please try again.",
+    "OTP_RESEND_COOLDOWN": "Please wait before requesting another code.",
+    "OTP_RESEND_LIMIT": "You have requested too many codes. Try again later.",
+    "EMAIL_DELIVERY_FAILED": "We could not send the email right now. Please try again.",
+    "EMAIL_NOT_CONFIGURED": "Email delivery is not available right now.",
+    "RESET_OTP_INVALID": "The code is invalid or has expired. Request a new code to continue.",
+    "INVALID_RESET_AUTHORIZATION": "Your password reset session is invalid. Request a new code.",
+    "RESET_AUTHORIZATION_EXPIRED": "Your password reset session has expired. Request a new code.",
+    "SIGNUP_RATE_LIMITED": "Too many signup attempts. Please try again later.",
+    "VERIFY_RATE_LIMITED": "Too many verification attempts. Please try again later.",
+    "RESEND_RATE_LIMITED": "Too many code requests. Please try again later.",
+    "LOGIN_RATE_LIMITED": "Too many login attempts. Please try again later.",
+    "ME_RATE_LIMITED": "Too many profile requests. Please try again later.",
+    "PASSWORD_RESET_RATE_LIMITED": "Too many password reset requests. Please try again later.",
+    "PASSWORD_RESET_VERIFY_RATE_LIMITED": "Too many reset code attempts. Please try again later.",
+    "PASSWORD_RESET_RESEND_RATE_LIMITED": "Too many reset code requests. Please try again later.",
+    "PASSWORD_RESET_SUBMIT_RATE_LIMITED": "Too many password reset attempts. Please try again later.",
+    "CONTACT_RATE_LIMITED": "Too many contact submissions. Please try again later.",
+    "CONTACT_DELIVERY_FAILED": "We could not send your message right now. Please try again later.",
+    "VALIDATION_ERROR": "Please check your input and try again.",
+    "INVALID_JSON": "Invalid request format. Please try again.",
+    "PAYLOAD_TOO_LARGE": "The submitted request is too large.",
+    "AUTHENTICATION_REQUIRED": "Please log in to continue.",
+    "INVALID_TOKEN": "Your session is invalid or has expired.",
+    "REQUEST_TIMEOUT": "The request timed out. Please try again.",
+    "NETWORK_ERROR": "We couldn't reach the server. Check your connection and try again.",
+    "UNKNOWN_ERROR": "Something went wrong. Please try again."
   },
   "dashboard": {
+    "pageTitle": "Dashboard | GovtQuest",
     "navigation": "Navigation",
     "header": {
       "openNavigation": "Open navigation",
@@ -108,10 +315,12 @@
       "profile": "My profile"
     },
     "nav": {
+      "home":"Home",
       "notifications": "Notifications",
       "eligibility": "Eligibility Checker",
       "studyMaterial": "Study Material",
       "savedExams": "Saved Exams",
+      "roadmap":"Roadmap",
       "profile": "My Profile",
       "settings": "Settings",
       "logout": "Logout"
@@ -119,7 +328,12 @@
     "ticker": {
       "label": "Live updates",
       "live": "Live",
-      "separator": "•"
+      "separator": "•",
+      "items": {
+        "tnpscGroup4": "TNPSC Group 4 notification released",
+        "applicationsOpen": "Applications are now open",
+        "upscAdmitCard": "UPSC Civil Services admit card is available"
+      }
     },
     "welcome": {
       "caption": "GovtQuest Aspirant Portal",
@@ -130,13 +344,15 @@
       "label": "Search the dashboard",
       "placeholder": "Search government exams, syllabus, notes...",
       "results": "Search Results",
-      "query": "Showing results for “{{query}}”"
+      "query": "Showing results for “{{query}}”",
+      "emptyResults": "No matching results found for “{{query}}” yet.",
+      "emptyQuery": "Enter a keyword in the search bar to find exams, syllabus, or notes."
     },
     "statsLabel": "Dashboard overview",
     "stat": {
       "savedExams": { "title": "Saved Exams", "subtitle": "Tracked targets" },
       "examCalendar": { "title": "Exam Calendar", "subtitle": "Upcoming dates" },
-      "studyMaterial": { "title": "Study Material", "subtitle": "Downloaded PDFs" },
+      "studyMaterial": { "title": "Study Material", "subtitle": "View PDFs" },
       "eligibility": { "title": "Eligibility Checker", "subtitle": "Find matching posts" }
     },
     "section": { "viewAll": "View All" },
@@ -162,6 +378,30 @@
       "description": "Please try again in a moment.",
       "retry": "Try again"
     },
-    "placeholder": { "description": "This section is coming soon." }
+    "placeholder": {
+      "comingSoon": "Coming Soon",
+      "description": "This section is coming soon."
+    },
+    "profile": {
+      "nameLabel": "Full Name",
+      "emailLabel": "Email Address",
+      "statusLabel": "Account Status",
+      "verified": "Verified",
+      "unverified": "Pending verification"
+    }
+  },
+  "notFound": {
+    "pageTitle": "Page Not Found | GovtQuest",
+    "eyebrow": "404 — PAGE NOT FOUND",
+    "title": "Page not found",
+    "message": "The page you are looking for doesn't exist or may have been moved.",
+    "toHome": "Go to Home",
+    "toDashboard": "Go to Dashboard"
+  },
+  "featurePage": {
+    "backToHome": "← Back to Home",
+    "notFoundTitle": "Module not found",
+    "notFoundDesc": "The requested feature section is unavailable right now.",
+    "comingSoonNotice": "This is a protected area. Content for this module will be added in the next phase."
   }
 }

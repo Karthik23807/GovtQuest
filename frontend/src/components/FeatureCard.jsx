@@ -1,25 +1,26 @@
 // FeatureCard.jsx
 import { useTranslation } from "react-i18next";
+import "../styles/feature-card.css";
 
 export default function FeatureCard({ feature }) {
   const { t } = useTranslation();
   const Icon = feature.icon;
 
   return (
-    <div className="rounded-3xl bg-surface p-8 shadow-sm ring-1 ring-border hover:-translate-y-1 transition duration-300">
+    <div className="feature-card">
       {/* Assuming your feature object has an icon */}
       {Icon && (
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky/10 text-sky">
+        <span className="feature-card__icon">
           <Icon size={24} />
         </span>
       )}
 
-      <h3 className="mt-4 font-display text-xl font-bold text-ink">
+      <h3 className="feature-card__title">
         {/* ✅ Translating the title using the key from your data file */}
         {t(feature.titleKey || feature.title)}
       </h3>
       
-      <p className="mt-2 text-muted">
+      <p className="feature-card__description">
         {/* ✅ Translating the description using the key from your data file */}
         {t(feature.descKey || feature.description)}
       </p>

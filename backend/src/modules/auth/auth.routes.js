@@ -16,6 +16,13 @@ const {
 
 const router = express.Router();
 
+router.get('/csrf-token', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  code: 'CSRF_RATE_LIMITED',
+  message: 'Too many token requests. Please try again later.',
+}), controller.csrfToken);
+
 router.post('/signup', rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -50,6 +57,13 @@ router.get('/me', rateLimit({
   code: 'ME_RATE_LIMITED',
   message: 'Too many profile requests. Please try again later.',
 }), authenticate, controller.me);
+
+router.post('/logout', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  code: 'LOGOUT_RATE_LIMITED',
+  message: 'Too many logout requests. Please try again later.',
+}), controller.logout);
 
 router.post('/forgot-password', rateLimit({
   windowMs: 15 * 60 * 1000,

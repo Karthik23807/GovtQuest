@@ -1,0 +1,21 @@
+.auth-form--signup { gap: 18px; }
+.auth-signup__title { font-family: var(--font-display); font-weight: 800; line-height: calc(2.25 / 1.875); }
+.auth-signup__fields > :not(:last-child) { margin-bottom: 1rem; }
+.auth-signup__switch-link { color: var(--color-sky); font-weight: 700; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.auth-signup__switch-link:hover { color: var(--color-electric); text-decoration: underline; }
+.auth-password-requirements--compact {
+  margin-top: 8px;
+  gap: 5px 10px;
+}
+.auth-password-requirements--compact li {
+  font-size: 10px;
+}
+.auth-password-requirements--compact li > span {
+  width: 13px;
+  height: 13px;
+}
+.auth-prototype-shell--signup .auth-form--signup > .auth-signup__fields { display: grid; gap: 10px; }
+
+@media (max-width: 560px) {
+  .auth-form--signup { gap: 16px; }
+}

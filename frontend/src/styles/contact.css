@@ -1,0 +1,179 @@
+.contact {
+  padding-top: 6rem;
+  padding-bottom: 6rem;
+  background-color: #0f1724;
+}
+.contact__container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.contact__intro {
+  max-width: 42rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.contact__title {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: calc(2.25 / 1.875);
+}
+.contact__subtitle {
+  margin-top: 1rem;
+  color: var(--color-muted);
+}
+.contact__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  margin-top: 3.5rem;
+}
+.contact__details > :not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+.contact__detail {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background-color: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+.contact__detail-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.75rem;
+  color: var(--color-sky);
+  background-color: color-mix(in oklab, var(--color-sky) 10%, transparent);
+}
+.contact__detail-label {
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: calc(1.25 / 0.875);
+  overflow-wrap: anywhere;
+}
+.contact__form {
+  min-width: 0;
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  background-color: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+.contact__form > :not(:last-child) {
+  margin-bottom: 1rem;
+}
+.contact__honeypot {
+  clip-path: inset(50%);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border-width: 0;
+}
+.contact__label {
+  display: block;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: calc(1.25 / 0.875);
+}
+.contact__input {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  outline: none;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  color: var(--color-ink);
+  background-color: #0b0f17;
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+}
+.contact__input:focus {
+  border-color: var(--color-sky);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-sky) 20%, transparent);
+}
+.contact__error {
+  margin-top: 0.25rem;
+  color: var(--color-red-400);
+  font-size: 0.75rem;
+  line-height: calc(1 / 0.75);
+}
+.contact__alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+}
+.contact__alert--success {
+  color: var(--color-sky);
+  border-color: color-mix(in oklab, var(--color-sky) 30%, transparent);
+  background-color: color-mix(in oklab, var(--color-sky) 10%, transparent);
+}
+.contact__alert--error {
+  color: var(--color-red-300);
+  border-color: color-mix(in oklab, var(--color-red-400) 30%, transparent);
+  background-color: color-mix(in oklab, var(--color-red-500) 10%, transparent);
+}
+.contact__alert-icon {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+.contact__submit {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  color: var(--color-bg);
+  background-color: var(--color-sky);
+  font-weight: 600;
+  transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.contact__submit:hover {
+  background-color: var(--color-electric);
+}
+.contact__submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+@media (min-width: 40rem) {
+  .contact__title {
+    font-size: 2.25rem;
+    line-height: calc(2.5 / 2.25);
+  }
+  .contact__form {
+    padding: 1.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .contact__container {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 64rem) {
+  .contact__content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

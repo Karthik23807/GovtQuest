@@ -1,22 +1,33 @@
-const jwt = require('jsonwebtoken');
 const ApiError = require('../utils/api-error');
+const authRepository = require('../modules/auth/auth.repository');
+const { verifyAccessToken } = require('../modules/auth/auth.tokens');
+const { getSessionCookieName, parseCookies } = require('../utils/cookies');
 
-module.exports = function authenticate(req, res, next) {
-  const [scheme, token] = String(req.headers.authorization || '').split(' ');
-  if (scheme !== 'Bearer' || !token) {
+module.exports = async function authenticate(req, res, next) {
+  const cookies = parseCookies(req.headers.cookie);
+  const token = cookies[getSessionCookieName()];
+  if (!token) {
     return next(new ApiError(401, 'AUTHENTICATION_REQUIRED', 'Please log in to continue.'));
   }
 
+  let claims;
   try {
-    const secret = process.env.JWT_SECRET;
-    if (!secret || secret.length < 32) {
-      return next(new ApiError(503, 'AUTH_NOT_CONFIGURED', 'Authentication is not configured on the server.'));
+    claims = verifyAccessToken(token);
+  } catch (error) {
+    return next(error);
+  }
+
+  try {
+    const user = await authRepository.findUserAuthById(claims.userId);
+    if (!user || !user.isEmailVerified || claims.tokenVersion !== user.tokenVersion) {
+      return next(new ApiError(401, 'INVALID_TOKEN', 'Your session is invalid or has expired.'));
     }
-    const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
-    if (typeof payload.sub !== 'string' || !payload.sub.trim()) throw new Error('Missing subject');
-    req.auth = { userId: payload.sub };
+    req.auth = { userId: user.id, tokenVersion: user.tokenVersion };
     return next();
-  } catch {
-    return next(new ApiError(401, 'INVALID_TOKEN', 'Your session is invalid or has expired.'));
+  } catch (error) {
+    if (error?.code === 'P2023') {
+      return next(new ApiError(401, 'INVALID_TOKEN', 'Your session is invalid or has expired.'));
+    }
+    return next(error);
   }
 };

@@ -1,0 +1,11 @@
+.feature-page { min-height: 100vh; padding: 8rem 1rem 5rem; background-color: var(--color-bg); }
+.feature-page__container { max-width: 56rem; margin-inline: auto; }
+.feature-page__back { color: var(--color-royal); font-size: .875rem; font-weight: 600; line-height: calc(1.25 / .875); }
+.feature-page__back:hover { text-decoration: underline; }
+.feature-page__card { margin-top: 1.5rem; padding: 2rem; border-radius: 1.5rem; background-color: var(--color-surface-container-low); box-shadow: 0 0 0 1px var(--color-border), 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
+.feature-page__icon { display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 1rem; color: var(--color-navy); background-image: linear-gradient(to bottom right, var(--color-royal), var(--color-electric)); }
+.feature-page__title { color: var(--color-ink); font-family: var(--font-display); font-size: 1.875rem; font-weight: 800; line-height: calc(2.25 / 1.875); }
+.feature-page__title--with-icon { margin-top: 1.25rem; }
+.feature-page__description { margin-top: .75rem; color: var(--color-muted); }
+.feature-page__notice { margin-top: 1.5rem; padding: 1rem; border-radius: 1rem; color: var(--color-muted); background-color: var(--color-lightblue); font-size: .875rem; line-height: calc(1.25 / .875); box-shadow: 0 0 0 1px var(--color-border); }
+@media (min-width: 48rem) { .feature-page { padding-inline: 2rem; } }

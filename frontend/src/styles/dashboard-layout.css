@@ -1,0 +1,11 @@
+.dashboard-layout { min-height: 100vh; color: var(--color-on-surface); background-color: var(--color-surface); font-family: var(--font-sans); }
+.dashboard-layout__backdrop { position: fixed; z-index: 40; inset: 0; background-color: color-mix(in oklab, var(--color-surface-container-lowest) 80%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .3s cubic-bezier(.4, 0, .2, 1); }
+.dashboard-layout__backdrop--open { opacity: 1; }
+.dashboard-layout__backdrop--closed { pointer-events: none; opacity: 0; }
+.dashboard-layout__body { display: flex; min-height: 100vh; padding-top: 4rem; }
+.dashboard-layout__content { min-width: 0; flex: 1; padding: 1.5rem 1rem; }
+.dashboard-layout__content-inner { width: 100%; max-width: 72rem; margin-inline: auto; }
+@media (min-width: 64rem) {
+  .dashboard-layout__backdrop { display: none; }
+  .dashboard-layout__content { padding: 2rem var(--spacing-margin); }
+}

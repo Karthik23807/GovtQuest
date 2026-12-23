@@ -26,12 +26,26 @@ require.cache[repositoryPath] = {
         error.code = 'P2002';
         throw error;
       }
-      const user = { id: String(nextId++), ...data, createdAt: new Date(), updatedAt: new Date() };
+      const user = { id: String(nextId++), tokenVersion: 0, ...data, createdAt: new Date(), updatedAt: new Date() };
       users.set(user.email, user);
       return user;
     },
     async findUserByEmail(email) {
       return users.get(email) || null;
+    },
+    async findUserById(id) {
+      return [...users.values()].find((candidate) => candidate.id === id) || null;
+    },
+    async findUserAuthById(id) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      if (!user) return null;
+      return { id: user.id, isEmailVerified: user.isEmailVerified, tokenVersion: user.tokenVersion };
+    },
+    async incrementTokenVersion(id) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      if (!user) throw new Error('Test user not found');
+      user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+      return { id: user.id, tokenVersion: user.tokenVersion };
     },
     async updateUser(id, data) {
       const user = [...users.values()].find((candidate) => candidate.id === id);
@@ -87,7 +101,12 @@ require.cache[repositoryPath] = {
       const user = [...users.values()].find((candidate) => candidate.id === userId);
       if (!user) return false;
       resetSessions.delete(userId);
-      Object.assign(user, { password: passwordHash, passwordResetToken: null, passwordResetExpires: null });
+      Object.assign(user, {
+        password: passwordHash,
+        passwordResetToken: null,
+        passwordResetExpires: null,
+        tokenVersion: (user.tokenVersion ?? 0) + 1,
+      });
       return true;
     },
   },
@@ -106,6 +125,7 @@ require.cache[emailServicePath] = {
   },
 };
 
+process.env.NODE_ENV = 'development';
 process.env.JWT_SECRET = 'test-only-secret-with-at-least-32-characters';
 const tokenPath = require.resolve('../src/modules/auth/auth.tokens');
 const tokens = require(tokenPath);
@@ -113,13 +133,62 @@ tokens.generateOtp = () => String(nextOtp++).padStart(6, '0');
 
 const app = require('../src/app');
 
-async function post(baseUrl, path, body) {
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return { status: response.status, body: await response.json() };
+function applySetCookies(jar, setCookies) {
+  for (const raw of setCookies) {
+    const [pair, ...attributes] = raw.split(';');
+    const eqIndex = pair.indexOf('=');
+    if (eqIndex <= 0) continue;
+    const name = pair.slice(0, eqIndex).trim();
+    const value = decodeURIComponent(pair.slice(eqIndex + 1).trim());
+    const hasPastExpires = attributes.some((attr) => /^expires=.*1970/i.test(attr.trim()));
+    if (!value || hasPastExpires) {
+      jar.delete(name);
+    } else {
+      jar.set(name, value);
+    }
+  }
+}
+
+function formatCookieHeader(jar) {
+  return [...jar.entries()].map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join('; ');
+}
+
+function createClient(baseUrl) {
+  const jar = new Map();
+
+  async function ensureCsrf() {
+    let token = jar.get('gq_csrf');
+    if (token) return token;
+    const response = await fetch(`${baseUrl}/api/auth/csrf-token`);
+    applySetCookies(jar, response.headers.getSetCookie());
+    token = jar.get('gq_csrf');
+    return token;
+  }
+
+  return {
+    jar,
+    async post(path, body) {
+      const csrfToken = await ensureCsrf();
+      const response = await fetch(`${baseUrl}${path}`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-csrf-token': csrfToken,
+          cookie: formatCookieHeader(jar),
+        },
+        body: JSON.stringify(body),
+      });
+      applySetCookies(jar, response.headers.getSetCookie());
+      return { status: response.status, body: await response.json() };
+    },
+    async get(path, customCookie) {
+      const response = await fetch(`${baseUrl}${path}`, {
+        headers: { cookie: customCookie ?? formatCookieHeader(jar) },
+      });
+      applySetCookies(jar, response.headers.getSetCookie());
+      return { status: response.status, body: await response.json() };
+    },
+  };
 }
 
 test('password reset OTP, resend, authorization, one-time password change, and login flow', async (t) => {
@@ -131,6 +200,8 @@ test('password reset OTP, resend, authorization, one-time password change, and l
 
   const address = server.address();
   const baseUrl = `http://127.0.0.1:${address.port}`;
+  const client = createClient(baseUrl);
+  const victimClient = createClient(baseUrl);
   const originalPassword = 'OriginalPassword1!';
   const user = {
     id: 'user-reset',
@@ -138,12 +209,13 @@ test('password reset OTP, resend, authorization, one-time password change, and l
     email: 'reset@example.com',
     password: await bcrypt.hash(originalPassword, 4),
     isEmailVerified: true,
+    tokenVersion: 0,
     passwordResetToken: 'legacy-token',
     passwordResetExpires: new Date(Date.now() + 60_000),
   };
   users.set(user.email, user);
   const victimPassword = await bcrypt.hash('VictimPassword1!', 4);
-  const victim = { id: 'user-victim', name: 'Other User', email: 'other@example.com', password: victimPassword, isEmailVerified: true };
+  const victim = { id: 'user-victim', name: 'Other User', email: 'other@example.com', password: victimPassword, isEmailVerified: true, tokenVersion: 0 };
   users.set(victim.email, victim);
   const limitedUser = {
     id: 'user-limited',
@@ -151,25 +223,26 @@ test('password reset OTP, resend, authorization, one-time password change, and l
     email: 'limited-reset@example.com',
     password: await bcrypt.hash('OriginalPassword1!', 4),
     isEmailVerified: true,
+    tokenVersion: 0,
   };
   users.set(limitedUser.email, limitedUser);
 
-  const invalidEmail = await post(baseUrl, '/api/auth/forgot-password', { email: 'not-an-email' });
+  const invalidEmail = await client.post('/api/auth/forgot-password', { email: 'not-an-email' });
   assert.equal(invalidEmail.status, 400);
   assert.equal(invalidEmail.body.error.code, 'VALIDATION_ERROR');
 
-  const unknown = await post(baseUrl, '/api/auth/forgot-password', { email: 'missing@example.com' });
+  const unknown = await client.post('/api/auth/forgot-password', { email: 'missing@example.com' });
   assert.equal(unknown.status, 200);
   assert.match(unknown.body.data.message, /If an account exists/i);
   assert.equal(sentCodes.length, 0);
-  const unknownCodeCheck = await post(baseUrl, '/api/auth/verify-reset-otp', {
+  const unknownCodeCheck = await client.post('/api/auth/verify-reset-otp', {
     email: 'missing@example.com',
     otp: '123456',
   });
   assert.equal(unknownCodeCheck.status, 400);
   assert.equal(unknownCodeCheck.body.error.code, 'RESET_OTP_INVALID');
 
-  const requested = await post(baseUrl, '/api/auth/forgot-password', { email: user.email });
+  const requested = await client.post('/api/auth/forgot-password', { email: user.email });
   assert.equal(requested.status, 200);
   assert.equal(requested.body.data.message, unknown.body.data.message);
   assert.equal(JSON.stringify(requested.body).includes(sentCodes[0].otp), false);
@@ -177,24 +250,24 @@ test('password reset OTP, resend, authorization, one-time password change, and l
   assert.notEqual(session.otpHash, sentCodes[0].otp);
   assert.ok(session.otpExpiresAt > new Date());
 
-  const suppressed = await post(baseUrl, '/api/auth/resend-reset-otp', { email: user.email });
+  const suppressed = await client.post('/api/auth/resend-reset-otp', { email: user.email });
   assert.equal(suppressed.status, 200);
   assert.equal(suppressed.body.data.message, requested.body.data.message);
   assert.equal(sentCodes.length, 1);
 
-  const incorrect = await post(baseUrl, '/api/auth/verify-reset-otp', { email: user.email, otp: '000000' });
+  const incorrect = await client.post('/api/auth/verify-reset-otp', { email: user.email, otp: '000000' });
   assert.equal(incorrect.status, 400);
   assert.equal(incorrect.body.error.code, 'RESET_OTP_INVALID');
   assert.equal(incorrect.body.error.message, unknownCodeCheck.body.error.message);
   assert.equal(session.otpAttempts, 1);
 
   session.lastSentAt = new Date(Date.now() - 61_000);
-  const resent = await post(baseUrl, '/api/auth/resend-reset-otp', { email: user.email });
+  const resent = await client.post('/api/auth/resend-reset-otp', { email: user.email });
   assert.equal(resent.status, 200);
   assert.equal(sentCodes.length, 2);
   assert.equal(session.otpAttempts, 0);
   session.otpExpiresAt = new Date(Date.now() - 1);
-  const expired = await post(baseUrl, '/api/auth/verify-reset-otp', { email: user.email, otp: sentCodes.at(-1).otp });
+  const expired = await client.post('/api/auth/verify-reset-otp', { email: user.email, otp: sentCodes.at(-1).otp });
   assert.equal(expired.status, 400);
   assert.equal(expired.body.error.code, 'RESET_OTP_INVALID');
   assert.match(expired.body.error.message, /invalid or has expired/i);
@@ -202,40 +275,50 @@ test('password reset OTP, resend, authorization, one-time password change, and l
 
   for (let resend = 0; resend < 3; resend += 1) {
     session.lastSentAt = new Date(Date.now() - 61_000);
-    const response = await post(baseUrl, '/api/auth/resend-reset-otp', { email: user.email });
+    const response = await client.post('/api/auth/resend-reset-otp', { email: user.email });
     assert.equal(response.status, 200);
   }
   assert.equal(session.resends, 4);
   session.lastSentAt = new Date(Date.now() - 61_000);
-  const fifthResend = await post(baseUrl, '/api/auth/resend-reset-otp', { email: user.email });
+  const fifthResend = await client.post('/api/auth/resend-reset-otp', { email: user.email });
   assert.equal(fifthResend.status, 200);
   assert.equal(session.resends, 5);
   const sentAfterMaximum = sentCodes.length;
   session.lastSentAt = new Date(Date.now() - 61_000);
-  const overResendLimit = await post(baseUrl, '/api/auth/resend-reset-otp', { email: user.email });
+  const overResendLimit = await client.post('/api/auth/resend-reset-otp', { email: user.email });
   assert.equal(overResendLimit.status, 200);
   assert.equal(sentCodes.length, sentAfterMaximum);
 
   const code = sentCodes.at(-1).otp;
-  const verified = await post(baseUrl, '/api/auth/verify-reset-otp', { email: user.email, otp: code });
+  const verified = await client.post('/api/auth/verify-reset-otp', { email: user.email, otp: code });
   assert.equal(verified.status, 200);
   const resetToken = verified.body.data.resetAuthorizationToken;
   assert.ok(resetToken);
   assert.equal(JSON.stringify(verified.body).includes(session.resetTokenHash), false);
   assert.equal(session.otpHash, null);
 
-  const reusedOtp = await post(baseUrl, '/api/auth/verify-reset-otp', { email: user.email, otp: code });
+  const reusedOtp = await client.post('/api/auth/verify-reset-otp', { email: user.email, otp: code });
   assert.equal(reusedOtp.status, 400);
-  const invalidAuthorization = await post(baseUrl, '/api/auth/reset-password', {
+  const invalidAuthorization = await client.post('/api/auth/reset-password', {
     resetToken: 'x'.repeat(43), password: 'NewPassword2!',
   });
   assert.equal(invalidAuthorization.status, 401);
-  const weakPassword = await post(baseUrl, '/api/auth/reset-password', {
+  const weakPassword = await client.post('/api/auth/reset-password', {
     resetToken, password: 'weakpassword',
   });
   assert.equal(weakPassword.status, 400);
 
-  const reset = await post(baseUrl, '/api/auth/reset-password', {
+  const preResetLogin = await client.post('/api/auth/login', { email: user.email, password: originalPassword });
+  assert.equal(preResetLogin.status, 200);
+  assert.equal(preResetLogin.body.data.token, undefined);
+  const preResetCookie = `gq_session=${encodeURIComponent(client.jar.get('gq_session'))}`;
+  assert.equal((await client.get('/api/auth/me', preResetCookie)).status, 200);
+
+  const victimLogin = await victimClient.post('/api/auth/login', { email: victim.email, password: 'VictimPassword1!' });
+  assert.equal(victimLogin.status, 200);
+  assert.equal((await victimClient.get('/api/auth/me')).status, 200);
+
+  const reset = await client.post('/api/auth/reset-password', {
     resetToken,
     password: 'NewPassword2!',
     email: victim.email,
@@ -244,23 +327,30 @@ test('password reset OTP, resend, authorization, one-time password change, and l
   assert.equal(await bcrypt.compare('NewPassword2!', user.password), true);
   assert.equal(await bcrypt.compare(originalPassword, user.password), false);
   assert.equal(user.passwordResetToken, null);
+  assert.equal(user.tokenVersion, 1);
   assert.equal(resetSessions.has(user.id), false);
   assert.equal(victim.password, victimPassword);
 
-  const reusedToken = await post(baseUrl, '/api/auth/reset-password', {
+  const revokedAfterReset = await client.get('/api/auth/me', preResetCookie);
+  assert.equal(revokedAfterReset.status, 401);
+  assert.equal(revokedAfterReset.body.error.code, 'INVALID_TOKEN');
+  assert.equal((await victimClient.get('/api/auth/me')).status, 200);
+
+  const reusedToken = await client.post('/api/auth/reset-password', {
     resetToken, password: 'AnotherPassword3!',
   });
   assert.equal(reusedToken.status, 401);
 
-  const oldLogin = await post(baseUrl, '/api/auth/login', { email: user.email, password: originalPassword });
+  const oldLogin = await client.post('/api/auth/login', { email: user.email, password: originalPassword });
   assert.equal(oldLogin.status, 401);
-  const newLogin = await post(baseUrl, '/api/auth/login', { email: user.email, password: 'NewPassword2!' });
+  const newLogin = await client.post('/api/auth/login', { email: user.email, password: 'NewPassword2!' });
   assert.equal(newLogin.status, 200);
+  assert.equal((await client.get('/api/auth/me')).status, 200);
 
-  await post(baseUrl, '/api/auth/forgot-password', { email: limitedUser.email });
+  await client.post('/api/auth/forgot-password', { email: limitedUser.email });
   const limitedSession = resetSessions.get(limitedUser.id);
   for (let attempt = 1; attempt <= 5; attempt += 1) {
-    const incorrectCode = await post(baseUrl, '/api/auth/verify-reset-otp', {
+    const incorrectCode = await client.post('/api/auth/verify-reset-otp', {
       email: limitedUser.email,
       otp: '999999',
     });
@@ -271,11 +361,11 @@ test('password reset OTP, resend, authorization, one-time password change, and l
   assert.equal(limitedSession.otpHash, null);
 
   for (let request = 0; request < 6; request += 1) {
-    const response = await post(baseUrl, '/api/auth/forgot-password', { email: `unknown-${request}@example.com` });
+    const response = await client.post('/api/auth/forgot-password', { email: `unknown-${request}@example.com` });
     assert.equal(response.status, 200);
     assert.equal(response.body.data.message, unknown.body.data.message);
   }
-  const rateLimited = await post(baseUrl, '/api/auth/forgot-password', { email: 'another-missing@example.com' });
+  const rateLimited = await client.post('/api/auth/forgot-password', { email: 'another-missing@example.com' });
   assert.equal(rateLimited.status, 429);
   assert.equal(rateLimited.body.error.code, 'PASSWORD_RESET_RATE_LIMITED');
 });

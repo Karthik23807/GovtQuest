@@ -1,0 +1,8 @@
+.notification-card { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-space-md); padding: var(--spacing-space-md); border: 1px solid color-mix(in oklab, var(--color-outline-variant) 30%, transparent); border-radius: var(--radius-lg); background-color: var(--color-surface-container-low); }
+.notification-card__main { display: flex; min-width: 0; align-items: flex-start; gap: var(--spacing-space-md); }
+.notification-card__icon { display: grid; width: 2.5rem; height: 2.5rem; flex-shrink: 0; place-items: center; margin-top: .125rem; border-radius: var(--radius-lg); }
+.notification-card__icon--new { color: var(--color-primary-container); background-color: color-mix(in oklab, var(--color-primary-container) 20%, transparent); }
+.notification-card__icon--default { color: var(--color-on-surface-variant); background-color: var(--color-surface-container-highest); }
+.notification-card__copy { min-width: 0; }
+.notification-card__title { overflow: hidden; color: var(--color-on-surface); font-size: var(--text-label-lg); font-weight: 500; line-height: var(--text-label-lg--line-height); text-overflow: ellipsis; white-space: nowrap; }
+.notification-card__summary { margin-top: var(--spacing-space-xs); overflow: hidden; color: var(--color-on-surface-variant); font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); text-overflow: ellipsis; white-space: nowrap; }

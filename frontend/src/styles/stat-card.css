@@ -1,0 +1,16 @@
+.stat-card { display: flex; min-width: 0; min-height: calc(var(--spacing) * 36); flex-direction: column; justify-content: space-between; gap: var(--spacing-space-md); padding: var(--spacing-space-md); border: 1px solid color-mix(in oklab, var(--color-outline-variant) 30%, transparent); border-radius: var(--radius-lg); background-color: var(--color-surface-container-low); transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke; transition-duration: .15s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+.stat-card:hover { background-color: var(--color-surface-container); }
+.stat-card:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-primary); }
+.stat-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-space-md); }
+.stat-card__tile { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: var(--radius-lg); }
+.stat-card__tile--primary { color: var(--color-primary); background-color: color-mix(in oklab, var(--color-primary) 10%, transparent); }
+.stat-card__tile--secondary { color: var(--color-secondary); background-color: color-mix(in oklab, var(--color-secondary) 10%, transparent); }
+.stat-card__tile--tertiary { color: var(--color-tertiary); background-color: color-mix(in oklab, var(--color-tertiary) 10%, transparent); }
+.stat-card__tile--primary-fixed { color: var(--color-primary-fixed); background-color: color-mix(in oklab, var(--color-primary-fixed) 10%, transparent); }
+.stat-card__count { font-size: var(--text-headline-sm); font-weight: 600; line-height: var(--text-headline-sm--line-height); }
+.stat-card__count--primary { color: var(--color-primary); }
+.stat-card__count--secondary { color: var(--color-secondary); }
+.stat-card__count--tertiary { color: var(--color-tertiary); }
+.stat-card__count--primary-fixed { color: var(--color-primary-fixed); }
+.stat-card__title { color: var(--color-on-surface); font-size: var(--text-label-lg); font-weight: 500; line-height: var(--text-label-lg--line-height); overflow-wrap: break-word; }
+.stat-card__subtitle { margin-top: var(--spacing-space-xs); color: var(--color-on-surface-variant); font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); overflow-wrap: break-word; }

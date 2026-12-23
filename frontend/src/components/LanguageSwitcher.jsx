@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Globe, Check, ChevronDown } from "lucide-react";
+import "../styles/language-switcher.css";
 
 const LANGUAGES = [
   { code: "en", label: "English", flag: "🇬🇧" },
@@ -8,18 +9,12 @@ const LANGUAGES = [
 ];
 
 export default function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
 
   const currentCode = i18n.language?.startsWith("ta") ? "ta" : "en";
   const current = LANGUAGES.find((l) => l.code === currentCode) ?? LANGUAGES[0];
-
-  // Persist language + set <html lang>
-  useEffect(() => {
-    localStorage.setItem("lang", i18n.language);
-    document.documentElement.lang = i18n.language;
-  }, [i18n.language]);
 
   // Close on outside click / Escape
   useEffect(() => {
@@ -45,37 +40,37 @@ export default function LanguageSwitcher() {
   };
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div ref={wrapperRef} className="language-switcher">
       {/* Trigger */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Change language"
-        className="group flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+        aria-label={t("common.changeLanguage")}
+        className="language-switcher__trigger"
       >
-        <Globe className="h-4 w-4 text-gold transition-transform duration-300 group-hover:rotate-12" />
-        <span className="hidden sm:inline">{current.label}</span>
-        <span className="sm:hidden">{current.flag}</span>
+        <Globe className="language-switcher__globe" />
+        <span className="language-switcher__current-label">{current.label}</span>
+        <span className="language-switcher__current-flag">{current.flag}</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-white/60 transition-transform duration-200 ${
-            open ? "rotate-180" : ""
+          className={`language-switcher__chevron${
+            open ? " language-switcher__chevron--open" : ""
           }`}
         />
       </button>
 
       {/* Dropdown */}
       <div
-        className={`absolute right-0 z-50 mt-2 w-44 origin-top-right overflow-hidden rounded-2xl border border-white/15 bg-navy/95 shadow-2xl shadow-black/30 backdrop-blur-md transition-all duration-200 ${
+        className={`language-switcher__menu ${
           open
-            ? "pointer-events-auto scale-100 opacity-100 translate-y-0"
-            : "pointer-events-none scale-95 opacity-0 -translate-y-1"
+            ? "language-switcher__menu--open"
+            : "language-switcher__menu--closed"
         }`}
         role="listbox"
-        aria-label="Select language"
+        aria-label={t("common.selectLanguage")}
       >
-        <ul className="p-1.5">
+        <ul className="language-switcher__options">
           {LANGUAGES.map((lang) => {
             const active = lang.code === currentCode;
             return (
@@ -85,19 +80,19 @@ export default function LanguageSwitcher() {
                   role="option"
                   aria-selected={active}
                   onClick={() => handleSelect(lang.code)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm transition-colors duration-150 ${
+                  className={`language-switcher__option ${
                     active
-                      ? "bg-gold/15 text-gold"
-                      : "text-white/85 hover:bg-white/10 hover:text-white"
+                      ? "language-switcher__option--active"
+                      : "language-switcher__option--inactive"
                   }`}
                 >
-                  <span className="flex items-center gap-2">
-                    <span className="text-base leading-none">{lang.flag}</span>
-                    <span className={lang.code === "ta" ? "font-tamil" : ""}>
+                  <span className="language-switcher__option-copy">
+                    <span className="language-switcher__flag">{lang.flag}</span>
+                    <span className={lang.code === "ta" ? "language-switcher__label language-switcher__label--tamil" : "language-switcher__label"}>
                       {lang.label}
                     </span>
                   </span>
-                  {active && <Check className="h-4 w-4" />}
+                  {active && <Check className="language-switcher__check" />}
                 </button>
               </li>
             );

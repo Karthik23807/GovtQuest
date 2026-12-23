@@ -1,0 +1,39 @@
+.verify-email { position: relative; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 2rem 1rem; overflow: hidden; background-color: var(--color-bg); }
+.verify-email__language { position: absolute; z-index: 20; top: 1rem; right: 1rem; }
+.verify-email__background { position: absolute; inset: 0; background-image: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-sky) 20%, transparent), var(--color-bg), var(--color-bg)); }
+.verify-email__glow { position: absolute; width: 24rem; height: 24rem; border-radius: 9999px; filter: blur(64px); }
+.verify-email__glow--top { top: -10rem; right: -10rem; background-color: color-mix(in oklab, var(--color-sky) 10%, transparent); }
+.verify-email__glow--bottom { bottom: -10rem; left: -10rem; background-color: color-mix(in oklab, var(--color-royal) 10%, transparent); }
+.verify-email__card { position: relative; z-index: 10; width: 100%; max-width: 28rem; padding: 1.75rem; border: 1px solid color-mix(in oklab, #fff 10%, transparent); border-radius: 2rem; background-color: color-mix(in oklab, var(--color-surface) 80%, transparent); text-align: center; box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.verify-email__icon { display: flex; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; margin: 0 auto 1.25rem; border-radius: 1rem; color: var(--color-sky); background-color: color-mix(in oklab, var(--color-sky) 10%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-sky) 20%, transparent); }
+.verify-email__title { color: var(--color-ink); font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: calc(2 / 1.5); }
+.verify-email__description { margin-top: .75rem; color: var(--color-muted); font-size: .875rem; line-height: 1.5rem; }
+.verify-email__address { word-break: break-all; margin-top: .75rem; color: var(--color-ink); font-size: .875rem; font-weight: 600; line-height: calc(1.25 / .875); }
+.verify-email__notice { margin-top: 1rem; padding: .75rem 1rem; border: 1px solid; border-radius: .75rem; text-align: left; font-size: .875rem; line-height: calc(1.25 / .875); }
+.verify-email__notice--info { border-color: color-mix(in oklab, var(--color-sky) 20%, transparent); color: var(--color-sky); background-color: color-mix(in oklab, var(--color-sky) 10%, transparent); }
+.verify-email__notice--warning { border-color: color-mix(in oklab, var(--color-amber-400) 20%, transparent); color: var(--color-amber-200); background-color: color-mix(in oklab, var(--color-amber-400) 10%, transparent); }
+.verify-email__form { margin-top: 1.75rem; }
+.verify-email__otp-inputs { display: grid; grid-template-columns: repeat(6, minmax(0, 2.5rem)); justify-content: center; gap: .375rem; }
+.verify-email__otp-input { width: 100%; min-width: 0; height: 3rem; outline: none; border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent); border-radius: .75rem; color: var(--color-ink); background-color: color-mix(in oklab, var(--color-bg) 70%, transparent); text-align: center; font-size: 1.125rem; font-weight: 700; line-height: calc(1.75 / 1.125); transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter; transition-timing-function: cubic-bezier(.4, 0, .2, 1); transition-duration: .15s; }
+.verify-email__otp-input:focus { border-color: var(--color-sky); box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-sky) 10%, transparent); }
+.verify-email__expiry { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 1rem; color: var(--color-muted); font-size: .875rem; line-height: calc(1.25 / .875); }
+.verify-email__expiry-icon { color: var(--color-sky); }
+.verify-email__time { color: var(--color-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.verify-email__expired { color: var(--color-amber-300); font-weight: 500; }
+.verify-email__message { margin-top: 1rem; text-align: left; font-size: .875rem; line-height: calc(1.25 / .875); }
+.verify-email__message--error { color: var(--color-red-400); }
+.verify-email__message--success { color: var(--color-sky); }
+.verify-email__submit { display: flex; width: 100%; align-items: center; justify-content: center; gap: .5rem; padding-block: .875rem; border-radius: 9999px; color: var(--color-bg); background-color: var(--color-sky); font-weight: 700; box-shadow: 0 10px 15px -3px color-mix(in oklab, var(--color-sky) 20%, transparent); transition: background-color .15s cubic-bezier(.4, 0, .2, 1); }
+.verify-email__submit--continue { margin-top: 2rem; }
+.verify-email__submit--verify { margin-top: 1.5rem; }
+.verify-email__submit:hover { background-color: var(--color-electric); }
+.verify-email__submit:hover .verify-email__submit-icon { translate: .25rem 0; }
+.verify-email__submit:disabled { cursor: not-allowed; opacity: .5; }
+.verify-email__submit-icon { transition-property: transform, translate, scale, rotate; transition-duration: .15s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+.verify-email__resend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: .5rem; row-gap: .25rem; margin-top: 1.5rem; color: var(--color-muted); font-size: .875rem; line-height: calc(1.25 / .875); }
+.verify-email__resend-button { color: var(--color-sky); font-weight: 700; transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.verify-email__resend-button:hover { color: var(--color-electric); }
+.verify-email__resend-button:disabled { cursor: not-allowed; color: var(--color-muted); }
+.verify-email__back-link { display: inline-flex; align-items: center; gap: .375rem; margin-top: 1.25rem; color: var(--color-muted); font-size: .875rem; font-weight: 500; line-height: calc(1.25 / .875); transition: color .15s cubic-bezier(.4, 0, .2, 1); }
+.verify-email__back-link:hover { color: var(--color-sky); }
+@media (min-width: 40rem) { .verify-email { padding-block: 3rem; } .verify-email__language { top: 1.5rem; right: 1.5rem; } .verify-email__card { padding: 2.25rem; } .verify-email__title { font-size: 1.875rem; line-height: calc(2.25 / 1.875); } .verify-email__otp-inputs { grid-template-columns: repeat(6, minmax(0, 3rem)); gap: .75rem; } .verify-email__otp-input { height: 3.5rem; } }
