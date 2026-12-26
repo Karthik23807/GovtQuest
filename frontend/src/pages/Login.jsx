@@ -55,7 +55,9 @@ export default function Login({ isActive }) {
     } catch (error) {
       if (error?.response?.data?.error?.code === "EMAIL_NOT_VERIFIED") {
         toast.error(getApiErrorMessage(error));
-        navigate("/verify-email", { state: { email: values.email, unverifiedLogin: true } });
+        navigate("/verify-email", {
+          state: { email: values.email, unverifiedLogin: true, password: values.password },
+        });
         return;
       }
       toast.error(getApiErrorMessage(error, t("auth.loginFallbackError")));

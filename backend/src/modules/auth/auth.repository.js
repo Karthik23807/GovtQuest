@@ -1,5 +1,13 @@
 const prisma = require('../../database/prisma');
 
+const MAX_LOGIN_RESERVATION_ATTEMPTS = 8;
+
+function computeLoginDelayMs(attemptCount, { freeAttempts, baseDelayMs, maxDelayMs }) {
+  if (attemptCount <= freeAttempts) return 0;
+  const exponent = attemptCount - freeAttempts - 1;
+  return Math.min(maxDelayMs, baseDelayMs * (2 ** exponent));
+}
+
 module.exports = {
   createUser(data) {
     return prisma.user.create({ data });
@@ -23,14 +31,149 @@ module.exports = {
       select: { id: true, tokenVersion: true },
     });
   },
+  async reserveLoginAttempt(email, {
+    now = new Date(),
+    freeAttempts,
+    baseDelayMs,
+    maxDelayMs,
+    failureWindowMs,
+  }) {
+    for (let attempt = 0; attempt < MAX_LOGIN_RESERVATION_ATTEMPTS; attempt += 1) {
+      const user = await prisma.user.findUnique({ where: { email } });
+      if (!user) {
+        return { status: 'NOT_FOUND', user: null };
+      }
+
+      if (user.loginDelayedUntil && user.loginDelayedUntil > now) {
+        return { status: 'DELAYED', user };
+      }
+
+      const streakExpired = !user.lastFailedLoginAt
+        || now.getTime() - user.lastFailedLoginAt.getTime() >= failureWindowMs;
+      const nextAttempts = (streakExpired ? 0 : user.failedLoginAttempts) + 1;
+      const delayMs = computeLoginDelayMs(nextAttempts, { freeAttempts, baseDelayMs, maxDelayMs });
+      const nextDelayedUntil = delayMs > 0 ? new Date(now.getTime() + delayMs) : null;
+
+      const claimed = await prisma.user.updateMany({
+        where: {
+          id: user.id,
+          failedLoginAttempts: user.failedLoginAttempts,
+          lastFailedLoginAt: user.lastFailedLoginAt,
+          loginDelayedUntil: user.loginDelayedUntil,
+        },
+        data: {
+          failedLoginAttempts: nextAttempts,
+          lastFailedLoginAt: now,
+          loginDelayedUntil: nextDelayedUntil,
+        },
+      });
+
+      if (claimed.count === 1) {
+        return {
+          status: 'RESERVED',
+          user,
+          reservedFailedLoginAttempts: nextAttempts,
+          reservedLastFailedLoginAt: now,
+        };
+      }
+    }
+
+    // Fail closed if extreme CAS contention persists so no unchecked guess slips through.
+    return { status: 'DELAYED', user: null };
+  },
+  async resetFailedLoginAttemptsIfCurrent({
+    id,
+    expectedFailedLoginAttempts,
+    expectedLastFailedLoginAt,
+  }) {
+    const result = await prisma.user.updateMany({
+      where: {
+        id,
+        failedLoginAttempts: expectedFailedLoginAttempts,
+        lastFailedLoginAt: expectedLastFailedLoginAt,
+      },
+      data: {
+        failedLoginAttempts: 0,
+        lastFailedLoginAt: null,
+        loginDelayedUntil: null,
+      },
+    });
+    return result.count === 1;
+  },
   updateUser(id, data) {
     return prisma.user.update({ where: { id }, data });
   },
-  async updateEmailVerificationIfCurrent({ id, emailVerificationOtp, emailVerificationAttempts, now, data }) {
+  async reclaimUnverifiedSignupIfCurrent({
+    id,
+    expectedOtp,
+    expectedExpiresAt,
+    expectedAttempts,
+    expectedLastSentAt,
+    expectedResends,
+    now,
+    otpTtlCutoff,
+    maxAttempts,
+    data,
+  }) {
     const result = await prisma.user.updateMany({
       where: {
         id,
         isEmailVerified: false,
+        emailVerificationOtp: expectedOtp,
+        emailVerificationExpiresAt: expectedExpiresAt,
+        emailVerificationAttempts: expectedAttempts,
+        emailVerificationLastSentAt: expectedLastSentAt,
+        emailVerificationResends: expectedResends,
+        OR: [
+          { emailVerificationExpiresAt: { lte: now } },
+          {
+            emailVerificationExpiresAt: null,
+            emailVerificationAttempts: { lt: maxAttempts },
+          },
+          {
+            emailVerificationExpiresAt: null,
+            emailVerificationLastSentAt: null,
+          },
+          {
+            emailVerificationExpiresAt: null,
+            emailVerificationLastSentAt: { lte: otpTtlCutoff },
+          },
+        ],
+      },
+      data,
+    });
+    return result.count === 1;
+  },
+  async clearExpiredEmailVerificationOtp({ id, password, emailVerificationOtp, now }) {
+    const result = await prisma.user.updateMany({
+      where: {
+        id,
+        isEmailVerified: false,
+        password,
+        emailVerificationOtp,
+        emailVerificationExpiresAt: { lte: now },
+      },
+      data: {
+        emailVerificationOtp: null,
+        emailVerificationExpiresAt: null,
+        emailVerificationAttempts: 0,
+      },
+    });
+    return result.count === 1;
+  },
+  async updateEmailVerificationIfCurrent({
+    id,
+    password,
+    emailVerificationOtp,
+    emailVerificationAttempts,
+    now,
+    data,
+  }) {
+    const result = await prisma.user.updateMany({
+      where: {
+        id,
+        isEmailVerified: false,
+        password,
         emailVerificationOtp,
         emailVerificationAttempts,
         emailVerificationExpiresAt: { gt: now },
@@ -41,6 +184,7 @@ module.exports = {
   },
   async updateEmailVerificationResendIfCurrent({
     id,
+    password,
     emailVerificationLastSentAt,
     emailVerificationResends,
     data,
@@ -49,8 +193,26 @@ module.exports = {
       where: {
         id,
         isEmailVerified: false,
+        password,
         emailVerificationLastSentAt,
         emailVerificationResends,
+      },
+      data,
+    });
+    return result.count === 1;
+  },
+  async rollbackEmailVerificationSendIfCurrent({
+    id,
+    password,
+    expectedLastSentAt,
+    data,
+  }) {
+    const result = await prisma.user.updateMany({
+      where: {
+        id,
+        isEmailVerified: false,
+        password,
+        emailVerificationLastSentAt: expectedLastSentAt,
       },
       data,
     });
@@ -124,6 +286,9 @@ module.exports = {
           password: passwordHash,
           passwordResetToken: null,
           passwordResetExpires: null,
+          failedLoginAttempts: 0,
+          lastFailedLoginAt: null,
+          loginDelayedUntil: null,
           tokenVersion: { increment: 1 },
         },
       });

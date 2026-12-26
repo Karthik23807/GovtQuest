@@ -38,7 +38,7 @@ export default function Signup({ isActive }) {
   const onSubmit = async (values) => {
     try {
       const verification = await signup(values);
-      navigate("/verify-email", { replace: true, state: verification });
+      navigate("/verify-email", { replace: true, state: { ...verification, password: values.password } });
     } catch (error) {
       toast.error(getApiErrorMessage(error, t("auth.signupFallbackError")));
     }

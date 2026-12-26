@@ -20,7 +20,16 @@ require.cache[repositoryPath] = {
         error.code = 'P2002';
         throw error;
       }
-      const user = { id: String(nextId++), tokenVersion: 0, ...data, createdAt: new Date(), updatedAt: new Date() };
+      const user = {
+        id: String(nextId++),
+        tokenVersion: 0,
+        failedLoginAttempts: 0,
+        lastFailedLoginAt: null,
+        loginDelayedUntil: null,
+        ...data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
       users.set(user.email, user);
       return user;
     },
@@ -41,15 +50,113 @@ require.cache[repositoryPath] = {
       user.tokenVersion = (user.tokenVersion ?? 0) + 1;
       return { id: user.id, tokenVersion: user.tokenVersion };
     },
+    async reserveLoginAttempt(email, {
+      now = new Date(),
+      freeAttempts,
+      baseDelayMs,
+      maxDelayMs,
+      failureWindowMs,
+    }) {
+      const user = users.get(email);
+      if (!user) return { status: 'NOT_FOUND', user: null };
+      if (user.loginDelayedUntil && user.loginDelayedUntil > now) {
+        return { status: 'DELAYED', user };
+      }
+      const streakExpired = !user.lastFailedLoginAt
+        || now.getTime() - user.lastFailedLoginAt.getTime() >= failureWindowMs;
+      const nextAttempts = (streakExpired ? 0 : (user.failedLoginAttempts ?? 0)) + 1;
+      const delayMs = nextAttempts <= freeAttempts
+        ? 0
+        : Math.min(maxDelayMs, baseDelayMs * (2 ** (nextAttempts - freeAttempts - 1)));
+      user.failedLoginAttempts = nextAttempts;
+      user.lastFailedLoginAt = now;
+      user.loginDelayedUntil = delayMs > 0 ? new Date(now.getTime() + delayMs) : null;
+      return {
+        status: 'RESERVED',
+        user: { ...user },
+        reservedFailedLoginAttempts: nextAttempts,
+        reservedLastFailedLoginAt: now,
+      };
+    },
+    async resetFailedLoginAttemptsIfCurrent({
+      id,
+      expectedFailedLoginAttempts,
+      expectedLastFailedLoginAt,
+    }) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      const sameTime = (user?.lastFailedLoginAt?.getTime?.() ?? null)
+        === (expectedLastFailedLoginAt?.getTime?.() ?? null);
+      if (!user || user.failedLoginAttempts !== expectedFailedLoginAttempts || !sameTime) {
+        return false;
+      }
+      user.failedLoginAttempts = 0;
+      user.lastFailedLoginAt = null;
+      user.loginDelayedUntil = null;
+      return true;
+    },
     async updateUser(id, data) {
       const user = [...users.values()].find((candidate) => candidate.id === id);
       if (!user) throw new Error('Test user not found');
       Object.assign(user, data);
       return user;
     },
-    async updateEmailVerificationIfCurrent({ id, emailVerificationOtp, emailVerificationAttempts, now, data }) {
+    async reclaimUnverifiedSignupIfCurrent({
+      id,
+      expectedOtp,
+      expectedExpiresAt,
+      expectedAttempts,
+      expectedLastSentAt,
+      expectedResends,
+      now,
+      otpTtlCutoff,
+      maxAttempts,
+      data,
+    }) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      const sameTime = (a, b) => (a?.getTime?.() ?? null) === (b?.getTime?.() ?? null);
+      const expired = (user?.emailVerificationExpiresAt && user.emailVerificationExpiresAt <= now)
+        || (user?.emailVerificationExpiresAt === null
+          && (user.emailVerificationAttempts < maxAttempts
+            || !user.emailVerificationLastSentAt
+            || user.emailVerificationLastSentAt <= otpTtlCutoff));
+      if (!user || user.isEmailVerified
+          || user.emailVerificationOtp !== expectedOtp
+          || !sameTime(user.emailVerificationExpiresAt, expectedExpiresAt)
+          || user.emailVerificationAttempts !== expectedAttempts
+          || !sameTime(user.emailVerificationLastSentAt, expectedLastSentAt)
+          || user.emailVerificationResends !== expectedResends
+          || !expired) {
+        return false;
+      }
+      Object.assign(user, data);
+      return true;
+    },
+    async clearExpiredEmailVerificationOtp({ id, password, emailVerificationOtp, now }) {
       const user = [...users.values()].find((candidate) => candidate.id === id);
       if (!user || user.isEmailVerified
+          || user.password !== password
+          || user.emailVerificationOtp !== emailVerificationOtp
+          || !user.emailVerificationExpiresAt || user.emailVerificationExpiresAt > now) {
+        return false;
+      }
+      Object.assign(user, {
+        emailVerificationOtp: null,
+        emailVerificationExpiresAt: null,
+        emailVerificationAttempts: 0,
+      });
+      return true;
+    },
+    async updateEmailVerificationIfCurrent({
+      id,
+      password,
+      emailVerificationOtp,
+      emailVerificationAttempts,
+      now,
+      data,
+    }) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      if (!user || user.isEmailVerified
+          || user.password !== password
           || user.emailVerificationOtp !== emailVerificationOtp
           || user.emailVerificationAttempts !== emailVerificationAttempts
           || !user.emailVerificationExpiresAt || user.emailVerificationExpiresAt <= now) {
@@ -60,6 +167,7 @@ require.cache[repositoryPath] = {
     },
     async updateEmailVerificationResendIfCurrent({
       id,
+      password,
       emailVerificationLastSentAt,
       emailVerificationResends,
       data,
@@ -67,8 +175,23 @@ require.cache[repositoryPath] = {
       const user = [...users.values()].find((candidate) => candidate.id === id);
       const sameSentAt = (user?.emailVerificationLastSentAt?.getTime?.() ?? null)
         === (emailVerificationLastSentAt?.getTime?.() ?? null);
-      if (!user || user.isEmailVerified || !sameSentAt
+      if (!user || user.isEmailVerified || user.password !== password || !sameSentAt
           || user.emailVerificationResends !== emailVerificationResends) {
+        return false;
+      }
+      Object.assign(user, data);
+      return true;
+    },
+    async rollbackEmailVerificationSendIfCurrent({
+      id,
+      password,
+      expectedLastSentAt,
+      data,
+    }) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      const sameSentAt = (user?.emailVerificationLastSentAt?.getTime?.() ?? null)
+        === (expectedLastSentAt?.getTime?.() ?? null);
+      if (!user || user.isEmailVerified || user.password !== password || !sameSentAt) {
         return false;
       }
       Object.assign(user, data);
@@ -90,7 +213,7 @@ require.cache[emailServicePath] = {
         error.code = 'ESOCKET';
         throw error;
       }
-      sentCodes.push({ email: message.email, otp: message.otp });
+      sentCodes.push({ email: message.email, otp: message.otp, frontendUrl: message.frontendUrl });
     },
   },
 };
@@ -235,9 +358,12 @@ test('signup, OTP verification, resend limits, HttpOnly cookie login, CSRF, and 
 
   const signup = await client.post('/api/auth/signup', {
     name: 'Test User', email: 'workflow@example.com', password: 'CorrectHorse1!',
+  }, {
+    headers: { origin: 'http://localhost:5174' },
   });
   assert.equal(signup.status, 201);
   assert.equal(signup.body.data.emailSent, true);
+  assert.equal(sentCodes[0].frontendUrl, undefined);
   assert.equal(JSON.stringify(signup.body).includes(sentCodes[0].otp), false);
   assert.notEqual(users.get('workflow@example.com').password, 'CorrectHorse1!');
 
@@ -253,19 +379,19 @@ test('signup, OTP verification, resend limits, HttpOnly cookie login, CSRF, and 
   assert.equal(blockedLogin.body.error.code, 'EMAIL_NOT_VERIFIED');
 
   const badCode = await client.post('/api/auth/verify-email', {
-    email: 'workflow@example.com', otp: '999999',
+    email: 'workflow@example.com', otp: '999999', password: 'CorrectHorse1!',
   });
   assert.equal(badCode.status, 400);
   assert.equal(badCode.body.error.code, 'INVALID_OTP');
 
   const verified = await client.post('/api/auth/verify-email', {
-    email: 'workflow@example.com', otp: sentCodes[0].otp,
+    email: 'workflow@example.com', otp: sentCodes[0].otp, password: 'CorrectHorse1!',
   });
   assert.equal(verified.status, 200);
   assert.equal(users.get('workflow@example.com').emailVerificationOtp, null);
 
   const reused = await client.post('/api/auth/verify-email', {
-    email: 'workflow@example.com', otp: sentCodes[0].otp,
+    email: 'workflow@example.com', otp: sentCodes[0].otp, password: 'CorrectHorse1!',
   });
   assert.equal(reused.status, 400);
 
@@ -407,7 +533,7 @@ test('signup, OTP verification, resend limits, HttpOnly cookie login, CSRF, and 
   assert.equal(expiredSignup.status, 201);
   users.get('expired@example.com').emailVerificationExpiresAt = new Date(Date.now() - 1000);
   const expired = await client.post('/api/auth/verify-email', {
-    email: 'expired@example.com', otp: sentCodes.at(-1).otp,
+    email: 'expired@example.com', otp: sentCodes.at(-1).otp, password: 'CorrectHorse1!',
   });
   assert.equal(expired.status, 400);
   assert.equal(expired.body.error.code, 'OTP_EXPIRED');
@@ -418,7 +544,7 @@ test('signup, OTP verification, resend limits, HttpOnly cookie login, CSRF, and 
   assert.equal(limitedSignup.status, 201);
   for (let attempt = 1; attempt <= 6; attempt += 1) {
     const incorrect = await client.post('/api/auth/verify-email', {
-      email: 'limited@example.com', otp: '999999',
+      email: 'limited@example.com', otp: '999999', password: 'CorrectHorse1!',
     });
     assert.equal(incorrect.status, attempt >= 5 ? 429 : 400);
     if (attempt >= 5) {
@@ -429,7 +555,9 @@ test('signup, OTP verification, resend limits, HttpOnly cookie login, CSRF, and 
   const lockedUser = users.get('limited@example.com');
   assert.equal(lockedUser.emailVerificationOtp, null);
   lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
-  const resent = await client.post('/api/auth/resend-otp', { email: 'limited@example.com' });
+  const resent = await client.post('/api/auth/resend-otp', {
+    email: 'limited@example.com', password: 'CorrectHorse1!',
+  });
   assert.equal(resent.status, 200);
   assert.equal(JSON.stringify(resent.body).includes(sentCodes.at(-1).otp), false);
   assert.equal(users.get('limited@example.com').emailVerificationAttempts, 0);
@@ -437,18 +565,24 @@ test('signup, OTP verification, resend limits, HttpOnly cookie login, CSRF, and 
   lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
   const resendsBeforeFailure = lockedUser.emailVerificationResends;
   shouldFailEmail = true;
-  const failedResend = await client.post('/api/auth/resend-otp', { email: 'limited@example.com' });
+  const failedResend = await client.post('/api/auth/resend-otp', {
+    email: 'limited@example.com', password: 'CorrectHorse1!',
+  });
   shouldFailEmail = false;
   assert.equal(failedResend.status, 503);
   assert.equal(lockedUser.emailVerificationResends, resendsBeforeFailure);
 
   for (let resend = 0; resend < 4; resend += 1) {
     lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
-    const response = await client.post('/api/auth/resend-otp', { email: 'limited@example.com' });
+    const response = await client.post('/api/auth/resend-otp', {
+      email: 'limited@example.com', password: 'CorrectHorse1!',
+    });
     assert.equal(response.status, 200);
   }
   lockedUser.emailVerificationLastSentAt = new Date(Date.now() - 61_000);
-  const overLimit = await client.post('/api/auth/resend-otp', { email: 'limited@example.com' });
+  const overLimit = await client.post('/api/auth/resend-otp', {
+    email: 'limited@example.com', password: 'CorrectHorse1!',
+  });
   assert.equal(overLimit.status, 429);
   assert.equal(overLimit.body.error.code, 'OTP_RESEND_LIMIT');
 

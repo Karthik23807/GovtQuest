@@ -142,6 +142,36 @@ test('contact validation rejects invalid fields, unknown keys, and header inject
       message: 'x'.repeat(2001),
     },
   }).success, false);
+
+  for (const badEmail of ['a..b@example.com', 'a@example..com', 'Display<a@b.com>', 'a,b@c.com', 'arun\0@example.com']) {
+    assert.equal(contactSchema.safeParse({
+      body: {
+        name: 'Arun Kumar',
+        email: badEmail,
+        subject: 'Exam query',
+        message: 'Please share TNPSC syllabus details.',
+      },
+    }).success, false, `contactSchema should reject ${JSON.stringify(badEmail)}`);
+  }
+
+  for (const badControl of ['Arun\0Kumar', 'Arun\x1bKumar']) {
+    assert.equal(contactSchema.safeParse({
+      body: {
+        name: badControl,
+        email: 'arun@example.com',
+        subject: 'Exam query',
+        message: 'Please share TNPSC syllabus details.',
+      },
+    }).success, false);
+    assert.equal(contactSchema.safeParse({
+      body: {
+        name: 'Arun Kumar',
+        email: 'arun@example.com',
+        subject: badControl,
+        message: 'Please share TNPSC syllabus details.',
+      },
+    }).success, false);
+  }
 });
 
 test('contact API handles honeypot, valid submit, email outage fallback, total failure, and 429 rate limit', async (t) => {

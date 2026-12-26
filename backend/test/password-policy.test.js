@@ -5,6 +5,11 @@ const { test } = require('node:test');
 
 const {
   signupSchema,
+  verifyEmailSchema,
+  resendOtpSchema,
+  forgotPasswordSchema,
+  verifyResetOtpSchema,
+  resendResetOtpSchema,
   resetPasswordSchema,
   loginSchema,
 } = require('../src/modules/auth/auth.validation');
@@ -92,4 +97,125 @@ test('frontend and backend password validation agree across boundary, unicode, s
   // Empty password on login must still fail.
   assert.equal(loginSchema.safeParse({ body: { email: 'legacy@example.com', password: '' } }).success, false);
   assert.equal(feLoginSchema.safeParse({ email: 'legacy@example.com', password: '' }).success, false);
+});
+
+test('strict email validation on signup rejects dot, delimiter, and control-char exploits while preserving legacy login/reset accounts', async () => {
+  const {
+    signupSchema: feSignupSchema,
+    loginSchema: feLoginSchema,
+    forgotPasswordSchema: feForgotSchema,
+    contactSchema: feContactSchema,
+  } = await loadFrontendValidators();
+
+  const strictInvalidEmails = [
+    'a..b@example.com',
+    '..@example.com',
+    '.a@example.com',
+    'a.@example.com',
+    'a@example..com',
+    'a@.example.com',
+    'a@example.com.',
+    'a@-example.com',
+    'a@example-.com',
+    'a@b',
+    'a@b.c',
+    'a@1.2',
+    'Display<a@b.com>',
+    'a,b@c.com',
+    'a;b@c.com',
+    '"a"@b.com',
+    'user\0@example.com',
+    'user\r@example.com',
+    'user\n@example.com',
+    'user\t@example.com',
+    'user\x1b@example.com',
+    'user\x7f@example.com',
+  ];
+
+  for (const email of strictInvalidEmails) {
+    assert.equal(
+      signupSchema.safeParse({ body: { name: 'Aspirant', email, password: 'CorrectHorse1!' } }).success,
+      false,
+      `backend signup should reject "${JSON.stringify(email)}"`,
+    );
+    assert.equal(
+      feSignupSchema.safeParse({
+        name: 'Aspirant',
+        email,
+        password: 'CorrectHorse1!',
+        confirmPassword: 'CorrectHorse1!',
+      }).success,
+      false,
+      `frontend signup should reject "${JSON.stringify(email)}"`,
+    );
+    assert.equal(
+      feContactSchema.safeParse({
+        name: 'Aspirant',
+        email,
+        subject: 'Question',
+        message: 'Valid length contact message.',
+      }).success,
+      false,
+      `frontend contact should reject "${JSON.stringify(email)}"`,
+    );
+  }
+
+  for (const validEmail of ['a@b.co', 'first.last+tag_1@sub.example.com', 'User123@Example.co.in']) {
+    assert.equal(
+      signupSchema.safeParse({ body: { name: 'Aspirant', email: validEmail, password: 'CorrectHorse1!' } }).success,
+      true,
+      `backend signup should accept "${validEmail}"`,
+    );
+    assert.equal(
+      feSignupSchema.safeParse({
+        name: 'Aspirant',
+        email: validEmail,
+        password: 'CorrectHorse1!',
+        confirmPassword: 'CorrectHorse1!',
+      }).success,
+      true,
+      `frontend signup should accept "${validEmail}"`,
+    );
+  }
+
+  // Legacy accounts whose emails fail strict regex (dots/quotes/1-char TLD) stay usable on login/reset/OTP flows.
+  for (const legacyEmail of ['legacy..user@example.com', '"quoted"@example.com', 'a@b.c']) {
+    assert.equal(loginSchema.safeParse({ body: { email: legacyEmail, password: 'secret' } }).success, true);
+    assert.equal(forgotPasswordSchema.safeParse({ body: { email: legacyEmail } }).success, true);
+    assert.equal(resendResetOtpSchema.safeParse({ body: { email: legacyEmail } }).success, true);
+    assert.equal(verifyResetOtpSchema.safeParse({ body: { email: legacyEmail, otp: '123456' } }).success, true);
+    assert.equal(verifyEmailSchema.safeParse({ body: { email: legacyEmail, otp: '123456', password: 'secret' } }).success, true);
+    assert.equal(resendOtpSchema.safeParse({ body: { email: legacyEmail, password: 'secret' } }).success, true);
+    assert.equal(feLoginSchema.safeParse({ email: legacyEmail, password: 'secret' }).success, true);
+    assert.equal(feForgotSchema.safeParse({ email: legacyEmail }).success, true);
+  }
+
+  // Control characters must still be rejected on ALL auth flows (even for legacy email shapes).
+  for (const controlEmail of ['user\0@example.com', 'user\r@example.com', 'user\n@example.com', 'user\x1b@example.com', 'user\x7f@example.com']) {
+    assert.equal(loginSchema.safeParse({ body: { email: controlEmail, password: 'secret' } }).success, false);
+    assert.equal(forgotPasswordSchema.safeParse({ body: { email: controlEmail } }).success, false);
+    assert.equal(verifyResetOtpSchema.safeParse({ body: { email: controlEmail, otp: '123456' } }).success, false);
+    assert.equal(verifyEmailSchema.safeParse({ body: { email: controlEmail, otp: '123456', password: 'secret' } }).success, false);
+    assert.equal(resendOtpSchema.safeParse({ body: { email: controlEmail, password: 'secret' } }).success, false);
+    assert.equal(feLoginSchema.safeParse({ email: controlEmail, password: 'secret' }).success, false);
+    assert.equal(feForgotSchema.safeParse({ email: controlEmail }).success, false);
+  }
+
+  // Signup name rejects control characters (including NUL, CR, LF, ESC).
+  for (const badName of ['Arun\0Kumar', 'Arun\r\nKumar', 'Arun\nKumar', 'Arun\x1b[31m', 'Arun\tKumar']) {
+    const res = signupSchema.safeParse({
+      body: { name: badName, email: 'arun@example.com', password: 'CorrectHorse1!' },
+    });
+    assert.equal(res.success, false, `backend signup name should reject ${JSON.stringify(badName)}`);
+    assert.equal(
+      feSignupSchema.safeParse({
+        name: badName,
+        email: 'arun@example.com',
+        password: 'CorrectHorse1!',
+        confirmPassword: 'CorrectHorse1!',
+      }).success,
+      false,
+      `frontend signup name should reject ${JSON.stringify(badName)}`,
+    );
+  }
 });

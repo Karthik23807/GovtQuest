@@ -3,8 +3,12 @@ const {
   getPasswordIssues,
   isValidNewPassword,
 } = require('./password-policy');
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const {
+  CONTROL_CHAR_RE,
+  isValidLegacyEmail,
+  isValidStrictEmail,
+  normalizeEmailInput,
+} = require('../../utils/validation');
 
 function makeSchema(validateBody) {
   return {
@@ -25,12 +29,14 @@ function issue(path, code, message) {
   return { path: ['body', path], code, message };
 }
 
-function validateEmail(value, issues) {
-  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
-  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+function validateEmail(value, issues, { strict = false } = {}) {
+  const normalized = normalizeEmailInput(value);
+  const valid = strict ? isValidStrictEmail(value) : isValidLegacyEmail(value);
+  if (!valid || !normalized) {
     issues.push(issue('email', 'EMAIL_INVALID', 'Enter a valid email address.'));
+    return '';
   }
-  return email;
+  return normalized;
 }
 
 function validateNewPassword(password, issues) {
@@ -41,10 +47,15 @@ function validateNewPassword(password, issues) {
 
 const signupSchema = makeSchema((body) => {
   const issues = [];
-  const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const email = validateEmail(body.email, issues);
+  const rawName = typeof body.name === 'string' ? body.name : '';
+  const hasInvalidNameChars = CONTROL_CHAR_RE.test(rawName);
+  const name = rawName.trim();
+  const email = validateEmail(body.email, issues, { strict: true });
   const password = typeof body.password === 'string' ? body.password : '';
 
+  if (hasInvalidNameChars) {
+    issues.push(issue('name', 'INVALID_INPUT', 'Name contains unsupported characters.'));
+  }
   if (name.length < 2 || name.length > 100) {
     issues.push(issue('name', 'NAME_LENGTH', 'Name must be between 2 and 100 characters.'));
   }
@@ -56,16 +67,24 @@ const verifyEmailSchema = makeSchema((body) => {
   const issues = [];
   const email = validateEmail(body.email, issues);
   const otp = typeof body.otp === 'string' ? body.otp.trim() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
   if (!/^\d{6}$/.test(otp)) {
     issues.push(issue('otp', 'OTP_INVALID_FORMAT', 'Enter the six-digit verification code.'));
   }
-  return { body: { email, otp }, issues };
+  if (!password) {
+    issues.push(issue('password', 'PASSWORD_REQUIRED', 'Password is required.'));
+  }
+  return { body: { email, otp, password }, issues };
 });
 
 const resendOtpSchema = makeSchema((body) => {
   const issues = [];
   const email = validateEmail(body.email, issues);
-  return { body: { email }, issues };
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!password) {
+    issues.push(issue('password', 'PASSWORD_REQUIRED', 'Password is required.'));
+  }
+  return { body: { email, password }, issues };
 });
 
 const loginSchema = makeSchema((body) => {

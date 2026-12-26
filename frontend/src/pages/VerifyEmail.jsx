@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CheckCircle2, MailCheck, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, MailCheck, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth, readPendingSignup } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/axiosClient";
@@ -24,6 +24,11 @@ export default function VerifyEmail() {
   const queryEmail = new URLSearchParams(location.search).get("email") || "";
   const email = queryEmail || pending.email || "";
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
+  const [password, setPassword] = useState(() => (
+    typeof location.state?.password === "string" ? location.state.password : ""
+  ));
+  const [showPasswordField, setShowPasswordField] = useState(() => !location.state?.password);
+  const [showPassword, setShowPassword] = useState(false);
   const [expiresAt, setExpiresAt] = useState(pending.expiresAt || "");
   const [resendAvailableAt, setResendAvailableAt] = useState(pending.resendAvailableAt || "");
   const [emailSent, setEmailSent] = useState(pending.emailSent !== false);
@@ -34,6 +39,7 @@ export default function VerifyEmail() {
   const [error, setError] = useState("");
   const [now, setNow] = useState(0);
   const inputRefs = useRef([]);
+  const passwordInputRef = useRef(null);
 
   useEffect(() => {
     document.title = t("verifyEmail.pageTitle");
@@ -42,6 +48,13 @@ export default function VerifyEmail() {
   useEffect(() => {
     if (!email) navigate("/signup", { replace: true });
   }, [email, navigate]);
+
+  useEffect(() => {
+    if (!location.state || !("password" in location.state)) return;
+    const restState = { ...location.state };
+    delete restState.password;
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: restState });
+  }, [location.pathname, location.search, location.state, navigate]);
 
   useEffect(() => {
     const initialTick = window.setTimeout(() => setNow(Date.now()), 0);
@@ -107,13 +120,23 @@ export default function VerifyEmail() {
       setError(t("verifyEmail.incompleteOtpError"));
       return;
     }
+    if (!password) {
+      setShowPasswordField(true);
+      setError(t("verifyEmail.passwordRequiredError"));
+      passwordInputRef.current?.focus();
+      return;
+    }
 
     setIsSubmitting(true);
     setError("");
     try {
-      await verifyEmail(email, code);
+      await verifyEmail(email, code, password);
+      setPassword("");
       setIsVerified(true);
     } catch (requestError) {
+      if (requestError?.response?.data?.error?.code === "INVALID_VERIFICATION") {
+        setShowPasswordField(true);
+      }
       setError(getApiErrorMessage(requestError, t("verifyEmail.verifyFallbackError")));
     } finally {
       setIsSubmitting(false);
@@ -121,15 +144,27 @@ export default function VerifyEmail() {
   };
 
   const onResend = async () => {
+    if (!password) {
+      setShowPasswordField(true);
+      setMessage("");
+      setError(t("verifyEmail.passwordRequiredError"));
+      passwordInputRef.current?.focus();
+      return;
+    }
+
     setIsResending(true);
     setError("");
     setMessage("");
     try {
-      const result = await resendOtp(email);
+      const result = await resendOtp(email, password);
       if (result.expiresAt) setExpiresAt(result.expiresAt);
       if (result.resendAvailableAt) setResendAvailableAt(result.resendAvailableAt);
       setOtp(Array(OTP_LENGTH).fill(""));
-      if (result.expiresAt) setEmailSent(true);
+      if (result.expiresAt) {
+        setEmailSent(true);
+      } else {
+        setShowPasswordField(true);
+      }
       setMessage(t("verifyEmail.resendSuccess"));
       inputRefs.current[0]?.focus();
     } catch (requestError) {
@@ -215,6 +250,41 @@ export default function VerifyEmail() {
                 ))}
               </div>
 
+              {showPasswordField && (
+                <div className="verify-email__field">
+                  <label htmlFor="verify-password" className="verify-email__label">
+                    {t("verifyEmail.passwordLabel")}
+                  </label>
+                  <div className="verify-email__input-wrap">
+                    <LockKeyhole size={18} className="verify-email__input-icon" aria-hidden="true" />
+                    <input
+                      ref={passwordInputRef}
+                      id="verify-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(event) => {
+                        setPassword(event.target.value);
+                        setError("");
+                      }}
+                      placeholder={t("auth.passwordPlaceholder")}
+                      aria-invalid={Boolean(error && !password)}
+                      className="verify-email__input"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                      aria-pressed={showPassword}
+                      className="verify-email__input-action"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="verify-email__expiry">
                 <ShieldCheck size={16} className="verify-email__expiry-icon" />
                 {expirySeconds === null ? t("verifyEmail.defaultExpiryNotice") : expirySeconds > 0
@@ -227,7 +297,7 @@ export default function VerifyEmail() {
 
               <button
                 type="submit"
-                disabled={isSubmitting || otp.join("").length !== OTP_LENGTH}
+                disabled={isSubmitting || otp.join("").length !== OTP_LENGTH || !password}
                 className="verify-email__submit verify-email__submit--verify"
               >
                 {isSubmitting ? t("verifyEmail.verifying") : t("verifyEmail.verifyBtn")}

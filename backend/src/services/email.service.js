@@ -50,16 +50,18 @@ function createTransport() {
 }
 
 function getConfiguredFrontendUrl() {
-  return process.env.FRONTEND_URL
+  const configured = process.env.FRONTEND_URL
     || process.env.FRONTEND_ORIGIN
     || (process.env.FRONTEND_ORIGINS || '')
       .split(',')
       .map((origin) => origin.trim())
       .find(Boolean);
+  if (configured) return configured;
+  return process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173';
 }
 
-function createVerificationUrl(email, requestOrigin) {
-  const frontendUrl = requestOrigin || getConfiguredFrontendUrl();
+function createVerificationUrl(email) {
+  const frontendUrl = getConfiguredFrontendUrl();
   if (!frontendUrl) {
     throw new ApiError(503, 'EMAIL_NOT_CONFIGURED', 'Email verification links are not configured on the server.');
   }
@@ -79,11 +81,12 @@ function createVerificationUrl(email, requestOrigin) {
   return url.toString();
 }
 
-async function sendVerificationEmail({ email, name, otp, expiresInMinutes, frontendUrl }) {
+async function sendVerificationEmail({ email, name, otp, expiresInMinutes }) {
   const transport = createTransport();
   const user = process.env.EMAIL_USER || process.env.SMTP_USER;
-  const from = process.env.EMAIL_FROM || `GovtQuest <${user}>`;
-  const verificationUrl = createVerificationUrl(email, frontendUrl);
+  const from = sanitizeHeaderValue(process.env.EMAIL_FROM || `GovtQuest <${user}>`);
+  const safeRecipient = sanitizeHeaderValue(email);
+  const verificationUrl = createVerificationUrl(safeRecipient);
   const year = String(new Date().getFullYear());
   const minutes = String(expiresInMinutes);
   const values = {
@@ -98,7 +101,7 @@ async function sendVerificationEmail({ email, name, otp, expiresInMinutes, front
   try {
     await transport.sendMail({
       from,
-      to: email,
+      to: safeRecipient,
       subject: 'Your GovtQuest Verification Code',
       html,
       text: [
@@ -129,7 +132,8 @@ async function sendVerificationEmail({ email, name, otp, expiresInMinutes, front
 async function sendPasswordResetOtp({ email, name, otp, expiresInMinutes }) {
   const transport = createTransport();
   const user = process.env.EMAIL_USER || process.env.SMTP_USER;
-  const from = process.env.EMAIL_FROM || `GovtQuest <${user}>`;
+  const from = sanitizeHeaderValue(process.env.EMAIL_FROM || `GovtQuest <${user}>`);
+  const safeRecipient = sanitizeHeaderValue(email);
   const values = {
     userName: escapeHtml(name),
     otp: escapeHtml(otp),
@@ -141,7 +145,7 @@ async function sendPasswordResetOtp({ email, name, otp, expiresInMinutes }) {
   try {
     await transport.sendMail({
       from,
-      to: email,
+      to: safeRecipient,
       subject: 'Your GovtQuest password reset code',
       html,
       text: [

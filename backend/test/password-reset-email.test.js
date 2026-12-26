@@ -26,17 +26,40 @@ process.env.FRONTEND_URL = 'http://localhost:5173';
 
 const { sendPasswordResetOtp, sendVerificationEmail, sendContactNotification } = require('../src/services/email.service');
 
-test('verification mail uses the approved request origin for its verification link', async () => {
+test('verification mail always uses server-configured FRONTEND_URL and ignores caller origin overrides', async () => {
   await sendVerificationEmail({
     email: 'student@example.test',
     name: 'Student',
     otp: '042615',
     expiresInMinutes: 10,
-    frontendUrl: 'http://localhost:5174',
+    frontendUrl: 'https://spoofed.example.test',
   });
 
-  assert.match(sentMessage.html, /http:\/\/localhost:5174\/verify-email\?email=student%40example\.test/);
-  assert.match(sentMessage.text, /http:\/\/localhost:5174\/verify-email\?email=student%40example\.test/);
+  assert.match(sentMessage.html, /http:\/\/localhost:5173\/verify-email\?email=student%40example\.test/);
+  assert.match(sentMessage.text, /http:\/\/localhost:5173\/verify-email\?email=student%40example\.test/);
+  assert.doesNotMatch(sentMessage.html, /spoofed\.example\.test/);
+});
+
+test('verification mail requires configured frontend URL in production', async (t) => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousFrontendUrl = process.env.FRONTEND_URL;
+  process.env.NODE_ENV = 'production';
+  process.env.FRONTEND_URL = '';
+  t.after(() => {
+    process.env.NODE_ENV = previousNodeEnv;
+    process.env.FRONTEND_URL = previousFrontendUrl;
+  });
+
+  await assert.rejects(
+    () => sendVerificationEmail({
+      email: 'student@example.test',
+      name: 'Student',
+      otp: '042615',
+      expiresInMinutes: 10,
+      frontendUrl: 'http://localhost:5174',
+    }),
+    (error) => error?.statusCode === 503 && error?.code === 'EMAIL_NOT_CONFIGURED',
+  );
 });
 
 test('password reset mail uses the configured Zoho SMTP transport and branded OTP template', async () => {

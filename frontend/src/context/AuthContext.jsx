@@ -169,16 +169,16 @@ export function AuthProvider({ children }) {
     return pending;
   }, []);
 
-  const verifyEmail = useCallback(async (email, otp) => {
-    const { data } = await api.post("/auth/verify-email", { email, otp });
+  const verifyEmail = useCallback(async (email, otp, password) => {
+    const { data } = await api.post("/auth/verify-email", { email, otp, password });
     clearPendingSignup();
     return data.data;
   }, []);
 
-  const resendOtp = useCallback(async (email) => {
-    const { data } = await api.post("/auth/resend-otp", { email });
+  const resendOtp = useCallback(async (email, password) => {
+    const { data } = await api.post("/auth/resend-otp", { email, password });
     const pending = readPendingSignup();
-    if (pending) {
+    if (pending && data?.data?.expiresAt) {
       try {
         sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({ ...pending, ...data.data, email }));
       } catch {

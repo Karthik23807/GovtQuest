@@ -26,7 +26,16 @@ require.cache[repositoryPath] = {
         error.code = 'P2002';
         throw error;
       }
-      const user = { id: String(nextId++), tokenVersion: 0, ...data, createdAt: new Date(), updatedAt: new Date() };
+      const user = {
+        id: String(nextId++),
+        tokenVersion: 0,
+        failedLoginAttempts: 0,
+        lastFailedLoginAt: null,
+        loginDelayedUntil: null,
+        ...data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
       users.set(user.email, user);
       return user;
     },
@@ -46,6 +55,49 @@ require.cache[repositoryPath] = {
       if (!user) throw new Error('Test user not found');
       user.tokenVersion = (user.tokenVersion ?? 0) + 1;
       return { id: user.id, tokenVersion: user.tokenVersion };
+    },
+    async reserveLoginAttempt(email, {
+      now = new Date(),
+      freeAttempts,
+      baseDelayMs,
+      maxDelayMs,
+      failureWindowMs,
+    }) {
+      const user = users.get(email);
+      if (!user) return { status: 'NOT_FOUND', user: null };
+      if (user.loginDelayedUntil && user.loginDelayedUntil > now) {
+        return { status: 'DELAYED', user: { ...user } };
+      }
+      const streakExpired = !user.lastFailedLoginAt
+        || now.getTime() - user.lastFailedLoginAt.getTime() >= failureWindowMs;
+      const nextAttempts = (streakExpired ? 0 : (user.failedLoginAttempts ?? 0)) + 1;
+      const delayMs = nextAttempts <= freeAttempts
+        ? 0
+        : Math.min(maxDelayMs, baseDelayMs * (2 ** (nextAttempts - freeAttempts - 1)));
+      user.failedLoginAttempts = nextAttempts;
+      user.lastFailedLoginAt = now;
+      user.loginDelayedUntil = delayMs > 0 ? new Date(now.getTime() + delayMs) : null;
+      return {
+        status: 'RESERVED',
+        user: { ...user },
+        reservedFailedLoginAttempts: nextAttempts,
+        reservedLastFailedLoginAt: now,
+      };
+    },
+    async resetFailedLoginAttemptsIfCurrent({
+      id,
+      expectedFailedLoginAttempts,
+      expectedLastFailedLoginAt,
+    }) {
+      const user = [...users.values()].find((candidate) => candidate.id === id);
+      if (!user || user.failedLoginAttempts !== expectedFailedLoginAttempts
+          || !sameValue(user.lastFailedLoginAt, expectedLastFailedLoginAt)) {
+        return false;
+      }
+      user.failedLoginAttempts = 0;
+      user.lastFailedLoginAt = null;
+      user.loginDelayedUntil = null;
+      return true;
     },
     async updateUser(id, data) {
       const user = [...users.values()].find((candidate) => candidate.id === id);
@@ -105,6 +157,9 @@ require.cache[repositoryPath] = {
         password: passwordHash,
         passwordResetToken: null,
         passwordResetExpires: null,
+        failedLoginAttempts: 0,
+        lastFailedLoginAt: null,
+        loginDelayedUntil: null,
         tokenVersion: (user.tokenVersion ?? 0) + 1,
       });
       return true;
@@ -318,6 +373,9 @@ test('password reset OTP, resend, authorization, one-time password change, and l
   assert.equal(victimLogin.status, 200);
   assert.equal((await victimClient.get('/api/auth/me')).status, 200);
 
+  user.failedLoginAttempts = 6;
+  user.lastFailedLoginAt = new Date();
+  user.loginDelayedUntil = new Date(Date.now() + 30_000);
   const reset = await client.post('/api/auth/reset-password', {
     resetToken,
     password: 'NewPassword2!',
@@ -327,6 +385,9 @@ test('password reset OTP, resend, authorization, one-time password change, and l
   assert.equal(await bcrypt.compare('NewPassword2!', user.password), true);
   assert.equal(await bcrypt.compare(originalPassword, user.password), false);
   assert.equal(user.passwordResetToken, null);
+  assert.equal(user.failedLoginAttempts, 0);
+  assert.equal(user.lastFailedLoginAt, null);
+  assert.equal(user.loginDelayedUntil, null);
   assert.equal(user.tokenVersion, 1);
   assert.equal(resetSessions.has(user.id), false);
   assert.equal(victim.password, victimPassword);
