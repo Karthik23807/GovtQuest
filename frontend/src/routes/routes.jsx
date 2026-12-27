@@ -16,6 +16,7 @@ import {
   DashboardHome,
   DashboardLayout,
   DashboardPlaceholder,
+  EligibilityCheckerPage,
 } from "../dashboard";
 
 const publicOnly = (element) => <PublicOnlyRoute>{element}</PublicOnlyRoute>;
@@ -31,9 +32,8 @@ const publicOnlyPages = [
 ];
 
 // Pages inside /dashboard
-const dashboardPages = [
+const dashboardPlaceholderPages = [
   { path: "notifications", titleKey: "dashboard.nav.notifications" },
-  { path: "eligibility", titleKey: "dashboard.nav.eligibility" },
   { path: "study-material", titleKey: "dashboard.nav.studyMaterial" },
   { path: "saved-exams", titleKey: "dashboard.nav.savedExams" },
   { path: "exam-calendar", titleKey: "dashboard.stat.examCalendar.title" },
@@ -57,7 +57,8 @@ export const protectedRoutes = [
     element: <DashboardLayout />,
     children: [
       { index: true, element: <DashboardHome /> },
-      ...dashboardPages.map(({ path, titleKey }) => ({
+      { path: "eligibility", element: <EligibilityCheckerPage /> },
+      ...dashboardPlaceholderPages.map(({ path, titleKey }) => ({
         path,
         element: <DashboardPlaceholder titleKey={titleKey} />,
       })),

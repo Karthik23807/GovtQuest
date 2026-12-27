@@ -390,6 +390,150 @@
       "statusLabel": "Account Status",
       "verified": "Verified",
       "unverified": "Pending verification"
+    },
+    "eligibility": {
+      "pageTitle": "Eligibility Checker | GovtQuest",
+      "heading": "Eligibility Checker",
+      "subtitle": "Enter your details to see which exams you can apply for.",
+      "disclaimer": "Sample results are a guide only. Confirm with the official recruitment notification before applying.",
+      "form": {
+        "heading": "Your Details",
+        "profileReady": "Not Checked",
+        "profileSample": "Sample Profile",
+        "profileManual": "Manual Input",
+        "profileCleared": "Cleared",
+        "ageLabel": "Age",
+        "agePlaceholder": "Enter your age",
+        "qualificationLabel": "Highest Qualification",
+        "qualificationPlaceholder": "Enter highest qualification",
+        "subjectLabel": "Subject / Discipline",
+        "subjectPlaceholder": "Enter subject or discipline",
+        "marksLabel": "Marks Percentage",
+        "marksPlaceholder": "0 to 100",
+        "categoryLabel": "Category",
+        "additionalLabel": "Additional Qualifications",
+        "tntetLabel": "TNTET Passed",
+        "submitButton": "Check Eligibility",
+        "checkingButton": "Checking...",
+        "resetButton": "Reset",
+        "categories": {
+          "general": "General",
+          "reserved": "Reserved"
+        },
+        "additionalOptions": {
+          "deled": "D.El.Ed",
+          "bed": "B.Ed",
+          "net": "NET",
+          "setSlet": "SET/SLET",
+          "phd": "Ph.D"
+        },
+        "tntetOptions": {
+          "paper1": "Paper 1",
+          "paper2": "Paper 2"
+        }
+      },
+      "validation": {
+        "summary": "Check the highlighted fields below before continuing.",
+        "ageRequired": "Enter your age.",
+        "ageInvalid": "Enter age as a whole number.",
+        "ageRange": "Enter an age between 15 and 70.",
+        "qualificationRequired": "Enter your highest qualification.",
+        "qualificationLength": "Qualification must be between 2 and 120 characters.",
+        "subjectRequired": "Enter your subject or discipline.",
+        "subjectLength": "Subject or discipline must be between 2 and 100 characters.",
+        "marksRequired": "Enter your marks percentage.",
+        "marksInvalid": "Enter a valid percentage (up to 2 decimal places).",
+        "marksRange": "Enter a percentage between 0 and 100.",
+        "categoryRequired": "Select a category."
+      },
+      "results": {
+        "heading": "Suggested Exams",
+        "sampleBadge": "Sample Results",
+        "sampleWarning": "Sample results only. These previews are not official eligibility decisions. Verify all criteria with the official exam notification.",
+        "filterLabel": "Filter suggested exams",
+        "matchCount_one": "{{count}} sample exam matches your profile",
+        "matchCount_other": "{{count}} sample exams match your profile",
+        "tabs": {
+          "all": "All ({{count}})",
+          "eligible": "Eligible ({{count}})",
+          "actionNeeded": "Action Needed ({{count}})"
+        }
+      },
+      "status": {
+        "eligible": "Eligible",
+        "actionNeeded": "Action Needed"
+      },
+      "card": {
+        "ageLimitLabel": "Age limit:",
+        "minQualificationLabel": "Min qualification:",
+        "checklistsMet": "Checklists Met:",
+        "checklistStatus": "Checklist Status:",
+        "viewDetails": "View Details",
+        "bookmark": "Save {{title}}",
+        "removeBookmark": "Remove {{title}} from saved",
+        "savedBookmarkAnnouncement": "{{title}} saved to sample bookmarks.",
+        "removedBookmarkAnnouncement": "{{title}} removed from sample bookmarks."
+      },
+      "states": {
+        "loadingSubtitle": "Checking sample matches...",
+        "loadingAnnouncement": "Checking sample eligibility...",
+        "errorSubtitle": "Unable to load sample results",
+        "errorTitle": "Could not load sample results",
+        "errorDescription": "Something interrupted the sample eligibility check. Try again in a moment.",
+        "retryButton": "Try Again",
+        "initialSubtitle": "Enter details and run a sample check",
+        "initialTitle": "No sample check run yet",
+        "initialDescription": "Fill in your details above and select Check Eligibility to view sample exam previews.",
+        "initialDescriptionDev": "Fill in your details above and select Check Eligibility, or load the sample profile to preview matching exams.",
+        "loadSampleButton": "Load Sample Profile",
+        "noMatchesTitle": "No matching sample exams found",
+        "noMatchesDescription": "No sample exam previews match the entered values. Adjust your details and check again.",
+        "noMatchesDescriptionDev": "No sample exam previews match the entered values. Adjust your details or load the sample profile.",
+        "emptyFilterTitle": "No sample exams in this filter",
+        "emptyFilterDescription": "Switch to All to see the remaining sample exam matches.",
+        "showAllButton": "Show All Exams",
+        "resetAnnouncement": "Form cleared. Enter details to run a sample check."
+      },
+      "modal": {
+        "closeAriaLabel": "Close exam details",
+        "sampleDataBadge": "Sample Data",
+        "marksCriteriaLabel": "Sample marks note:",
+        "saveButton": "Save Exam",
+        "savedButton": "Saved",
+        "closeButton": "Close"
+      },
+      "sampleExams": {
+        "tntetPaper2": {
+          "board": "Teachers Recruitment Board (TRB)",
+          "title": "TNTET Paper 2 (Classes 6-8)",
+          "ageLimit": "18-40 yrs",
+          "minQualification": "B.Ed",
+          "checkDegreeMet": "Degree with B.Ed",
+          "checkDegreeMissing": "Missing: B.Ed qualification not selected.",
+          "checkAgeMet": "Age 18 or above (Current: {{age}} yrs)",
+          "checkAgeMissing": "Age exceeds sample 40 yrs limit (Current: {{age}} yrs)",
+          "footerEligible": "Application Open",
+          "footerAction": "Qualification or age review needed",
+          "overview": "Sample preview for graduate teachers aiming for Upper Primary classes (6 to 8) in Mathematics and Science.",
+          "marksNote": "50% or higher in graduation (sample reference)",
+          "officialNote": "Sample data only. Confirm exact age relaxations, subject combinations, and qualifying marks in the official TRB notification."
+        },
+        "graduateTeacher": {
+          "board": "TNPSC / Dept of School Education",
+          "title": "Graduate Teacher / BT Assistant",
+          "ageLimit": "Max 53 yrs",
+          "minQualification": "Graduate + B.Ed",
+          "checkCoreMet": "Met: Degree, B.Ed, age within 53.",
+          "checkCoreMissing": "Missing: Degree with B.Ed within age 53.",
+          "checkPaper2Met": "Met: TNTET Paper 2 selected.",
+          "checkPaper2Missing": "Missing: pass TNTET Paper 2.",
+          "footerEligible": "Eligible in sample preview",
+          "footerAction": "Qualifying exam required",
+          "overview": "Sample preview for Graduate Teacher / BT Assistant recruitment across government middle and high schools.",
+          "marksNote": "Graduation with B.Ed and TNTET Paper 2 (sample reference)",
+          "officialNote": "Sample data only. Verify current vacancy rules, reservation relaxations, and TNTET requirements on the official board portal."
+        }
+      }
     }
   },
   "notFound": {

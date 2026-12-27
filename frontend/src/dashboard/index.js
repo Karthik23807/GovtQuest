@@ -3,6 +3,7 @@ export { default as DashboardHeader } from "./DashboardHeader";
 export { default as DashboardHome } from "./DashboardHome";
 export { default as DashboardLayout } from "./DashboardLayout";
 export { default as DashboardPlaceholder } from "./DashboardPlaceholder";
+export { EligibilityCheckerPage } from "./eligibility checker";
 export { default as ExamCard } from "./ExamCard";
 export { default as Icon } from "./Icon";
 export { default as LatestNotifications } from "./LatestNotifications";

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GovtQuest - Eligibility Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#e3aa00",
+            "tertiary": "#ffbcba",
+            "on-tertiary-container": "#841a22",
+            "primary-fixed-dim": "#7bd0ff",
+            "inverse-on-surface": "#2c3039",
+            "on-primary-container": "#004965",
+            "outline": "#87929a",
+            "on-tertiary-fixed": "#410006",
+            "on-secondary-fixed": "#261a00",
+            "on-background": "#dfe2ee",
+            "surface-dim": "#0f131c",
+            "on-primary-fixed": "#001e2c",
+            "tertiary-fixed": "#ffdad8",
+            "on-primary": "#00354a",
+            "primary-fixed": "#c4e7ff",
+            "surface-container-lowest": "#0a0e16",
+            "tertiary-container": "#ff9391",
+            "on-error-container": "#ffdad6",
+            "on-error": "#690005",
+            "on-tertiary-fixed-variant": "#881d24",
+            "on-secondary": "#402d00",
+            "on-tertiary": "#670211",
+            "primary": "#8ed5ff",
+            "outline-variant": "#3e484f",
+            "tertiary-fixed-dim": "#ffb3b0",
+            "secondary-fixed-dim": "#f9bd22",
+            "error": "#ffb4ab",
+            "surface-container-highest": "#31353e",
+            "on-surface-variant": "#bdc8d1",
+            "secondary-fixed": "#ffdf9f",
+            "secondary": "#ffc640",
+            "on-secondary-fixed-variant": "#5c4300",
+            "surface": "#0f131c",
+            "surface-container": "#1c2028",
+            "on-primary-fixed-variant": "#004c69",
+            "surface-container-low": "#181c24",
+            "on-surface": "#dfe2ee",
+            "inverse-primary": "#00668a",
+            "error-container": "#93000a",
+            "primary-container": "#38bdf8",
+            "background": "#0f131c",
+            "surface-variant": "#31353e",
+            "inverse-surface": "#dfe2ee",
+            "surface-tint": "#7bd0ff",
+            "on-secondary-container": "#5a4100",
+            "surface-bright": "#353942",
+            "surface-container-high": "#262a33"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "2rem",
+            "space-xl": "2.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Public Sans"],
+            "body-sm": ["Public Sans"],
+            "headline-md": ["Public Sans"],
+            "label-lg": ["Public Sans"],
+            "headline-sm": ["Public Sans"],
+            "body-md": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "headline-lg": ["Public Sans"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+            "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+            "label-lg": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+            "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+            "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface text-primary dark:text-primary flex justify-between items-center w-full px-gutter py-space-md border-b border-outline-variant sticky top-0 z-50">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-headline-md">school</span>
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary tracking-tight">GovtQuest</span>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="hidden md:flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-lg border border-outline-variant text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">language</span>
+<span>English</span>
+</div>
+<button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors duration-200">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary-container rounded-full"></span>
+</button>
+<div class="flex items-center gap-2 pl-2 border-l border-outline-variant">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A professional high-resolution avatar portrait of an ambitious Indian civil services aspirant with a focused expression, wearing clean professional attire inside a well-lit modern study room filled with organized books, rendered in the Midnight Focus dark aesthetic with deep slate blues and precise lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCasTcBlziEnmeRjZUMCAiilVA9lYJome52IQCXqPF3YirADaxVAWjrMGpC0fo1K-VWbCWsK_XsCjTHoHE1BPtbiM3CHprQ_wtzjAkPoJzH4SgMQSufH4Al0zLCkvMtFecFACbQsl5mS1jaEavlXbp4_24hOaCxAvCaIaa7xcaXJNeN5DDq1Zb8RWuEO8RP7Pdwvy-w98qQeACrMaNZe6mOT13aJHjySTNxgVtvr1r1"/>
+<div class="hidden sm:block text-left">
+<div class="font-label-lg text-label-lg text-on-surface">GovtQuest Aspirant</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Target: UPSC 2024</div>
+</div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 min-h-[calc(100vh-73px)]">
+<!-- SideNavBar (Collapsed for Tablet 768px layout) -->
+<aside class="bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant flex flex-col w-[72px] h-full p-2 py-space-md shrink-0">
+<div class="flex flex-col space-y-1 w-full">
+<!-- Home -->
+<a class="flex items-center justify-center p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 group relative" href="#" title="Home">
+<span class="material-symbols-outlined">home</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Home</span>
+</a>
+<!-- Notifications -->
+<a class="flex items-center justify-center p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 group relative" href="#" title="Notifications">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Notifications</span>
+</a>
+<!-- Eligibility Checker (Active) -->
+<a class="flex items-center justify-center p-3 bg-primary-container text-on-primary-container font-bold rounded-lg transition-all duration-200 group relative" href="#" title="Eligibility Checker">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Eligibility Checker</span>
+</a>
+<!-- Study Material -->
+<a class="flex items-center justify-center p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 group relative" href="#" title="Study Material">
+<span class="material-symbols-outlined">book</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Study Material</span>
+</a>
+<!-- Saved Exams -->
+<a class="flex items-center justify-center p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 group relative" href="#" title="Saved Exams">
+<span class="material-symbols-outlined">bookmark</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Saved Exams</span>
+</a>
+<!-- Roadmap -->
+<a class="flex items-center justify-center p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 group relative" href="#" title="Roadmap">
+<span class="material-symbols-outlined">map</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Roadmap</span>
+</a>
+<!-- My Profile -->
+<a class="flex items-center justify-center p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 group relative" href="#" title="My Profile">
+<span class="material-symbols-outlined">person</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">My Profile</span>
+</a>
+<!-- Settings -->
+<a class="flex items-center justify-center p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 group relative" href="#" title="Settings">
+<span class="material-symbols-outlined">settings</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Settings</span>
+</a>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant">
+<!-- Logout -->
+<a class="flex items-center justify-center p-3 rounded-lg text-error hover:bg-error-container hover:text-on-error-container transition-all duration-200 group relative" href="#" title="Logout">
+<span class="material-symbols-outlined">logout</span>
+<span class="absolute left-full ml-2 px-2 py-1 bg-surface-container-highest text-on-surface text-label-sm rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 p-gutter bg-background overflow-y-auto">
+<div class="max-w-4xl mx-auto space-y-space-xl">
+<!-- Page Title & Intro -->
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-background">Eligibility Checker</h1>
+<p class="font-body-md text-on-surface-variant mt-1">Verify your qualification criteria instantly against active Indian government recruitment boards and examinations.</p>
+</div>
+<!-- Your Details Form (2-Column Grid) -->
+<section class="bg-[#161F30] border border-[#263449] rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between mb-space-md pb-3 border-b border-[#263449]">
+<h2 class="font-headline-sm text-headline-sm text-on-background flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">person_pin</span>
+              Your Details
+            </h2>
+<span class="text-label-md bg-surface-container px-2.5 py-1 rounded text-primary-fixed">Profile Verified</span>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Age -->
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant block">Age</label>
+<input class="w-full bg-[#111827] border border-[#263449] rounded-lg px-3 py-2 text-on-background font-body-md focus:outline-none focus:border-primary-container" readonly="" type="text" value="24"/>
+</div>
+<!-- Qualification -->
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant block">Highest Qualification</label>
+<input class="w-full bg-[#111827] border border-[#263449] rounded-lg px-3 py-2 text-on-background font-body-md focus:outline-none focus:border-primary-container" readonly="" type="text" value="B.Sc Mathematics B.Ed"/>
+</div>
+<!-- Percentage / CGPA -->
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant block">Percentage / CGPA</label>
+<input class="w-full bg-[#111827] border border-[#263449] rounded-lg px-3 py-2 text-on-background font-body-md focus:outline-none focus:border-primary-container" readonly="" type="text" value="62%"/>
+</div>
+<!-- Category -->
+<div class="space-y-1">
+<label class="font-label-md text-on-surface-variant block">Category</label>
+<input class="w-full bg-[#111827] border border-[#263449] rounded-lg px-3 py-2 text-on-background font-body-md focus:outline-none focus:border-primary-container" readonly="" type="text" value="General"/>
+</div>
+<!-- Additional Certifications / Status (Span 2) -->
+<div class="md:col-span-2 space-y-1">
+<label class="font-label-md text-on-surface-variant block">Teacher Eligibility Test Status</label>
+<input class="w-full bg-[#111827] border border-[#263449] rounded-lg px-3 py-2 text-on-background font-body-md focus:outline-none focus:border-primary-container" readonly="" type="text" value="TNTET Paper 2 eligible"/>
+</div>
+</form>
+</section>
+<!-- Suggested Exams Section -->
+<section class="space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-background">Suggested Exams</h2>
+<p class="font-body-sm text-on-surface-variant">Matched with your academic profile and credentials</p>
+</div>
+<!-- Filter Tabs -->
+<div class="flex items-center gap-1 bg-surface-container p-1 rounded-lg border border-outline-variant">
+<button class="px-3 py-1 rounded bg-primary text-on-primary font-label-md transition-all">All Matches</button>
+<button class="px-3 py-1 rounded text-on-surface-variant hover:text-on-surface font-label-md transition-all">Eligible</button>
+<button class="px-3 py-1 rounded text-on-surface-variant hover:text-on-surface font-label-md transition-all">Action Needed</button>
+</div>
+</div>
+<!-- Exam Cards Stack (1-Column Stack for Tablet) -->
+<div class="space-y-space-md">
+<!-- Exam Card 1 -->
+<div class="bg-[#161F30] border border-[#263449] rounded-xl p-space-lg hover:border-primary-container transition-all">
+<div class="flex items-start justify-between gap-4">
+<div class="space-y-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded text-label-sm bg-primary-container text-on-primary-container font-bold">TNTET Paper 2</span>
+<span class="px-2.5 py-0.5 rounded text-label-sm bg-surface-container-high text-on-surface-variant">State Board</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-background">Tamil Nadu Teacher Eligibility Test - Paper 2</h3>
+<p class="font-body-sm text-on-surface-variant">Required for Graduate Teachers (Classes VI-VIII) specializing in Mathematics & Science.</p>
+</div>
+<div class="text-right shrink-0">
+<span class="inline-flex items-center gap-1 text-secondary-container font-label-lg font-bold">
+<span class="material-symbols-outlined text-base">warning</span>
+                    Action Needed
+                  </span>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-[#263449] flex flex-wrap items-center justify-between gap-4 text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-4">
+<span>Age Limit: 18-40 Yrs</span>
+<span>•</span>
+<span>Min Marks: 60%</span>
+</div>
+<button class="px-4 py-2 rounded bg-primary text-on-primary font-label-lg hover:opacity-90 transition-opacity">Apply Now</button>
+</div>
+</div>
+<!-- Exam Card 2 -->
+<div class="bg-[#161F30] border border-[#263449] rounded-xl p-space-lg hover:border-primary-container transition-all">
+<div class="flex items-start justify-between gap-4">
+<div class="space-y-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded text-label-sm bg-primary-fixed-dim text-on-primary-fixed font-bold">BT Assistant</span>
+<span class="px-2.5 py-0.5 rounded text-label-sm bg-surface-container-high text-on-surface-variant">TRB Tamil Nadu</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-background">Direct Recruitment of Graduate Assistants / BT Assistants</h3>
+<p class="font-body-sm text-on-surface-variant">State level recruitment for middle school graduate teachers across government schools.</p>
+</div>
+<div class="text-right shrink-0">
+<span class="inline-flex items-center gap-1 text-primary font-label-lg font-bold">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                    Eligible
+                  </span>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-[#263449] flex flex-wrap items-center justify-between gap-4 text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-4">
+<span>B.Ed Mandatory</span>
+<span>•</span>
+<span>Application Status: Open</span>
+</div>
+<button class="px-4 py-2 rounded bg-surface-container text-on-background border border-outline-variant font-label-lg hover:bg-surface-container-high transition-colors">View Details</button>
+</div>
+</div>
+<!-- Exam Card 3 -->
+<div class="bg-[#161F30] border border-[#263449] rounded-xl p-space-lg hover:border-primary-container transition-all">
+<div class="flex items-start justify-between gap-4">
+<div class="space-y-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded text-label-sm bg-surface-container-high text-on-surface-variant">UPSC CSE</span>
+<span class="px-2.5 py-0.5 rounded text-label-sm bg-surface-container-high text-on-surface-variant">Central Board</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-background">Civil Services Examination (Prelims & Mains)</h3>
+<p class="font-body-sm text-on-surface-variant">Premier all-India competitive examination for recruitment to various Civil Services of the Government of India.</p>
+</div>
+<div class="text-right shrink-0">
+<span class="inline-flex items-center gap-1 text-primary font-label-lg font-bold">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                    Eligible
+                  </span>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-[#263449] flex flex-wrap items-center justify-between gap-4 text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-4">
+<span>Graduation Required</span>
+<span>•</span>
+<span>Attempts Left: 6</span>
+</div>
+<button class="px-4 py-2 rounded bg-surface-container text-on-background border border-outline-variant font-label-lg hover:bg-surface-container-high transition-colors">View Details</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer Note -->
+<footer class="pt-space-xl pb-space-lg text-center border-t border-outline-variant text-body-sm text-on-surface-variant">
+<p>© GovtQuest Aspirant Portal. All eligibility criteria are verified against official recruitment notifications as of 2024.</p>
+</footer>
+</div>
+</main>
+</div>
+</body></html>

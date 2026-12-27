@@ -1,0 +1,388 @@
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error": "#ffb4ab",
+            "on-secondary": "#402d00",
+            "primary-fixed-dim": "#7bd0ff",
+            "inverse-on-surface": "#2c3039",
+            "on-error-container": "#ffdad6",
+            "surface-container-highest": "#31353e",
+            "surface-dim": "#0f131c",
+            "secondary-container": "#e3aa00",
+            "outline": "#87929a",
+            "surface-bright": "#353942",
+            "on-primary-container": "#004965",
+            "secondary-fixed-dim": "#f9bd22",
+            "primary": "#38BDF8",
+            "tertiary-fixed": "#ffdad8",
+            "inverse-surface": "#dfe2ee",
+            "surface-tint": "#7bd0ff",
+            "on-primary-fixed": "#001e2c",
+            "on-secondary-fixed": "#261a00",
+            "surface-container-low": "#111827",
+            "tertiary-container": "#ff9391",
+            "outline-variant": "#263449",
+            "on-secondary-container": "#5a4100",
+            "inverse-primary": "#00668a",
+            "surface-container-high": "#262a33",
+            "on-tertiary-fixed-variant": "#881d24",
+            "on-secondary-fixed-variant": "#5c4300",
+            "surface-container": "#161F30",
+            "error-container": "#93000a",
+            "primary-container": "#38bdf8",
+            "secondary-fixed": "#ffdf9f",
+            "on-tertiary-fixed": "#410006",
+            "on-tertiary-container": "#841a22",
+            "on-primary": "#00354a",
+            "tertiary": "#ffbcba",
+            "surface": "#0F1317",
+            "secondary": "#FBBF24",
+            "background": "#0B0F17",
+            "on-primary-fixed-variant": "#004c69",
+            "tertiary-fixed-dim": "#ffb3b0",
+            "surface-container-lowest": "#0a0e16",
+            "on-surface-variant": "#bdc8d1",
+            "on-background": "#F1F5F9",
+            "on-error": "#690005",
+            "surface-variant": "#31353e",
+            "on-tertiary": "#670211",
+            "primary-fixed": "#c4e7ff",
+            "on-surface": "#F1F5F9"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Public Sans"],
+            "label-lg": ["Public Sans"],
+            "headline-lg": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "body-lg": ["Public Sans"],
+            "body-sm": ["Public Sans"],
+            "headline-sm": ["Public Sans"],
+            "headline-md": ["Public Sans"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top App Bar -->
+<header class="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-gutter py-space-md fixed top-0 z-50">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-primary text-headline-md" style="font-variation-settings: 'FILL' 1;">school</span>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">GovtQuest</h1>
+</div>
+<div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-space-xs bg-surface-container-high px-space-sm py-space-xs rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant text-body-md">language</span>
+<select class="bg-transparent text-on-surface text-label-md border-none focus:ring-0 cursor-pointer pr-2">
+<option class="bg-surface-container text-on-surface" value="en">English</option>
+<option class="bg-surface-container text-on-surface" value="ta">தமிழ் (Tamil)</option>
+</select>
+</div>
+<button class="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors duration-200">
+<span class="material-symbols-outlined text-headline-sm">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-secondary rounded-full"></span>
+</button>
+<div class="flex items-center gap-space-sm pl-space-sm border-l border-outline-variant">
+<img class="w-9 h-9 rounded-full object-cover border border-primary" data-alt="A professional passport style studio portrait of a focused young South Asian man in his mid twenties wearing a neat collared shirt, with short black hair and a confident, intelligent expression. The background is a soft neutral dark slate gradient, illuminated with clean studio lighting highlighting his features." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBr41DeY6fR2qKqG5u9uXlAvlKjqFEN_kvXtuIAqv1lvqvwcEF6vEppK_xMV0zeayHC2yERdhEictjM48mivAPI3Yj0ln-Ca0X2jg0PKYi8ZLvw-ShJQe58Gn_rm626tS-OJxfJ8z8VX-dGZboV99r3ZidrV8_PpdFc0R4J8n6IcAnayL__8TC19QHfHH0KnKmQQVXv-OtWMkVI0_LmxsJ6SU2XNBlIp6ja5IdOqBCl"/>
+<div class="hidden md:block">
+<p class="text-label-lg text-on-surface font-semibold">GovtQuest Aspirant</p>
+<p class="text-label-sm text-on-surface-variant">Target: UPSC 2024</p>
+</div>
+</div>
+</div>
+</header>
+<div class="flex flex-1 pt-[65px]">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col w-64 h-[calc(100vh-65px)] fixed left-0 top-[65px] bg-surface-container-low border-r border-outline-variant p-space-md justify-between z-40 overflow-y-auto">
+<nav class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">home</span>
+<span>Home</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">notifications</span>
+<span>Notifications</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm bg-primary-container text-on-primary-container font-bold rounded-lg text-label-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Eligibility Checker</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">book</span>
+<span>Study Material</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">bookmark</span>
+<span>Saved Exams</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">map</span>
+<span>Roadmap</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">person</span>
+<span>My Profile</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-error hover:bg-error-container/20 transition-all duration-200 text-label-lg rounded-lg" href="#">
+<span class="material-symbols-outlined text-headline-sm">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 md:ml-64 p-space-lg md:p-space-xl max-w-7xl mx-auto w-full">
+<!-- Page Header -->
+<div class="mb-space-xl">
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-space-xs">Eligibility Checker</h2>
+<p class="font-body-lg text-on-surface-variant">Enter your details to see which exams you can apply for.</p>
+</div>
+<!-- SECTION 1: Your Details Form Card -->
+<section class="bg-surface-container border border-outline-variant rounded-xl p-space-lg md:p-space-xl mb-space-xl shadow-sm">
+<div class="flex items-center justify-between mb-space-lg pb-space-md border-b border-outline-variant">
+<h3 class="font-headline-md text-headline-md font-semibold text-on-surface flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary">person_outline</span>
+            Your Details
+          </h3>
+<span class="text-label-md bg-surface-container-high text-primary px-space-sm py-space-xs rounded border border-outline-variant">Profile Synced</span>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Age -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-on-surface">Age</label>
+<input class="bg-surface-container-low border border-outline-variant rounded-lg px-space-md py-space-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors" type="number" value="24"/>
+</div>
+<!-- Highest Qualification -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-on-surface">Highest Qualification</label>
+<input class="bg-surface-container-low border border-outline-variant rounded-lg px-space-md py-space-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors" type="text" value="B.Sc Mathematics, B.Ed"/>
+</div>
+<!-- Subject / Discipline -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-on-surface">Subject / Discipline</label>
+<select class="bg-surface-container-low border border-outline-variant rounded-lg px-space-md py-space-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors cursor-pointer">
+<option selected="" value="Mathematics">Mathematics</option>
+<option value="Physics">Physics</option>
+<option value="Chemistry">Chemistry</option>
+<option value="English">English</option>
+<option value="History">History</option>
+</select>
+</div>
+<!-- Marks Percentage -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-on-surface">Marks Percentage</label>
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-space-md py-space-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors pr-8" type="number" value="62"/>
+<span class="absolute right-3 text-on-surface-variant font-medium">%</span>
+</div>
+</div>
+<!-- Category -->
+<div class="flex flex-col gap-space-xs md:col-span-2">
+<label class="font-label-lg text-on-surface">Category</label>
+<div class="inline-flex bg-surface-container-low border border-outline-variant rounded-lg p-1 w-fit">
+<button class="px-space-lg py-space-sm rounded bg-primary text-on-primary-fixed font-semibold text-label-lg transition-all shadow-sm" type="button">General</button>
+<button class="px-space-lg py-space-sm rounded text-on-surface-variant hover:text-on-surface text-label-lg transition-all" type="button">Reserved</button>
+</div>
+</div>
+<!-- Additional Qualifications -->
+<div class="flex flex-col gap-space-xs md:col-span-2">
+<label class="font-label-lg text-on-surface">Additional Qualifications</label>
+<div class="flex flex-wrap gap-space-sm">
+<button class="px-space-md py-space-xs rounded-lg border border-outline-variant text-on-surface-variant bg-surface-container-low text-label-md hover:border-primary transition-colors" type="button">D.El.Ed</button>
+<button class="px-space-md py-space-xs rounded-lg border border-primary bg-primary/10 text-primary text-label-md font-medium flex items-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-body-md" style="font-variation-settings: 'FILL' 1;">check</span>
+                B.Ed
+              </button>
+<button class="px-space-md py-space-xs rounded-lg border border-outline-variant text-on-surface-variant bg-surface-container-low text-label-md hover:border-primary transition-colors" type="button">NET</button>
+<button class="px-space-md py-space-xs rounded-lg border border-outline-variant text-on-surface-variant bg-surface-container-low text-label-md hover:border-primary transition-colors" type="button">SET/SLET</button>
+<button class="px-space-md py-space-xs rounded-lg border border-outline-variant text-on-surface-variant bg-surface-container-low text-label-md hover:border-primary transition-colors" type="button">Ph.D</button>
+</div>
+</div>
+<!-- TNTET Passed -->
+<div class="flex flex-col gap-space-xs md:col-span-2">
+<label class="font-label-lg text-on-surface">TNTET Passed</label>
+<div class="flex flex-wrap gap-space-sm">
+<button class="px-space-md py-space-xs rounded-lg border border-outline-variant text-on-surface-variant bg-surface-container-low text-label-md hover:border-primary transition-colors" type="button">Paper 1</button>
+<button class="px-space-md py-space-xs rounded-lg border border-outline-variant text-on-surface-variant bg-surface-container-low text-label-md hover:border-primary transition-colors" type="button">Paper 2</button>
+</div>
+</div>
+<!-- Form Buttons -->
+<div class="flex items-center gap-space-md pt-space-md border-t border-outline-variant md:col-span-2">
+<button class="bg-primary text-on-primary-fixed font-semibold px-space-xl py-space-md rounded-lg hover:brightness-110 transition-all text-label-lg flex items-center gap-space-sm shadow-sm" type="submit">
+<span class="material-symbols-outlined">search</span>
+              Check Eligibility
+            </button>
+<button class="bg-transparent border border-outline-variant text-on-surface hover:bg-surface-container-high px-space-lg py-space-md rounded-lg transition-all text-label-lg" type="reset">
+              Reset
+            </button>
+</div>
+</form>
+</section>
+<!-- SECTION 2: Suggested Exams -->
+<section class="space-y-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<h3 class="font-headline-md text-headline-md font-semibold text-on-surface mb-space-xs">Suggested Exams</h3>
+<p class="font-body-md text-secondary font-medium">2 exams match your profile</p>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container border border-outline-variant p-1 rounded-lg">
+<button class="px-space-md py-space-xs rounded bg-primary text-on-primary-fixed text-label-md font-medium shadow-sm">All (2)</button>
+<button class="px-space-md py-space-xs rounded text-on-surface-variant hover:text-on-surface text-label-md transition-colors">Eligible (1)</button>
+<button class="px-space-md py-space-xs rounded text-on-surface-variant hover:text-on-surface text-label-md transition-colors">Action Needed (1)</button>
+</div>
+</div>
+<!-- Two-column grid of exam cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Card 1: TNTET Paper 2 -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between hover:border-primary transition-all shadow-sm">
+<div>
+<div class="flex items-start justify-between gap-space-md mb-space-sm">
+<div>
+<span class="text-label-sm uppercase tracking-wider text-on-surface-variant mb-space-xs block">Teachers Recruitment Board (TRB)</span>
+<h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface">TNTET Paper 2 (Classes 6–8)</h4>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded-full text-label-sm bg-emerald-950 text-emerald-400 border border-emerald-800/50 flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-body-sm">check_circle</span>
+                    Eligible
+                  </span>
+<button class="text-on-surface-variant hover:text-primary p-space-xs transition-colors">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+</div>
+<div class="space-y-space-sm my-space-md py-space-md border-y border-outline-variant">
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Age limit:</span>
+<span class="text-on-surface font-medium">18–40 yrs</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Min qualification:</span>
+<span class="text-on-surface font-medium">B.Ed</span>
+</div>
+<div class="mt-space-md">
+<p class="text-label-md text-on-surface font-medium mb-space-xs">Checklists Met:</p>
+<ul class="space-y-1 text-body-sm text-on-surface-variant">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-emerald-400 text-body-sm">done</span>
+                      Degree with B.Ed
+                    </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-emerald-400 text-body-sm">done</span>
+                      Age 18 or above (Current: 24 yrs)
+                    </li>
+</ul>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-md">
+<span class="text-label-sm text-secondary">Application Open</span>
+<button class="bg-surface-container-high hover:bg-surface-bright text-primary border border-outline-variant font-medium px-space-md py-space-sm rounded-lg text-label-lg transition-colors flex items-center gap-space-xs">
+                View Details
+                <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Graduate Teacher / BT Assistant -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between hover:border-secondary transition-all shadow-sm">
+<div>
+<div class="flex items-start justify-between gap-space-md mb-space-sm">
+<div>
+<span class="text-label-sm uppercase tracking-wider text-on-surface-variant mb-space-xs block">TNPSC / Dept of School Education</span>
+<h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Graduate Teacher / BT Assistant</h4>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded-full text-label-sm bg-amber-950 text-secondary border border-secondary/30 flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-body-sm">warning</span>
+                    Action Needed
+                  </span>
+<button class="text-on-surface-variant hover:text-primary p-space-xs transition-colors">
+<span class="material-symbols-outlined">bookmark</span>
+</button>
+</div>
+</div>
+<div class="space-y-space-sm my-space-md py-space-md border-y border-outline-variant">
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Age limit:</span>
+<span class="text-on-surface font-medium">Max 53 yrs</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Min qualification:</span>
+<span class="text-on-surface font-medium">Graduate + B.Ed</span>
+</div>
+<div class="mt-space-md space-y-2">
+<p class="text-label-md text-on-surface font-medium mb-space-xs">Checklist Status:</p>
+<ul class="space-y-1 text-body-sm">
+<li class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-emerald-400 text-body-sm">done</span>
+                      Met: Degree, B.Ed, age within 53.
+                    </li>
+<li class="flex items-center gap-2 text-secondary font-medium">
+<span class="material-symbols-outlined text-secondary text-body-sm">error</span>
+                      Missing: pass TNTET Paper 2.
+                    </li>
+</ul>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-md">
+<span class="text-label-sm text-on-surface-variant">Qualifying exam required</span>
+<button class="bg-surface-container-high hover:bg-surface-bright text-primary border border-outline-variant font-medium px-space-md py-space-sm rounded-lg text-label-lg transition-colors flex items-center gap-space-xs">
+                View Details
+                <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Footer note -->
+<div class="mt-space-xl p-space-md rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant text-body-sm text-center">
+          Results are a guide only. Confirm with the official recruitment notification before applying.
+        </div>
+</section>
+</main>
+</div>
+</body></html>

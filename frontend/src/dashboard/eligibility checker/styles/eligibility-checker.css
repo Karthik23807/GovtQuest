@@ -1,0 +1,157 @@
+.ec-page {
+  --ec-eligible-bg: color-mix(in oklab, #064e3b 55%, var(--color-surface-container-lowest));
+  --ec-eligible-border: color-mix(in oklab, #34d399 42%, transparent);
+  --ec-eligible-text: #34d399;
+  --ec-action-bg: color-mix(in oklab, #78350f 52%, var(--color-surface-container-lowest));
+  --ec-action-border: color-mix(in oklab, var(--color-secondary) 38%, transparent);
+  --ec-action-text: var(--color-secondary);
+  --ec-error-border: color-mix(in oklab, var(--color-danger) 55%, transparent);
+  --ec-error-bg: color-mix(in oklab, var(--color-error-container) 26%, var(--color-surface-container-low));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-lg);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+}
+
+.ec-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.ec-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-xs);
+}
+
+.ec-page-header__title {
+  color: var(--color-on-surface);
+  font-size: clamp(1.625rem, 3.6vw, var(--text-headline-lg));
+  font-weight: var(--text-headline-lg--font-weight);
+  line-height: 1.25;
+  letter-spacing: var(--text-headline-lg--letter-spacing);
+}
+
+.ec-page-header__subtitle {
+  max-width: 65ch;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+}
+
+.ec-disclaimer {
+  padding: var(--spacing-space-md);
+  border: 1px solid color-mix(in oklab, var(--color-outline-variant) 55%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  text-align: center;
+}
+
+.ec-shell-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-md);
+  padding: var(--spacing-space-lg);
+  border: 1px solid var(--ec-error-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--ec-error-bg);
+}
+
+.ec-shell-error__title {
+  color: var(--color-on-surface);
+  font-size: var(--text-headline-sm);
+  font-weight: var(--text-headline-sm--font-weight);
+  line-height: var(--text-headline-sm--line-height);
+}
+
+.ec-shell-error__description {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+}
+
+.ec-shell-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-lg);
+}
+
+.ec-shell-skeleton__header {
+  width: min(18rem, 70%);
+  height: 2.25rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-container-high);
+  animation: ec-pulse 1.8s ease-in-out infinite;
+}
+
+.ec-shell-skeleton__form {
+  height: 24rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-container);
+  animation: ec-pulse 1.8s ease-in-out infinite;
+}
+
+.ec-shell-skeleton__cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-lg);
+}
+
+.ec-shell-skeleton__card {
+  height: 15rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-container);
+  animation: ec-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ec-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes ec-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 40rem) {
+  .ec-page-header__subtitle {
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+  }
+}
+
+@media (min-width: 52rem) {
+  .ec-shell-skeleton__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .ec-page {
+    gap: var(--spacing-space-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-shell-skeleton__header,
+  .ec-shell-skeleton__form,
+  .ec-shell-skeleton__card {
+    animation: none;
+  }
+}
