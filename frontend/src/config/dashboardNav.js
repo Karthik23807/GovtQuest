@@ -16,6 +16,12 @@ export const dashboardNavItems = [
     icon: "fact_check",
   },
   {
+    to: "/dashboard/admin/eligibility",
+    labelKey: "dashboard.nav.adminEligibility",
+    icon: "admin_panel_settings",
+    requiresAdmin: true,
+  },
+  {
     to: "/dashboard/study-material",
     labelKey: "dashboard.nav.studyMaterial",
     icon: "menu_book",

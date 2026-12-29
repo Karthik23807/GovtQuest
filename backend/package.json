@@ -7,7 +7,13 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test": "node --test",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed": "node prisma/seed.js",
+    "admin:promote": "node scripts/promote-admin.js",
+    "eligibility:publish": "node scripts/publish-eligibility.js"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
   },
   "keywords": [],
   "author": "",

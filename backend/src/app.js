@@ -3,6 +3,8 @@ const cors = require('cors');
 const corsOptions = require('./config/cors');
 const authRoutes = require('./modules/auth/auth.routes');
 const contactRoutes = require('./modules/contact/contact.routes');
+const eligibilityRoutes = require('./modules/eligibility/eligibility.routes');
+const eligibilityAdminRoutes = require('./modules/eligibility/eligibility.admin.routes');
 const notFound = require('./middleware/not-found');
 const errorHandler = require('./middleware/error-handler');
 const { csrfProtection } = require('./middleware/csrf');
@@ -92,6 +94,8 @@ function createApp({ trustProxy = process.env.TRUST_PROXY } = {}) {
   // Keep the previous scaffold prefix working for any existing local clients.
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/contact', contactRoutes);
+  app.use('/api/eligibility', eligibilityRoutes);
+  app.use('/api/admin/eligibility', eligibilityAdminRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -1,0 +1,60 @@
+.admin-route__forbidden {
+  display: grid;
+  min-height: 55vh;
+  place-items: center;
+  padding: 1.5rem 1rem;
+}
+
+.admin-route__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-sm);
+  width: min(32rem, 100%);
+  padding: var(--spacing-space-lg);
+  border: 1px solid color-mix(in oklab, var(--color-danger) 45%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-container-low);
+}
+
+.admin-route__code {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--color-error-container) 42%, var(--color-surface-container-lowest));
+  color: var(--color-error);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+}
+
+.admin-route__title {
+  color: var(--color-on-surface);
+  font-size: var(--text-headline-sm);
+  font-weight: 600;
+}
+
+.admin-route__description {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+}
+
+.admin-route__back-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--spacing-space-xs);
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-label-lg);
+  font-weight: 600;
+}
+
+.admin-route__back-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

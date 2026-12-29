@@ -8,11 +8,23 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum RecordStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
 model User {
   id                                     String    @id @default(uuid()) @db.Uuid
   name                                   String
   email                                  String    @unique
   password                               String
+  role                                   UserRole  @default(USER)
   isEmailVerified                        Boolean   @default(false)
   tokenVersion                           Int       @default(0)
   failedLoginAttempts                    Int       @default(0)
@@ -61,4 +73,125 @@ model ContactMessage {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model Exam {
+  id               String                    @id @default(uuid()) @db.Uuid
+  slug             String                    @unique
+  board            String
+  boardNameEn      String
+  boardNameTa      String
+  nameEn           String
+  nameTa           String
+  descriptionEn    String?
+  descriptionTa    String?
+  dataAvailability String                    @default("AVAILABLE")
+  status           RecordStatus              @default(DRAFT)
+  publishedAt      DateTime?
+  archivedAt       DateTime?
+  sortOrder        Int                       @default(0)
+  createdById      String?                   @db.Uuid
+  updatedById      String?                   @db.Uuid
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  notifications    RecruitmentNotification[]
+
+  @@index([board])
+  @@index([status, sortOrder])
+}
+
+model RecruitmentNotification {
+  id                    String       @id @default(uuid()) @db.Uuid
+  examId                String       @db.Uuid
+  exam                  Exam         @relation(fields: [examId], references: [id], onDelete: Restrict)
+  slug                  String       @unique
+  titleEn               String
+  titleTa               String
+  notificationNumber    String?
+  notificationDate      DateTime?
+  notificationDateLabel String?
+  ageCalculationDate    DateTime?
+  officialSourceUrl     String?
+  officialSourceLabel   String?
+  status                RecordStatus @default(DRAFT)
+  publishedAt           DateTime?
+  archivedAt            DateTime?
+  sortOrder             Int          @default(0)
+  createdById           String?      @db.Uuid
+  updatedById           String?      @db.Uuid
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  posts                 ExamPost[]
+
+  @@index([examId, status, sortOrder])
+}
+
+model ExamPost {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  notificationId       String                  @db.Uuid
+  notification         RecruitmentNotification @relation(fields: [notificationId], references: [id], onDelete: Restrict)
+  slug                 String                  @unique
+  titleEn              String
+  titleTa              String
+  educationalQualEn    String?
+  educationalQualTa    String?
+  minQualificationEn   String?
+  minQualificationTa   String?
+  eligibleCandidatesEn String?
+  eligibleCandidatesTa String?
+  physicalStandardsEn  String?
+  physicalStandardsTa  String?
+  otherConditionsEn    String?
+  otherConditionsTa    String?
+  officialPostUrl      String?
+  status               RecordStatus            @default(DRAFT)
+  publishedAt          DateTime?
+  archivedAt           DateTime?
+  sortOrder            Int                     @default(0)
+  createdById          String?                 @db.Uuid
+  updatedById          String?                 @db.Uuid
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  eligibilityRules     EligibilityRule[]
+
+  @@index([notificationId, status, sortOrder])
+}
+
+model EligibilityRule {
+  id                            String       @id @default(uuid()) @db.Uuid
+  postId                        String       @db.Uuid
+  post                          ExamPost     @relation(fields: [postId], references: [id], onDelete: Restrict)
+  trackNameEn                   String?
+  trackNameTa                   String?
+  ageCalculationDateOverride    DateTime?
+  ageRuleStatus                 String       @default("NOT_SPECIFIED")
+  ageMin                        Int?
+  ageMaxGeneral                 Int?
+  hasNoUpperAgeLimit            Boolean      @default(false)
+  categoryAgeRules              Json
+  ageLimitEn                    String?
+  ageLimitTa                    String?
+  categoryRelaxationEn          String?
+  categoryRelaxationTa          String?
+  requiredEducationLevels       Json
+  higherQualificationRestricted Boolean      @default(false)
+  requiredSubjects              Json
+  minMarksPercentGeneral        Decimal?     @db.Decimal(5, 2)
+  minMarksPercentReserved       Decimal?     @db.Decimal(5, 2)
+  marksRuleStatus               String       @default("NOT_SPECIFIED")
+  requiredCertificates          Json
+  higherQualCannotSubstitute    Boolean      @default(false)
+  requiresPhysicalTest          Boolean      @default(false)
+  physicalRuleStatus            String       @default("NONE")
+  otherRuleChecks               Json
+  status                        RecordStatus @default(DRAFT)
+  publishedAt                   DateTime?
+  archivedAt                    DateTime?
+  sortOrder                     Int          @default(0)
+  createdById                   String?      @db.Uuid
+  updatedById                   String?      @db.Uuid
+  createdAt                     DateTime     @default(now())
+  updatedAt                     DateTime     @updatedAt
+
+  @@index([postId, status, sortOrder])
 }

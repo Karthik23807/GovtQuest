@@ -116,10 +116,135 @@
   margin: 0;
 }
 
-.ec-input:focus-visible {
+.ec-input:focus-visible,
+.ec-select:focus-visible {
   outline: none;
   border-color: var(--color-primary-container);
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-primary-container) 30%, transparent);
+}
+
+.ec-select {
+  appearance: auto;
+  cursor: pointer;
+}
+
+.ec-select:disabled,
+.ec-input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ec-boards-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-sm);
+}
+
+.ec-board-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.375rem;
+  padding: var(--spacing-space-xs) var(--spacing-space-md);
+  border: 1px solid color-mix(in oklab, var(--color-outline-variant) 75%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition-property: color, background-color, border-color;
+  transition-duration: 0.15s;
+}
+
+.ec-board-pill--active {
+  border-color: var(--color-primary-container);
+  background-color: color-mix(in oklab, var(--color-primary-container) 15%, transparent);
+  color: var(--color-primary);
+}
+
+.ec-board-pill:disabled,
+.ec-board-pill--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.ec-board-pill__tag {
+  padding: 0.1rem 0.4rem;
+  border-radius: 9999px;
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.ec-post-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--spacing-space-sm);
+}
+
+.ec-post-row .ec-select {
+  flex: 1 1 16rem;
+}
+
+.ec-age-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-xs) var(--spacing-space-sm);
+}
+
+.ec-mode-toggle {
+  display: inline-flex;
+  padding: 0.125rem;
+  border: 1px solid color-mix(in oklab, var(--color-outline-variant) 65%, transparent);
+  border-radius: 0.375rem;
+  background-color: var(--color-surface-container-low);
+  gap: 0.125rem;
+}
+
+.ec-mode-toggle__btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.25rem;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ec-mode-toggle__btn--active {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-fixed);
+  font-weight: 600;
+}
+
+.ec-field-hint {
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-md);
+  line-height: var(--text-label-md--line-height);
+}
+
+.ec-verification-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-sm);
+  padding: var(--spacing-space-sm) var(--spacing-space-md);
+  border: 1px solid color-mix(in oklab, var(--color-primary-container) 40%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklab, var(--color-primary-container) 10%, var(--color-surface-container-low));
+  color: var(--color-on-surface);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+}
+
+.ec-verification-banner__icon {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: var(--color-primary);
 }
 
 .ec-input--invalid,

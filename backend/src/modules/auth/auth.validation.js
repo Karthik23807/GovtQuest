@@ -45,8 +45,15 @@ function validateNewPassword(password, issues) {
   }
 }
 
+const ALLOWED_SIGNUP_FIELDS = new Set(['name', 'email', 'password']);
+
 const signupSchema = makeSchema((body) => {
   const issues = [];
+  const unknownFields = Object.keys(body).filter((key) => !ALLOWED_SIGNUP_FIELDS.has(key));
+  if (unknownFields.length > 0) {
+    issues.push(issue(unknownFields[0], 'UNKNOWN_FIELD', 'Unexpected field in request.'));
+  }
+
   const rawName = typeof body.name === 'string' ? body.name : '';
   const hasInvalidNameChars = CONTROL_CHAR_RE.test(rawName);
   const name = rawName.trim();

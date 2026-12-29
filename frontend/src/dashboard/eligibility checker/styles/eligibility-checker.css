@@ -5,6 +5,9 @@
   --ec-action-bg: color-mix(in oklab, #78350f 52%, var(--color-surface-container-lowest));
   --ec-action-border: color-mix(in oklab, var(--color-secondary) 38%, transparent);
   --ec-action-text: var(--color-secondary);
+  --ec-ineligible-bg: color-mix(in oklab, var(--color-error-container) 38%, var(--color-surface-container-lowest));
+  --ec-ineligible-border: color-mix(in oklab, var(--color-danger) 50%, transparent);
+  --ec-ineligible-text: var(--color-error);
   --ec-error-border: color-mix(in oklab, var(--color-danger) 55%, transparent);
   --ec-error-bg: color-mix(in oklab, var(--color-error-container) 26%, var(--color-surface-container-low));
 

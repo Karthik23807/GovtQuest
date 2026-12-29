@@ -215,7 +215,13 @@ async function resetPassword({ resetToken, password }) {
 }
 
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email, isEmailVerified: user.isEmailVerified };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    isEmailVerified: user.isEmailVerified,
+    role: user.role ?? 'USER',
+  };
 }
 
 function uniqueConstraintError(error) {
@@ -339,6 +345,7 @@ async function signup({ name, email, password }) {
       data: {
         name,
         password: passwordHash,
+        role: 'USER',
         isEmailVerified: false,
         failedLoginAttempts: 0,
         lastFailedLoginAt: null,
@@ -389,6 +396,7 @@ async function signup({ name, email, password }) {
       name,
       email,
       password: passwordHash,
+      role: 'USER',
       isEmailVerified: false,
       emailVerificationOtp: otpHash,
       emailVerificationExpiresAt: new Date(now.getTime() + OTP_TTL_MS),

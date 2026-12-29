@@ -202,6 +202,12 @@
   color: var(--ec-action-text);
 }
 
+.ec-status-pill--ineligible {
+  border: 1px solid var(--ec-ineligible-border);
+  background-color: var(--ec-ineligible-bg);
+  color: var(--ec-ineligible-text);
+}
+
 .ec-bookmark-btn {
   position: relative;
   display: inline-flex;
@@ -296,6 +302,16 @@
   font-weight: 500;
 }
 
+.ec-checklist__item--fail {
+  color: var(--ec-ineligible-text);
+  font-weight: 500;
+}
+
+.ec-checklist__item--info {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
 .ec-checklist__icon {
   flex-shrink: 0;
   margin-top: 0.125rem;
@@ -307,6 +323,39 @@
 
 .ec-checklist__icon--missing {
   color: var(--color-secondary);
+}
+
+.ec-checklist__icon--fail {
+  color: var(--ec-ineligible-text);
+}
+
+.ec-checklist__icon--info {
+  color: var(--color-primary);
+}
+
+.ec-result-summary {
+  padding: var(--spacing-space-sm) var(--spacing-space-md);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  font-weight: 500;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid color-mix(in oklab, var(--color-outline-variant) 55%, transparent);
+}
+
+.ec-result-summary--eligible {
+  border-color: var(--ec-eligible-border);
+  color: var(--color-on-surface);
+}
+
+.ec-result-summary--ineligible {
+  border-color: var(--ec-ineligible-border);
+  color: var(--ec-ineligible-text);
+}
+
+.ec-result-summary--action {
+  border-color: var(--ec-action-border);
+  color: var(--ec-action-text);
 }
 
 .ec-card__footer {
@@ -449,6 +498,10 @@
 
   .ec-card--action:hover {
     border-color: var(--color-secondary);
+  }
+
+  .ec-card--ineligible:hover {
+    border-color: var(--ec-ineligible-border);
   }
 
   .ec-bookmark-btn:hover {

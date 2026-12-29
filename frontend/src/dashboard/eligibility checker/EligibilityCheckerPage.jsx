@@ -1,28 +1,40 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
-import { useOutletContext, useSearchParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import EligibilityForm from "./EligibilityForm";
 import ExamDetailsModal from "./ExamDetailsModal";
 import SuggestedExamsSection from "./SuggestedExamsSection";
 import {
-  buildSampleEligibilityResults,
+  fetchEligibilityCatalog,
+  fetchPublishedPostDetail,
+  submitEligibilityCheck,
+} from "./eligibilityApi";
+import {
+  buildCheckRequestPayload,
+  createErrorCheckState,
+  createInitialCheckState,
+  createLoadingCheckState,
+  createSuccessCheckState,
+  DEFAULT_ELIGIBILITY_OPTIONS,
+  deriveCatalogSummary,
   EMPTY_ELIGIBILITY_VALUES,
-  SAMPLE_PROFILE_DEFAULTS,
-} from "./eligibilityMockData";
+  getLangCode,
+  pickBilingualField,
+} from "./eligibilityState";
 import { eligibilitySchema } from "./eligibilityValidation";
+import { getApiErrorMessage } from "../../lib/axiosClient";
 import "./styles/eligibility-checker.css";
 
-const CHECK_DELAY_MS = 350;
-const IS_DEV = import.meta.env.DEV;
-
 export default function EligibilityCheckerPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const outlet = useOutletContext() || {};
-  const { isLoading = false, error = null, refetch } = outlet;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const queryState = IS_DEV ? searchParams.get("state") : null;
+  const {
+    isLoading: isLayoutLoading = false,
+    error: layoutError = null,
+    refetch: refetchLayout,
+  } = outlet;
 
   const form = useForm({
     resolver: zodResolver(eligibilitySchema),
@@ -31,166 +43,183 @@ export default function EligibilityCheckerPage() {
     reValidateMode: "onChange",
   });
 
-  const [resultsState, setResultsState] = useState(() => ({
-    status: "empty_initial",
-    exams: [],
-    activeFilter: "all",
-    isSampleProfile: false,
-    profileStatusKey: "dashboard.eligibility.form.profileReady",
-  }));
+  const [catalogState, setCatalogState] = useState({
+    status: "loading",
+    boards: [],
+    posts: [],
+    options: DEFAULT_ELIGIBILITY_OPTIONS,
+    hasPublishedPosts: false,
+    errorMessage: null,
+  });
 
+  const [checkState, setCheckState] = useState(() => createInitialCheckState());
   const [savedExamIds, setSavedExamIds] = useState([]);
-  const [selectedExamId, setSelectedExamId] = useState(null);
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    postId: null,
+    post: null,
+    result: null,
+    isLoading: false,
+    error: null,
+  });
   const [liveMessage, setLiveMessage] = useState("");
-  const checkTimerRef = useRef(null);
   const modalTriggerRef = useRef(null);
 
   useEffect(() => {
     document.title = t("dashboard.eligibility.pageTitle");
   }, [t]);
 
-  useEffect(() => {
-    return () => {
-      if (checkTimerRef.current) {
-        window.clearTimeout(checkTimerRef.current);
-      }
-    };
-  }, []);
-
-  const effectiveStatus =
-    queryState === "loading" ||
-    queryState === "error" ||
-    queryState === "empty"
-      ? queryState === "empty"
-        ? "empty_initial"
-        : queryState
-      : resultsState.status;
-
-  const isChecking = effectiveStatus === "loading";
-
-  const selectedExam =
-    resultsState.exams.find((exam) => exam.id === selectedExamId) ?? null;
-
-  const clearSimulatedStateParam = () => {
-    if (!IS_DEV || !queryState) return;
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.delete("state");
-    setSearchParams(nextParams, { replace: true });
-  };
-
-  const runSampleCheck = (values, { isSampleProfile = false } = {}) => {
-    if (checkTimerRef.current) {
-      window.clearTimeout(checkTimerRef.current);
-    }
-
-    clearSimulatedStateParam();
-    setResultsState((prev) => ({
+  const loadCatalog = useCallback(async () => {
+    setCatalogState((prev) => ({
       ...prev,
       status: "loading",
-      activeFilter: "all",
+      errorMessage: null,
     }));
+    try {
+      const catalog = await fetchEligibilityCatalog();
+      const summary = deriveCatalogSummary(catalog);
+      setCatalogState({
+        status: "ready",
+        ...summary,
+        errorMessage: null,
+      });
+    } catch (error) {
+      setCatalogState((prev) => ({
+        ...prev,
+        status: "error",
+        errorMessage: getApiErrorMessage(error),
+      }));
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
+
+  const runEligibilityCheck = async (values) => {
+    setCheckState((prev) => createLoadingCheckState(prev));
     setLiveMessage(t("dashboard.eligibility.states.loadingAnnouncement"));
 
-    checkTimerRef.current = window.setTimeout(() => {
-      checkTimerRef.current = null;
-      const matched = buildSampleEligibilityResults(values);
-      const nextStatus = matched.length > 0 ? "results" : "empty_no_matches";
-      setResultsState({
-        status: nextStatus,
-        exams: matched,
-        activeFilter: "all",
-        isSampleProfile,
-        profileStatusKey: isSampleProfile
-          ? "dashboard.eligibility.form.profileSample"
-          : "dashboard.eligibility.form.profileManual",
-      });
+    try {
+      const payload = buildCheckRequestPayload(values);
+      const evaluation = await submitEligibilityCheck(payload);
+      const nextState = createSuccessCheckState(evaluation);
+      setCheckState(nextState);
       setLiveMessage(
         t("dashboard.eligibility.results.matchCount", {
-          count: matched.length,
-        })
+          count: nextState.results.length,
+        }),
       );
-    }, CHECK_DELAY_MS);
+    } catch (error) {
+      const message = getApiErrorMessage(error);
+      setCheckState(createErrorCheckState(message));
+      setLiveMessage(message);
+    }
   };
 
   const handleFormSubmit = (values) => {
-    runSampleCheck(values, { isSampleProfile: false });
+    void runEligibilityCheck(values);
   };
 
   const handleReset = () => {
-    if (checkTimerRef.current) {
-      window.clearTimeout(checkTimerRef.current);
-      checkTimerRef.current = null;
-    }
-    clearSimulatedStateParam();
     form.reset(EMPTY_ELIGIBILITY_VALUES);
-    setSelectedExamId(null);
-    setResultsState({
-      status: "empty_initial",
-      exams: [],
-      activeFilter: "all",
-      isSampleProfile: false,
-      profileStatusKey: "dashboard.eligibility.form.profileCleared",
+    setModalState({
+      isOpen: false,
+      postId: null,
+      post: null,
+      result: null,
+      isLoading: false,
+      error: null,
     });
+    setCheckState(createInitialCheckState());
     setLiveMessage(t("dashboard.eligibility.states.resetAnnouncement"));
   };
 
-  const handleLoadSample = () => {
-    if (!IS_DEV) return;
-    clearSimulatedStateParam();
-    form.reset(SAMPLE_PROFILE_DEFAULTS);
-    runSampleCheck(SAMPLE_PROFILE_DEFAULTS, { isSampleProfile: true });
+  const handleRetryCheck = () => {
+    void form.handleSubmit((validValues) => {
+      void runEligibilityCheck(validValues);
+    })();
   };
 
-  const handleRetry = () => {
-    clearSimulatedStateParam();
-    const values = form.getValues();
-    const hasInputs = Boolean(
-      values.age?.trim() ||
-        values.highestQualification?.trim() ||
-        values.subject?.trim() ||
-        values.marksPercentage?.trim()
-    );
-    if (hasInputs) {
-      const keepSample = resultsState.isSampleProfile && !form.formState.isDirty;
-      void form.handleSubmit((validValues) => {
-        runSampleCheck(validValues, { isSampleProfile: keepSample });
-      })();
-      return;
-    }
-    if (IS_DEV) {
-      handleLoadSample();
-      return;
-    }
-    handleReset();
-  };
-
-  const handleToggleSave = (examId) => {
-    const exists = savedExamIds.includes(examId);
+  const handleToggleSave = (postId) => {
+    const exists = savedExamIds.includes(postId);
     const next = exists
-      ? savedExamIds.filter((id) => id !== examId)
-      : [...savedExamIds, examId];
+      ? savedExamIds.filter((id) => id !== postId)
+      : [...savedExamIds, postId];
     setSavedExamIds(next);
 
-    const exam = resultsState.exams.find((item) => item.id === examId);
-    if (exam) {
+    const post =
+      catalogState.posts.find((item) => item.id === postId)
+      || checkState.results.find((item) => item.post?.id === postId)?.post
+      || modalState.post;
+    if (post) {
+      const title = pickBilingualField(
+        post,
+        "titleEn",
+        "titleTa",
+        getLangCode(i18n.language),
+        post.slug,
+      );
       setLiveMessage(
         t(
           exists
             ? "dashboard.eligibility.card.removedBookmarkAnnouncement"
             : "dashboard.eligibility.card.savedBookmarkAnnouncement",
-          { title: t(exam.titleKey) }
-        )
+          { title },
+        ),
       );
     }
   };
 
-  const handleViewDetails = (exam) => {
+  const loadPostDetailModal = useCallback(async (postId, result = null) => {
+    setModalState({
+      isOpen: true,
+      postId,
+      post: result?.post || null,
+      result,
+      isLoading: true,
+      error: null,
+    });
+    try {
+      const detail = await fetchPublishedPostDetail(postId);
+      setModalState((prev) =>
+        prev.isOpen && prev.postId === postId
+          ? {
+              ...prev,
+              post: detail,
+              isLoading: false,
+              error: null,
+            }
+          : prev,
+      );
+    } catch (error) {
+      const message = getApiErrorMessage(error);
+      setModalState((prev) =>
+        prev.isOpen && prev.postId === postId
+          ? {
+              ...prev,
+              isLoading: false,
+              error: message,
+            }
+          : prev,
+      );
+    }
+  }, []);
+
+  const handleViewDetails = (postId, result = null) => {
     modalTriggerRef.current = document.activeElement;
-    setSelectedExamId(exam.id);
+    void loadPostDetailModal(postId, result);
   };
 
   const handleCloseModal = () => {
-    setSelectedExamId(null);
+    setModalState({
+      isOpen: false,
+      postId: null,
+      post: null,
+      result: null,
+      isLoading: false,
+      error: null,
+    });
     window.requestAnimationFrame(() => {
       if (modalTriggerRef.current instanceof HTMLElement) {
         modalTriggerRef.current.focus();
@@ -198,7 +227,7 @@ export default function EligibilityCheckerPage() {
     });
   };
 
-  if (isLoading) {
+  if (isLayoutLoading || catalogState.status === "loading") {
     return (
       <div className="ec-shell-skeleton" aria-hidden="true">
         <div className="ec-shell-skeleton__header" />
@@ -211,7 +240,7 @@ export default function EligibilityCheckerPage() {
     );
   }
 
-  if (error) {
+  if (layoutError || catalogState.status === "error") {
     return (
       <section className="ec-page" aria-labelledby="ec-error-heading">
         <div className="ec-shell-error" role="alert">
@@ -219,21 +248,32 @@ export default function EligibilityCheckerPage() {
             {t("dashboard.error.title")}
           </h1>
           <p className="ec-shell-error__description">
-            {t("dashboard.error.description")}
+            {catalogState.errorMessage || t("dashboard.error.description")}
           </p>
-          {typeof refetch === "function" && (
-            <button
-              type="button"
-              className="ec-btn ec-btn--primary"
-              onClick={refetch}
-            >
-              {t("dashboard.error.retry")}
-            </button>
-          )}
+          <button
+            type="button"
+            className="ec-btn ec-btn--primary"
+            onClick={() => {
+              if (layoutError && typeof refetchLayout === "function") {
+                void refetchLayout();
+              } else {
+                void loadCatalog();
+              }
+            }}
+          >
+            {t("dashboard.error.retry")}
+          </button>
         </div>
       </section>
     );
   }
+
+  const profileStatusKey =
+    checkState.status === "results"
+      ? "dashboard.eligibility.form.profileChecked"
+      : form.formState.isDirty
+        ? "dashboard.eligibility.form.profileManual"
+        : "dashboard.eligibility.form.profileReady";
 
   return (
     <div className="ec-page">
@@ -252,40 +292,48 @@ export default function EligibilityCheckerPage() {
 
       <EligibilityForm
         form={form}
+        boards={catalogState.boards}
+        posts={catalogState.posts}
+        options={catalogState.options}
+        hasPublishedPosts={catalogState.hasPublishedPosts}
         onSubmit={handleFormSubmit}
         onReset={handleReset}
-        isChecking={isChecking}
-        profileStatusKey={
-          form.formState.isDirty && resultsState.isSampleProfile
-            ? "dashboard.eligibility.form.profileManual"
-            : resultsState.profileStatusKey
-        }
-        isSampleProfile={
-          resultsState.isSampleProfile && !form.formState.isDirty
-        }
+        onPreviewPost={(postId) => handleViewDetails(postId, null)}
+        isChecking={checkState.status === "loading"}
+        profileStatusKey={profileStatusKey}
       />
 
       <SuggestedExamsSection
-        status={effectiveStatus}
-        exams={effectiveStatus === "empty_initial" ? [] : resultsState.exams}
-        activeFilter={resultsState.activeFilter}
+        status={checkState.status}
+        hasPublishedPosts={catalogState.hasPublishedPosts}
+        results={checkState.results}
+        errorMessage={checkState.errorMessage}
+        activeFilter={checkState.activeFilter}
         onFilterChange={(nextFilter) =>
-          setResultsState((prev) => ({ ...prev, activeFilter: nextFilter }))
+          setCheckState((prev) => ({ ...prev, activeFilter: nextFilter }))
         }
         savedIds={savedExamIds}
         onToggleSave={handleToggleSave}
         onViewDetails={handleViewDetails}
-        onRetry={handleRetry}
-        onLoadSample={IS_DEV ? handleLoadSample : undefined}
+        onRetry={handleRetryCheck}
       />
 
-      <p className="ec-disclaimer">
-        {t("dashboard.eligibility.disclaimer")}
-      </p>
+      <p className="ec-disclaimer">{t("dashboard.eligibility.disclaimer")}</p>
 
       <ExamDetailsModal
-        exam={selectedExam}
-        isSaved={Boolean(selectedExam && savedExamIds.includes(selectedExam.id))}
+        isOpen={modalState.isOpen}
+        post={modalState.post}
+        result={modalState.result}
+        isLoading={modalState.isLoading}
+        error={modalState.error}
+        onRetry={
+          modalState.postId
+            ? () => void loadPostDetailModal(modalState.postId, modalState.result)
+            : undefined
+        }
+        isSaved={Boolean(
+          modalState.post?.id && savedExamIds.includes(modalState.post.id),
+        )}
         onToggleSave={handleToggleSave}
         onClose={handleCloseModal}
       />

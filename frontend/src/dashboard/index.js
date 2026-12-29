@@ -1,3 +1,4 @@
+export { AdminEligibilityPage } from "./admin eligibility";
 export { default as Badge } from "./Badge";
 export { default as DashboardHeader } from "./DashboardHeader";
 export { default as DashboardHome } from "./DashboardHome";

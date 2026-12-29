@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { dashboardNavItems } from "../config/dashboardNav";
+import { useAuth } from "../context/AuthContext";
+import { getVisibleDashboardNavItems } from "./admin eligibility/adminEligibilityState.js";
 import Icon from "./Icon";
 import "../styles/sidebar.css";
 
@@ -11,6 +13,8 @@ const navItemClass = ({ isActive }) => [
 
 export default function Sidebar({ isOpen, onClose, onLogout, closeButtonRef }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const visibleItems = getVisibleDashboardNavItems(dashboardNavItems, user);
 
   return (
     <aside id="dashboard-sidebar" className={`sidebar ${isOpen ? "sidebar--open" : "sidebar--closed"}`}>
@@ -21,7 +25,7 @@ export default function Sidebar({ isOpen, onClose, onLogout, closeButtonRef }) {
         </button>
       </div>
       <nav className="sidebar__nav" aria-label={t("dashboard.navigation")}>
-        {dashboardNavItems.map(({ to, labelKey, icon, end }) => (
+        {visibleItems.map(({ to, labelKey, icon, end }) => (
           <NavLink
             key={to}
             to={to}

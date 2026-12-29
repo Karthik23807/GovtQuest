@@ -22,7 +22,11 @@ module.exports = async function authenticate(req, res, next) {
     if (!user || !user.isEmailVerified || claims.tokenVersion !== user.tokenVersion) {
       return next(new ApiError(401, 'INVALID_TOKEN', 'Your session is invalid or has expired.'));
     }
-    req.auth = { userId: user.id, tokenVersion: user.tokenVersion };
+    req.auth = {
+      userId: user.id,
+      tokenVersion: user.tokenVersion,
+      role: user.role ?? 'USER',
+    };
     return next();
   } catch (error) {
     if (error?.code === 'P2023') {

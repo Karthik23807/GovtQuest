@@ -2,56 +2,61 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AlertCircle,
-  AlertTriangle,
   ClipboardList,
   Filter,
   Info,
   SearchX,
 } from "lucide-react";
 import ExamEligibilityCard from "./ExamEligibilityCard";
+import { filterEvaluationResults } from "./eligibilityState";
 import "./styles/eligibility-results.css";
 
-const FILTER_KEYS = ["all", "eligible", "action_needed"];
+const FILTER_KEYS = ["all", "eligible", "cannot_determine", "not_eligible"];
 
 export default function SuggestedExamsSection({
   status,
-  exams,
+  hasPublishedPosts,
+  results,
+  errorMessage,
   activeFilter,
   onFilterChange,
   savedIds,
   onToggleSave,
   onViewDetails,
   onRetry,
-  onLoadSample,
 }) {
   const { t } = useTranslation();
   const tabRefs = useRef({});
 
-  const showSampleLoader = import.meta.env.DEV && typeof onLoadSample === "function";
-
-  const eligibleCount = exams.filter((exam) => exam.status === "eligible").length;
-  const actionCount = exams.filter(
-    (exam) => exam.status === "action_needed"
+  const eligibleCount = results.filter((item) => item.status === "eligible").length;
+  const cannotDetermineCount = results.filter(
+    (item) => item.status === "cannot_determine",
+  ).length;
+  const notEligibleCount = results.filter(
+    (item) => item.status === "not_eligible",
   ).length;
 
-  const filteredExams =
-    activeFilter === "all"
-      ? exams
-      : exams.filter((exam) => exam.status === activeFilter);
+  const filteredResults = filterEvaluationResults(results, activeFilter);
 
   const countsByFilter = {
-    all: exams.length,
+    all: results.length,
     eligible: eligibleCount,
-    action_needed: actionCount,
+    cannot_determine: cannotDetermineCount,
+    not_eligible: notEligibleCount,
   };
 
   const tabLabels = {
-    all: t("dashboard.eligibility.results.tabs.all", { count: countsByFilter.all }),
+    all: t("dashboard.eligibility.results.tabs.all", {
+      count: countsByFilter.all,
+    }),
     eligible: t("dashboard.eligibility.results.tabs.eligible", {
       count: countsByFilter.eligible,
     }),
-    action_needed: t("dashboard.eligibility.results.tabs.actionNeeded", {
-      count: countsByFilter.action_needed,
+    cannot_determine: t("dashboard.eligibility.results.tabs.cannotDetermine", {
+      count: countsByFilter.cannot_determine,
+    }),
+    not_eligible: t("dashboard.eligibility.results.tabs.notEligible", {
+      count: countsByFilter.not_eligible,
     }),
   };
 
@@ -82,29 +87,25 @@ export default function SuggestedExamsSection({
     if (status === "error") {
       return t("dashboard.eligibility.states.errorSubtitle");
     }
+    if (!hasPublishedPosts) {
+      return t("dashboard.eligibility.states.verifyingTitle");
+    }
     if (status === "empty_initial") {
       return t("dashboard.eligibility.states.initialSubtitle");
     }
     return t("dashboard.eligibility.results.matchCount", {
-      count: exams.length,
+      count: results.length,
     });
   };
 
   return (
-    <section
-      className="ec-results"
-      aria-labelledby="ec-results-heading"
-    >
+    <section className="ec-results" aria-labelledby="ec-results-heading">
       <div className="ec-results__header">
         <div className="ec-results__heading-group">
           <div className="ec-results__title-row">
             <h2 id="ec-results-heading" className="ec-results__title">
               {t("dashboard.eligibility.results.heading")}
             </h2>
-            <span className="ec-sample-pill">
-              <Info size={12} aria-hidden="true" />
-              <span>{t("dashboard.eligibility.results.sampleBadge")}</span>
-            </span>
           </div>
           <p className="ec-results__count">{renderCountSubtitle()}</p>
         </div>
@@ -139,19 +140,6 @@ export default function SuggestedExamsSection({
         </div>
       </div>
 
-      {status === "results" && (
-        <div className="ec-sample-warning" role="note">
-          <AlertTriangle
-            size={16}
-            className="ec-sample-warning__icon"
-            aria-hidden="true"
-          />
-          <p className="ec-sample-warning__text">
-            {t("dashboard.eligibility.results.sampleWarning")}
-          </p>
-        </div>
-      )}
-
       <div
         id="ec-results-panel"
         role="tabpanel"
@@ -179,13 +167,17 @@ export default function SuggestedExamsSection({
         {status === "error" && (
           <div className="ec-state-card ec-state-card--error" role="alert">
             <div className="ec-state-card__header">
-              <AlertCircle size={20} className="ec-state-card__icon" aria-hidden="true" />
+              <AlertCircle
+                size={20}
+                className="ec-state-card__icon"
+                aria-hidden="true"
+              />
               <h3 className="ec-state-card__title">
                 {t("dashboard.eligibility.states.errorTitle")}
               </h3>
             </div>
             <p className="ec-state-card__body">
-              {t("dashboard.eligibility.states.errorDescription")}
+              {errorMessage || t("dashboard.eligibility.states.errorDescription")}
             </p>
             <button
               type="button"
@@ -197,64 +189,68 @@ export default function SuggestedExamsSection({
           </div>
         )}
 
-        {status === "empty_initial" && (
+        {status !== "loading" && status !== "error" && !hasPublishedPosts && (
+          <div className="ec-state-card" role="status">
+            <div className="ec-state-card__header">
+              <Info
+                size={20}
+                className="ec-state-card__icon"
+                aria-hidden="true"
+              />
+              <h3 className="ec-state-card__title">
+                {t("dashboard.eligibility.states.verifyingTitle")}
+              </h3>
+            </div>
+            <p className="ec-state-card__body">
+              {t("dashboard.eligibility.states.verifyingDescription")}
+            </p>
+          </div>
+        )}
+
+        {status === "empty_initial" && hasPublishedPosts && (
           <div className="ec-state-card">
             <div className="ec-state-card__header">
-              <ClipboardList size={20} className="ec-state-card__icon" aria-hidden="true" />
+              <ClipboardList
+                size={20}
+                className="ec-state-card__icon"
+                aria-hidden="true"
+              />
               <h3 className="ec-state-card__title">
                 {t("dashboard.eligibility.states.initialTitle")}
               </h3>
             </div>
             <p className="ec-state-card__body">
-              {t(
-                showSampleLoader
-                  ? "dashboard.eligibility.states.initialDescriptionDev"
-                  : "dashboard.eligibility.states.initialDescription"
-              )}
+              {t("dashboard.eligibility.states.initialDescription")}
             </p>
-            {showSampleLoader && (
-              <button
-                type="button"
-                className="ec-btn ec-btn--secondary"
-                onClick={onLoadSample}
-              >
-                {t("dashboard.eligibility.states.loadSampleButton")}
-              </button>
-            )}
           </div>
         )}
 
-        {status === "empty_no_matches" && (
+        {status === "empty_no_matches" && hasPublishedPosts && (
           <div className="ec-state-card">
             <div className="ec-state-card__header">
-              <SearchX size={20} className="ec-state-card__icon" aria-hidden="true" />
+              <SearchX
+                size={20}
+                className="ec-state-card__icon"
+                aria-hidden="true"
+              />
               <h3 className="ec-state-card__title">
                 {t("dashboard.eligibility.states.noMatchesTitle")}
               </h3>
             </div>
             <p className="ec-state-card__body">
-              {t(
-                showSampleLoader
-                  ? "dashboard.eligibility.states.noMatchesDescriptionDev"
-                  : "dashboard.eligibility.states.noMatchesDescription"
-              )}
+              {t("dashboard.eligibility.states.noMatchesDescription")}
             </p>
-            {showSampleLoader && (
-              <button
-                type="button"
-                className="ec-btn ec-btn--secondary"
-                onClick={onLoadSample}
-              >
-                {t("dashboard.eligibility.states.loadSampleButton")}
-              </button>
-            )}
           </div>
         )}
 
-        {status === "results" && filteredExams.length === 0 && (
+        {status === "results" && filteredResults.length === 0 && (
           <div className="ec-state-card">
             <div className="ec-state-card__header">
-              <Filter size={20} className="ec-state-card__icon" aria-hidden="true" />
+              <Filter
+                size={20}
+                className="ec-state-card__icon"
+                aria-hidden="true"
+              />
               <h3 className="ec-state-card__title">
                 {t("dashboard.eligibility.states.emptyFilterTitle")}
               </h3>
@@ -272,13 +268,13 @@ export default function SuggestedExamsSection({
           </div>
         )}
 
-        {status === "results" && filteredExams.length > 0 && (
+        {status === "results" && filteredResults.length > 0 && (
           <div className="ec-results-grid">
-            {filteredExams.map((exam) => (
+            {filteredResults.map((result) => (
               <ExamEligibilityCard
-                key={exam.id}
-                exam={exam}
-                isSaved={savedIds.includes(exam.id)}
+                key={result.postId || result.post?.id}
+                result={result}
+                isSaved={savedIds.includes(result.post?.id || result.postId)}
                 onToggleSave={onToggleSave}
                 onViewDetails={onViewDetails}
               />

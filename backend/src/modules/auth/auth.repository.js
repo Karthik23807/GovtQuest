@@ -21,7 +21,16 @@ module.exports = {
   findUserAuthById(id) {
     return prisma.user.findUnique({
       where: { id },
-      select: { id: true, isEmailVerified: true, tokenVersion: true },
+      select: { id: true, isEmailVerified: true, tokenVersion: true, role: true },
+    });
+  },
+  promoteVerifiedUserToAdmin(email) {
+    return prisma.user.updateMany({
+      where: { email, isEmailVerified: true },
+      data: {
+        role: 'ADMIN',
+        tokenVersion: { increment: 1 },
+      },
     });
   },
   incrementTokenVersion(id) {

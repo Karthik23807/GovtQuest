@@ -3,36 +3,58 @@ import { useTranslation } from "react-i18next";
 import {
   AlertCircle,
   Check,
+  Eye,
+  Info,
   Loader2,
   Search,
   UserRound,
 } from "lucide-react";
 import {
-  ADDITIONAL_QUALIFICATION_OPTIONS,
-  ELIGIBILITY_CATEGORIES,
-  TNTET_PAPER_OPTIONS,
-} from "./eligibilityMockData";
+  filterPostsByBoard,
+  getOptionLabel,
+  pickBilingualField,
+} from "./eligibilityState";
 import "./styles/eligibility-form.css";
 
 export default function EligibilityForm({
   form,
+  boards,
+  posts,
+  options,
+  hasPublishedPosts,
   onSubmit,
   onReset,
+  onPreviewPost,
   isChecking,
   profileStatusKey,
-  isSampleProfile,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     register,
     control,
+    setValue,
     handleSubmit,
     formState: { errors, submitCount },
   } = form;
 
-  const selectedAdditional = useWatch({
+  const selectedBoard = useWatch({
     control,
-    name: "additionalQualifications",
+    name: "board",
+    defaultValue: "ALL",
+  });
+  const selectedPostId = useWatch({
+    control,
+    name: "postId",
+    defaultValue: "",
+  });
+  const ageMode = useWatch({
+    control,
+    name: "ageMode",
+    defaultValue: "age",
+  });
+  const selectedCertificates = useWatch({
+    control,
+    name: "certificates",
     defaultValue: [],
   });
   const selectedTntet = useWatch({
@@ -41,7 +63,31 @@ export default function EligibilityForm({
     defaultValue: [],
   });
 
+  const visiblePosts = filterPostsByBoard(posts, selectedBoard);
   const hasErrors = Object.keys(errors).length > 0;
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const handleBoardSelect = (boardCode) => {
+    setValue("board", boardCode, { shouldDirty: true });
+    if (selectedPostId) {
+      const stillVisible = filterPostsByBoard(posts, boardCode).some(
+        (post) => post.id === selectedPostId,
+      );
+      if (!stillVisible) {
+        setValue("postId", "", { shouldDirty: true, shouldValidate: submitCount > 0 });
+      }
+    }
+  };
+
+  const handleAgeModeChange = (nextMode) => {
+    if (nextMode === ageMode) return;
+    setValue("ageMode", nextMode, { shouldDirty: true });
+    if (nextMode === "dob") {
+      setValue("age", "", { shouldDirty: true });
+    } else {
+      setValue("dateOfBirth", "", { shouldDirty: true });
+    }
+  };
 
   return (
     <section className="ec-form-card" aria-labelledby="ec-form-heading">
@@ -54,11 +100,7 @@ export default function EligibilityForm({
           />
           <span>{t("dashboard.eligibility.form.heading")}</span>
         </h2>
-        <span
-          className={`ec-profile-tag ${
-            isSampleProfile ? "" : "ec-profile-tag--muted"
-          }`}
-        >
+        <span className="ec-profile-tag ec-profile-tag--muted">
           {t(profileStatusKey)}
         </span>
       </div>
@@ -69,90 +111,208 @@ export default function EligibilityForm({
         noValidate
         aria-labelledby="ec-form-heading"
       >
-        <div className="ec-field">
-          <label htmlFor="ec-age" className="ec-label">
-            {t("dashboard.eligibility.form.ageLabel")}
-          </label>
-          <input
-            id="ec-age"
-            type="number"
-            inputMode="numeric"
-            min={15}
-            max={70}
-            required
-            placeholder={t("dashboard.eligibility.form.agePlaceholder")}
-            aria-invalid={errors.age ? "true" : "false"}
-            aria-describedby={errors.age ? "ec-age-error" : undefined}
-            className={`ec-input ${errors.age ? "ec-input--invalid" : ""}`}
-            {...register("age")}
-          />
-          {errors.age && (
-            <p id="ec-age-error" className="ec-field-error">
-              <AlertCircle
-                size={14}
-                className="ec-field-error__icon"
-                aria-hidden="true"
-              />
-              <span>{t(errors.age.message)}</span>
-            </p>
-          )}
-        </div>
+        <fieldset className="ec-fieldset ec-field--full">
+          <legend className="ec-label">
+            {t("dashboard.eligibility.form.boardLabel")}
+          </legend>
+          <div className="ec-boards-strip">
+            <button
+              type="button"
+              className={`ec-board-pill ${
+                selectedBoard === "ALL" ? "ec-board-pill--active" : ""
+              }`}
+              aria-pressed={selectedBoard === "ALL"}
+              onClick={() => handleBoardSelect("ALL")}
+            >
+              <span>{t("dashboard.eligibility.form.allBoards")}</span>
+            </button>
+            {boards.map((boardItem) => {
+              const isMrbUnavailable =
+                boardItem.disabled || boardItem.dataAvailability === "NOT_AVAILABLE";
+              const isActive = selectedBoard === boardItem.board;
+              return (
+                <button
+                  key={boardItem.board}
+                  type="button"
+                  disabled={isMrbUnavailable}
+                  aria-disabled={isMrbUnavailable ? "true" : undefined}
+                  aria-pressed={isActive}
+                  className={`ec-board-pill ${
+                    isActive ? "ec-board-pill--active" : ""
+                  } ${isMrbUnavailable ? "ec-board-pill--disabled" : ""}`}
+                  onClick={() => {
+                    if (!isMrbUnavailable) handleBoardSelect(boardItem.board);
+                  }}
+                >
+                  <span>{boardItem.board}</span>
+                  {isMrbUnavailable && (
+                    <span className="ec-board-pill__tag">
+                      {t("dashboard.eligibility.mrb.unavailableBadge")}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
 
-        <div className="ec-field">
-          <label htmlFor="ec-qualification" className="ec-label">
-            {t("dashboard.eligibility.form.qualificationLabel")}
+        {!hasPublishedPosts && (
+          <div className="ec-verification-banner ec-field--full" role="status">
+            <Info
+              size={18}
+              className="ec-verification-banner__icon"
+              aria-hidden="true"
+            />
+            <div>
+              <strong>{t("dashboard.eligibility.states.verifyingTitle")}</strong>
+              <p>{t("dashboard.eligibility.states.verifyingDescription")}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="ec-field ec-field--full">
+          <label htmlFor="ec-postId" className="ec-label">
+            {t("dashboard.eligibility.form.postLabel")}
           </label>
-          <input
-            id="ec-qualification"
-            type="text"
-            required
-            placeholder={t(
-              "dashboard.eligibility.form.qualificationPlaceholder",
+          <div className="ec-post-row">
+            <select
+              id="ec-postId"
+              required
+              disabled={!hasPublishedPosts || visiblePosts.length === 0}
+              aria-invalid={errors.postId ? "true" : "false"}
+              aria-describedby={errors.postId ? "ec-post-error" : undefined}
+              className={`ec-input ec-select ${
+                errors.postId ? "ec-input--invalid" : ""
+              }`}
+              {...register("postId")}
+            >
+              <option value="">
+                {!hasPublishedPosts
+                  ? t("dashboard.eligibility.states.verifyingTitle")
+                  : t("dashboard.eligibility.form.postPlaceholder")}
+              </option>
+              {visiblePosts.map((post) => (
+                <option key={post.id} value={post.id}>
+                  [{post.board}]{" "}
+                  {pickBilingualField(post, "titleEn", "titleTa", i18n.language, post.slug)}
+                </option>
+              ))}
+            </select>
+            {selectedPostId && (
+              <button
+                type="button"
+                className="ec-btn ec-btn--secondary"
+                onClick={() => onPreviewPost(selectedPostId)}
+              >
+                <Eye size={16} aria-hidden="true" />
+                <span>{t("dashboard.eligibility.card.viewDetails")}</span>
+              </button>
             )}
-            aria-invalid={errors.highestQualification ? "true" : "false"}
-            aria-describedby={
-              errors.highestQualification ? "ec-qualification-error" : undefined
-            }
-            className={`ec-input ${
-              errors.highestQualification ? "ec-input--invalid" : ""
-            }`}
-            {...register("highestQualification")}
-          />
-          {errors.highestQualification && (
-            <p id="ec-qualification-error" className="ec-field-error">
+          </div>
+          {errors.postId && (
+            <p id="ec-post-error" className="ec-field-error">
               <AlertCircle
                 size={14}
                 className="ec-field-error__icon"
                 aria-hidden="true"
               />
-              <span>{t(errors.highestQualification.message)}</span>
+              <span>{t(errors.postId.message)}</span>
             </p>
           )}
         </div>
 
         <div className="ec-field">
-          <label htmlFor="ec-subject" className="ec-label">
-            {t("dashboard.eligibility.form.subjectLabel")}
-          </label>
-          <input
-            id="ec-subject"
-            type="text"
-            required
-            placeholder={t("dashboard.eligibility.form.subjectPlaceholder")}
-            aria-invalid={errors.subject ? "true" : "false"}
-            aria-describedby={errors.subject ? "ec-subject-error" : undefined}
-            className={`ec-input ${errors.subject ? "ec-input--invalid" : ""}`}
-            {...register("subject")}
-          />
-          {errors.subject && (
-            <p id="ec-subject-error" className="ec-field-error">
-              <AlertCircle
-                size={14}
-                className="ec-field-error__icon"
-                aria-hidden="true"
+          <div className="ec-age-mode-row">
+            <label
+              htmlFor={ageMode === "dob" ? "ec-dob" : "ec-age"}
+              className="ec-label"
+            >
+              {ageMode === "dob"
+                ? t("dashboard.eligibility.form.dobLabel")
+                : t("dashboard.eligibility.form.ageLabel")}
+            </label>
+            <div
+              className="ec-mode-toggle"
+              role="group"
+              aria-label={t("dashboard.eligibility.form.ageModeLabel")}
+            >
+              <button
+                type="button"
+                className={`ec-mode-toggle__btn ${
+                  ageMode === "age" ? "ec-mode-toggle__btn--active" : ""
+                }`}
+                aria-pressed={ageMode === "age"}
+                onClick={() => handleAgeModeChange("age")}
+              >
+                {t("dashboard.eligibility.form.ageModeAge")}
+              </button>
+              <button
+                type="button"
+                className={`ec-mode-toggle__btn ${
+                  ageMode === "dob" ? "ec-mode-toggle__btn--active" : ""
+                }`}
+                aria-pressed={ageMode === "dob"}
+                onClick={() => handleAgeModeChange("dob")}
+              >
+                {t("dashboard.eligibility.form.ageModeDob")}
+              </button>
+            </div>
+          </div>
+
+          {ageMode === "dob" ? (
+            <>
+              <input
+                id="ec-dob"
+                type="date"
+                max={todayIso}
+                required
+                aria-invalid={errors.dateOfBirth ? "true" : "false"}
+                aria-describedby={errors.dateOfBirth ? "ec-dob-error" : "ec-dob-hint"}
+                className={`ec-input ${
+                  errors.dateOfBirth ? "ec-input--invalid" : ""
+                }`}
+                {...register("dateOfBirth")}
               />
-              <span>{t(errors.subject.message)}</span>
-            </p>
+              <p id="ec-dob-hint" className="ec-field-hint">
+                {t("dashboard.eligibility.form.dobHint")}
+              </p>
+              {errors.dateOfBirth && (
+                <p id="ec-dob-error" className="ec-field-error">
+                  <AlertCircle
+                    size={14}
+                    className="ec-field-error__icon"
+                    aria-hidden="true"
+                  />
+                  <span>{t(errors.dateOfBirth.message)}</span>
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <input
+                id="ec-age"
+                type="number"
+                inputMode="numeric"
+                min={15}
+                max={70}
+                required
+                placeholder={t("dashboard.eligibility.form.agePlaceholder")}
+                aria-invalid={errors.age ? "true" : "false"}
+                aria-describedby={errors.age ? "ec-age-error" : undefined}
+                className={`ec-input ${errors.age ? "ec-input--invalid" : ""}`}
+                {...register("age")}
+              />
+              {errors.age && (
+                <p id="ec-age-error" className="ec-field-error">
+                  <AlertCircle
+                    size={14}
+                    className="ec-field-error__icon"
+                    aria-hidden="true"
+                  />
+                  <span>{t(errors.age.message)}</span>
+                </p>
+              )}
+            </>
           )}
         </div>
 
@@ -195,6 +355,78 @@ export default function EligibilityForm({
           )}
         </div>
 
+        <div className="ec-field">
+          <label htmlFor="ec-educationLevel" className="ec-label">
+            {t("dashboard.eligibility.form.qualificationLabel")}
+          </label>
+          <select
+            id="ec-educationLevel"
+            required
+            aria-invalid={errors.educationLevel ? "true" : "false"}
+            aria-describedby={
+              errors.educationLevel ? "ec-qualification-error" : undefined
+            }
+            className={`ec-input ec-select ${
+              errors.educationLevel ? "ec-input--invalid" : ""
+            }`}
+            {...register("educationLevel")}
+          >
+            <option value="">
+              {t("dashboard.eligibility.form.qualificationPlaceholder")}
+            </option>
+            {options.educationLevels.map((option) => (
+              <option key={option.value} value={option.value}>
+                {getOptionLabel(option, i18n.language)}
+              </option>
+            ))}
+          </select>
+          {errors.educationLevel && (
+            <p id="ec-qualification-error" className="ec-field-error">
+              <AlertCircle
+                size={14}
+                className="ec-field-error__icon"
+                aria-hidden="true"
+              />
+              <span>{t(errors.educationLevel.message)}</span>
+            </p>
+          )}
+        </div>
+
+        <div className="ec-field">
+          <label htmlFor="ec-subject" className="ec-label">
+            {t("dashboard.eligibility.form.subjectLabel")}
+          </label>
+          <select
+            id="ec-subject"
+            required
+            aria-invalid={errors.subject ? "true" : "false"}
+            aria-describedby={errors.subject ? "ec-subject-error" : undefined}
+            className={`ec-input ec-select ${
+              errors.subject ? "ec-input--invalid" : ""
+            }`}
+            {...register("subject")}
+          >
+            <option value="">
+              {t("dashboard.eligibility.form.subjectPlaceholder")}
+            </option>
+            {options.subjects.map((option) => (
+              <option key={option.value} value={option.value}>
+                {getOptionLabel(option, i18n.language)}
+              </option>
+            ))}
+          </select>
+          {errors.subject && (
+            <p id="ec-subject-error" className="ec-field-error">
+              <AlertCircle
+                size={14}
+                className="ec-field-error__icon"
+                aria-hidden="true"
+              />
+              <span>{t(errors.subject.message)}</span>
+            </p>
+          )}
+        </div>
+
         <fieldset
           className="ec-fieldset ec-field--full"
           aria-describedby={errors.category ? "ec-category-error" : undefined}
@@ -203,7 +435,7 @@ export default function EligibilityForm({
             {t("dashboard.eligibility.form.categoryLabel")}
           </legend>
           <div className="ec-segmented">
-            {ELIGIBILITY_CATEGORIES.map((option) => {
+            {options.categories.map((option) => {
               const inputId = `ec-category-${option.value}`;
               return (
                 <span key={option.value} className="ec-segmented__option">
@@ -215,7 +447,7 @@ export default function EligibilityForm({
                     {...register("category")}
                   />
                   <label htmlFor={inputId} className="ec-segmented__label">
-                    {t(option.labelKey)}
+                    {getOptionLabel(option, i18n.language)}
                   </label>
                 </span>
               );
@@ -223,7 +455,11 @@ export default function EligibilityForm({
           </div>
           {errors.category && (
             <p id="ec-category-error" className="ec-field-error ec-field-error--spaced">
-              <AlertCircle size={14} className="ec-field-error__icon" aria-hidden="true" />
+              <AlertCircle
+                size={14}
+                className="ec-field-error__icon"
+                aria-hidden="true"
+              />
               <span>{t(errors.category.message)}</span>
             </p>
           )}
@@ -234,11 +470,11 @@ export default function EligibilityForm({
             {t("dashboard.eligibility.form.additionalLabel")}
           </legend>
           <div className="ec-chips">
-            {ADDITIONAL_QUALIFICATION_OPTIONS.map((option) => {
-              const inputId = `ec-additional-${option.value}`;
+            {options.certificates.map((option) => {
+              const inputId = `ec-cert-${option.value}`;
               const isChecked =
-                Array.isArray(selectedAdditional) &&
-                selectedAdditional.includes(option.value);
+                Array.isArray(selectedCertificates) &&
+                selectedCertificates.includes(option.value);
               return (
                 <span key={option.value} className="ec-chip">
                   <input
@@ -246,13 +482,13 @@ export default function EligibilityForm({
                     type="checkbox"
                     value={option.value}
                     className="ec-chip__input"
-                    {...register("additionalQualifications")}
+                    {...register("certificates")}
                   />
                   <label htmlFor={inputId} className="ec-chip__label">
                     {isChecked && (
                       <Check size={14} strokeWidth={2.5} aria-hidden="true" />
                     )}
-                    <span>{t(option.labelKey)}</span>
+                    <span>{getOptionLabel(option, i18n.language)}</span>
                   </label>
                 </span>
               );
@@ -265,7 +501,7 @@ export default function EligibilityForm({
             {t("dashboard.eligibility.form.tntetLabel")}
           </legend>
           <div className="ec-chips">
-            {TNTET_PAPER_OPTIONS.map((option) => {
+            {options.tntetPapers.map((option) => {
               const inputId = `ec-tntet-${option.value}`;
               const isChecked =
                 Array.isArray(selectedTntet) &&
@@ -283,7 +519,7 @@ export default function EligibilityForm({
                     {isChecked && (
                       <Check size={14} strokeWidth={2.5} aria-hidden="true" />
                     )}
-                    <span>{t(option.labelKey)}</span>
+                    <span>{getOptionLabel(option, i18n.language)}</span>
                   </label>
                 </span>
               );
@@ -302,10 +538,14 @@ export default function EligibilityForm({
           </div>
         )}
 
+        <p className="ec-field-hint ec-field--full">
+          {t("dashboard.eligibility.form.privacyNote")}
+        </p>
+
         <div className="ec-actions ec-field--full">
           <button
             type="submit"
-            disabled={isChecking}
+            disabled={isChecking || !hasPublishedPosts}
             aria-busy={isChecking}
             className="ec-btn ec-btn--primary"
           >

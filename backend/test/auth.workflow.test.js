@@ -22,6 +22,7 @@ require.cache[repositoryPath] = {
       }
       const user = {
         id: String(nextId++),
+        role: 'USER',
         tokenVersion: 0,
         failedLoginAttempts: 0,
         lastFailedLoginAt: null,
@@ -42,7 +43,12 @@ require.cache[repositoryPath] = {
     async findUserAuthById(id) {
       const user = [...users.values()].find((candidate) => candidate.id === id);
       if (!user) return null;
-      return { id: user.id, isEmailVerified: user.isEmailVerified, tokenVersion: user.tokenVersion };
+      return {
+        id: user.id,
+        isEmailVerified: user.isEmailVerified,
+        tokenVersion: user.tokenVersion,
+        role: user.role ?? 'USER',
+      };
     },
     async incrementTokenVersion(id) {
       const user = [...users.values()].find((candidate) => candidate.id === id);

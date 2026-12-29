@@ -1,4 +1,5 @@
 import PublicOnlyRoute from "../components/PublicOnlyRoute";
+import AdminRoute from "../components/AdminRoute";
 import AuthExperience from "../components/AuthExperience";
 import Home from "../pages/Home";
 import VerifyEmail from "../pages/VerifyEmail";
@@ -13,6 +14,7 @@ import VerifyResetOtp from "../pages/VerifyResetOtp";
 import ResetPassword from "../pages/ResetPassword";
 import NotFound from "../pages/NotFound";
 import {
+  AdminEligibilityPage,
   DashboardHome,
   DashboardLayout,
   DashboardPlaceholder,
@@ -58,6 +60,14 @@ export const protectedRoutes = [
     children: [
       { index: true, element: <DashboardHome /> },
       { path: "eligibility", element: <EligibilityCheckerPage /> },
+      {
+        path: "admin/eligibility",
+        element: (
+          <AdminRoute>
+            <AdminEligibilityPage />
+          </AdminRoute>
+        ),
+      },
       ...dashboardPlaceholderPages.map(({ path, titleKey }) => ({
         path,
         element: <DashboardPlaceholder titleKey={titleKey} />,
