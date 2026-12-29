@@ -3,12 +3,12 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const app = require('./app');
 const prisma = require('./database/prisma');
-const { port } = require('./config/env');
 
 let server;
 let isShuttingDown = false;
 
 async function startServer() {
+  const { port } = require('./config/env');
   await prisma.$connect();
 
   server = app.listen(port, () => {
@@ -19,6 +19,8 @@ async function startServer() {
     console.error('Backend server error:', error);
     process.exitCode = 1;
   });
+
+  return server;
 }
 
 async function shutdown(signal) {
@@ -39,11 +41,19 @@ async function shutdown(signal) {
   }
 }
 
-process.once('SIGINT', () => shutdown('SIGINT'));
-process.once('SIGTERM', () => shutdown('SIGTERM'));
+function runServer() {
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
 
-startServer().catch(async (error) => {
-  console.error('Failed to start GovtQuest backend:', error);
-  process.exitCode = 1;
-  await prisma.$disconnect().catch(() => {});
-});
+  return startServer().catch(async (error) => {
+    console.error('Failed to start GovtQuest backend:', error);
+    process.exitCode = 1;
+    await prisma.$disconnect().catch(() => {});
+  });
+}
+
+if (require.main === module && !process.env.VERCEL) {
+  runServer();
+}
+
+module.exports = { startServer, shutdown, runServer };

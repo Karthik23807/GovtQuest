@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const { waitUntil } = require('@vercel/functions');
 const ApiError = require('../../utils/api-error');
 const repository = require('./auth.repository');
 const {
@@ -98,18 +99,20 @@ async function issuePasswordResetOtp(email, { allowCreate }) {
 
   // Start delivery without making the response time reveal account existence.
   // Delivery errors are intentionally not returned to the caller for the same reason.
-  sendPasswordResetOtp({
-    email: user.email,
-    name: user.name,
-    otp,
-    expiresInMinutes: PASSWORD_RESET_OTP_TTL_MS / 60_000,
-  }).catch((error) => {
-    console.error('Password reset email delivery failed', {
-      code: error?.code,
-      name: error?.name,
-      userId: user.id,
-    });
-  });
+  waitUntil(
+    sendPasswordResetOtp({
+      email: user.email,
+      name: user.name,
+      otp,
+      expiresInMinutes: PASSWORD_RESET_OTP_TTL_MS / 60_000,
+    }).catch((error) => {
+      console.error('Password reset email delivery failed', {
+        code: error?.code,
+        name: error?.name,
+        userId: user.id,
+      });
+    }),
+  );
 
   return passwordResetResponse(now);
 }

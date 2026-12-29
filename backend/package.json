@@ -7,6 +7,8 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test": "node --test",
+    "postinstall": "prisma generate",
+    "vercel-build": "prisma generate",
     "db:studio": "prisma studio",
     "db:seed": "node prisma/seed.js",
     "admin:promote": "node scripts/promote-admin.js",
@@ -21,17 +23,18 @@
   "type": "commonjs",
   "dependencies": {
     "@prisma/client": "^6.0.0",
+    "@vercel/functions": "^4.0.8",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^10.4.0",
+    "prisma": "^6.0.0",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
- "devDependencies": {
-  "nodemon": "^3.1.14",
-  "prisma": "^6.0.0"
-}
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
 }
